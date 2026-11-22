@@ -27,7 +27,7 @@ RUN --mount=type=secret,id=pip_ca,target=/etc/ssl/certs/ca-certificates.crt,mode
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 fusion \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin fusion \
-    && mkdir -p /app/ontology/release
+    && mkdir -p /app/ontology/release /app/scripts
 COPY --from=build /opt/venv /opt/venv
 COPY --chmod=0444 scripts/check_azure_readiness.py /app/scripts/check_azure_readiness.py
 USER 10001:10001

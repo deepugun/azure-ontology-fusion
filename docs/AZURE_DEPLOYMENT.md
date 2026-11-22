@@ -164,3 +164,9 @@ Keep the old revision active through the rollback window. To roll back this exam
 az containerapp ingress traffic set -g "$RG" -n "$APP" --revision-weight "$OLD=100"
 az containerapp show -g "$RG" -n "$APP" --query properties.configuration.ingress.traffic -o table
 ```
+
+## Verification record
+
+On November 22, 2026 the repository gate passed with Python 3.12 and a disposable PostgreSQL 16 database. Pytest reported 235 tests and 11 subtests passed, zero skips and 20 warnings. Lint, compilation and wheel packaging also passed. The ontology test sent a structured-output request through the Foundry client using a mocked HTTP transport, then generated and released the resulting vocabulary and extraction contracts.
+
+The Linux/amd64 image started in live API mode under UID 10001 with a read-only root filesystem, writable scratch space and a mounted test release. The health endpoint responded, protected context required a bearer token, and startup rejected a missing release. The in-image preflight passed against PostgreSQL as a nonowner with the scoped graph policies enabled. These checks used synthetic identity and endpoint settings. Azure model inference, tenant RBAC, private networking and the revision rollout require acceptance in the intended subscription.
