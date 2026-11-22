@@ -18,7 +18,7 @@ ORIGIN = "https://test.internal.example.azurecontainerapps.io"
 
 
 def test_entra_policy_guards_every_route_except_ui_and_health():
-    inbound = ET.fromstring(publisher.render_policy(TENANT, "api://fusion", ORIGIN)).find("inbound")
+    inbound = ET.fromstring(publisher.render_policy(TENANT, "api://fusion")).find("inbound")
     public = inbound.find("set-variable").get("value")
     assert 'Request.Method == "GET"' in public
     assert '"/ontology-fusion/v1/healthz"' in public and '"/ontology-fusion/v1"' in public
@@ -29,7 +29,7 @@ def test_entra_policy_guards_every_route_except_ui_and_health():
     assert jwt.findtext("audiences/audience") == "api://fusion"
     assert jwt.findtext("required-claims/claim[@name='iss']/value") == f"https://login.microsoftonline.com/{TENANT}/v2.0"
     assert jwt.findtext("required-claims/claim[@name='tid']/value") == TENANT
-    assert inbound.find("set-backend-service").get("base-url") == ORIGIN
+    assert inbound.find("set-backend-service").attrib == {"backend-id": publisher.BACKEND_ID}
     assert "fusionCallerAuthorization" in inbound.findtext("choose/when/set-header[@name='Authorization']/value")
     limits = inbound.find("set-variable[@name='fusionBodyStatus']").get("value")
     assert "26214400" in limits and "16777216" in limits and "Transfer-Encoding" in limits
@@ -46,32 +46,55 @@ def test_backend_must_be_private_and_https(environment, ingress):
         publisher.private_origin({"ingress": {"fqdn": ORIGIN[8:], **ingress}}, environment, ["10.0.1.0/27"])
 
 
-@pytest.mark.parametrize("omit_route", [False, True])
-def test_publish_verifies_route_set_before_enabling_backend(tmp_path, monkeypatch, omit_route):
+@pytest.mark.parametrize("scenario", ["first", "update", "missing-route", "backend-collision", "backend-tls-failed"])
+def test_publish_verifies_route_set_before_enabling_backend(tmp_path, monkeypatch, scenario):
     contract = {"openapi": "3.1.0", "paths": {"/healthz": {"get": {}}, "/chat": {"post": {}}}}
     (tmp_path / "openapi.json").write_text(json.dumps(contract))
     (tmp_path / "rest-policy.xml").write_text((publisher.HERE / "rest-policy.xml").read_text())
     monkeypatch.setattr(publisher, "HERE", tmp_path)
     events = []
+    backend = {}
+    owner = f"{publisher.API_ID} publisher for /app"
     imported = [{"method": "GET", "urlTemplate": "/healthz", "name": "health"},
                 {"method": "GET", "urlTemplate": "/obsolete", "name": "old"}]
-    if not omit_route:
+    if scenario != "missing-route":
         imported.append({"method": "POST", "urlTemplate": "/chat", "name": "chat"})
 
     def fake_az(*args):
         if args[:2] == ("containerapp", "show"):
             return {"env": "/private/env", "ingress": {"external": True, "fqdn": ORIGIN[8:], "ipSecurityRestrictions": ALLOW}}
         if args[:2] == ("rest", "--method"):
+            url = args[args.index("--url") + 1]
+            if "/backends?" in url:
+                assert f"%27{publisher.BACKEND_ID}%27" in url
+                if scenario == "backend-collision":
+                    return [{"name": publisher.BACKEND_ID, "owner": "another API"}]
+                if scenario == "update":
+                    return [{"name": publisher.BACKEND_ID, "owner": owner}]
+                return []
+            if f"/backends/{publisher.BACKEND_ID}?" in url:
+                if args[2] == "put":
+                    backend.update(json.loads(Path(args[args.index("--body") + 1][1:]).read_text())["properties"])
+                    assert backend["tls"] == {"validateCertificateChain": True, "validateCertificateName": True}
+                    assert backend["url"] == ORIGIN and backend["description"] == owner
+                    assert ("If-Match=*" if scenario == "update" else "If-None-Match=*") in args
+                    events.append("backend")
+                    return
+                if scenario == "backend-tls-failed":
+                    return {**backend, "tls": {"validateCertificateName": False}}
+                return backend
             if args[2] == "put":
                 doc = json.loads(Path(args[args.index("--body") + 1][1:]).read_text())
                 closed = doc["properties"]["value"] == publisher.CLOSED
-                assert ("If-Match=*" in args) is not closed
+                assert ("If-Match=*" in args) == (scenario == "update" or not closed)
                 events.append("close" if closed else "enable")
                 return
-            if "/policies?" in args[args.index("--url") + 1]:
-                return []
+            if "/policies?" in url:
+                return ["policy"] if scenario == "update" and "/operations/" not in url else []
             return {"vnetConfiguration": {"internal": True}}
         if args[:3] == ("apim", "api", "list"):
+            if scenario == "update":
+                return [{"name": publisher.API_ID, "path": publisher.SUFFIX, "backend": publisher.SINK}]
             return []
         if args[:3] in (("apim", "api", "create"), ("apim", "api", "import")):
             assert args[args.index("--service-url") + 1] == publisher.SINK
@@ -88,13 +111,22 @@ def test_publish_verifies_route_set_before_enabling_backend(tmp_path, monkeypatc
     monkeypatch.setattr(publisher, "az", fake_az)
     args = SimpleNamespace(subscription=TENANT, resource_group="rg", service="service",
                            container_app_id="/app", tenant_id=TENANT, audience="fusion", allowed_origin_cidr=["10.0.1.0/27"])
-    if omit_route:
+    if scenario == "backend-collision":
+        with pytest.raises(ValueError, match="not owned"):
+            publisher.publish(args)
+        assert not events
+    elif scenario == "backend-tls-failed":
+        with pytest.raises(ValueError, match="backend verification failed"):
+            publisher.publish(args)
+        assert events == ["create", "close", "import", "remove-stale", "backend"]
+    elif scenario == "missing-route":
         with pytest.raises(ValueError, match="Missing routes"):
             publisher.publish(args)
         assert events == ["create", "close", "import", "remove-stale"]
     else:
         publisher.publish(args)
-        assert events == ["create", "close", "import", "remove-stale", "enable"]
+        expected = ["close", "import", "remove-stale", "backend", "enable"]
+        assert events == (expected if scenario == "update" else ["create", *expected])
 
 
 def test_private_backend_rejects_unrestricted_ingress_and_extra_sources():

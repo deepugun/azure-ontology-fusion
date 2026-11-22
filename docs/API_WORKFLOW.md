@@ -72,6 +72,21 @@ done
 
 Each request also requires a grant for the knowledge base. Chat can include Work, Fabric and Foundry IQ with their request flags. Web IQ takes a separate public query. Each selected downstream service enforces its own access. Agent clients can use MCP through its gateway route. [Agent connection and discovery](APIM_MCP.md)
 
+For example, set `READ_HEADER` to a reader’s authorization header file, `SUBMISSION` to its submission ID, and `VALID_AT` and `KNOWN_AT` to ISO timestamps with time zones. The first call reads the facts valid at one time as known at the other. The second adds Work IQ evidence when that integration is configured and the caller has delegated access.
+
+```bash
+curl --fail-with-body --silent --show-error -H "@$READ_HEADER" --get \
+  --data-urlencode "valid_at=$VALID_AT" --data-urlencode "known_at=$KNOWN_AT" \
+  "$API/knowledge/$KB/submissions/$SUBMISSION/facts"
+jq -n --arg kb "$KB" --arg id "$SUBMISSION" --arg valid "$VALID_AT" --arg known "$KNOWN_AT" \
+  '{knowledge_base:$kb,submission_id:$id,valid_at:$valid,known_at:$known,
+    question:"What evidence supports the coverage limit?",include_work_iq:true}' > question.json
+curl --fail-with-body --silent --show-error -H "@$READ_HEADER" \
+  -H 'Content-Type: application/json' --data-binary @question.json "$API/chat"
+```
+
+Some discovery, ingestion and verification calls complete model or storage work before returning. Size inputs to fit the gateway and Container Apps request timeouts. After a timeout during publication, retrieve the candidate’s release by digest to check its status before retrying an approval.
+
 The optional Fabric SQL read requires the configured source view, a reviewed mapping available at `FUSION_FABRIC_BINDINGS_FILE`, and Microsoft ODBC Driver 18 in the runtime image. The base image includes the ODBC driver manager. The first policy identity must already be approved in the requested submission at the supplied business time. Use the captured snapshot staging operation for the initial review. [PostgreSQL and Fabric configuration](../.env.example)
 
 Analyzer provisioning, database migrations, queue consumption, revision promotion and rollback remain operator tasks. The first serving release must already exist before starting the live backend. [Bootstrap and release tooling](ONTOLOGY_CHANGE_REVIEW.md)

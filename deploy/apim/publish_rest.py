@@ -12,6 +12,7 @@ from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
 API_ID = "ontology-fusion-rest-v1"
+BACKEND_ID = "ontology-fusion-rest-v1-backend"
 SUFFIX = "ontology-fusion/v1"
 # Only the final authenticated policy points to a reachable backend.
 SINK = "https://ontology-fusion-unpublished.invalid"
@@ -58,12 +59,12 @@ def private_origin(app, environment, approved_cidrs):
     return "https://" + fqdn
 
 
-def render_policy(tenant, audience, origin):
+def render_policy(tenant, audience):
     tenant = str(UUID(tenant))
     if not re.fullmatch(r"[A-Za-z0-9:/._-]+", audience):
         raise ValueError("Expected an Entra application ID or application ID URI for the audience")
     return (HERE / "rest-policy.xml").read_text().replace("TENANT_ID", tenant).replace(
-        "API_AUDIENCE", escape(audience)).replace("BACKEND_ORIGIN", origin)
+        "API_AUDIENCE", escape(audience)).replace("BACKEND_ID", BACKEND_ID)
 
 
 def publish(args):
@@ -71,14 +72,23 @@ def publish(args):
     expected = operations(json.loads(contract_file.read_text()))
     group = ["-g", args.resource_group, "--service-name", args.service, "--subscription", str(UUID(args.subscription))]
     api_args = [*group, "--api-id", API_ID]
-    root = (f"https://management.azure.com/subscriptions/{args.subscription}/resourceGroups/{args.resource_group}"
-            f"/providers/Microsoft.ApiManagement/service/{args.service}/apis/{API_ID}")
+    service_url = (f"https://management.azure.com/subscriptions/{args.subscription}/resourceGroups/{args.resource_group}"
+                   f"/providers/Microsoft.ApiManagement/service/{args.service}")
+    root = f"{service_url}/apis/{API_ID}"
     app = az("containerapp", "show", "--ids", args.container_app_id, "--query",
              "{ingress:properties.configuration.ingress,env:properties.environmentId || properties.managedEnvironmentId}")
     env = az("rest", "--method", "get", "--url",
              f"https://management.azure.com{app['env']}?api-version=2024-03-01", "--query",
              "{vnetConfiguration:properties.vnetConfiguration,publicNetworkAccess:properties.publicNetworkAccess}")
-    policy = render_policy(args.tenant_id, args.audience, private_origin(app, env, args.allowed_origin_cidr))
+    origin = private_origin(app, env, args.allowed_origin_cidr)
+    policy = render_policy(args.tenant_id, args.audience)
+    owner = f"{API_ID} publisher for {args.container_app_id.lower()}"
+    backend_url = f"{service_url}/backends/{BACKEND_ID}?api-version={VERSION}"
+    matches = az("rest", "--method", "get", "--url",
+                 f"{service_url}/backends?api-version={VERSION}&$filter=name%20eq%20%27{BACKEND_ID}%27",
+                 "--query", "value[].{name:name,owner:properties.description}")
+    if matches and matches != [{"name": BACKEND_ID, "owner": owner}]:
+        raise ValueError("Existing APIM backend is not owned by this publisher for the selected Container App")
 
     def list_ops():
         return az("apim", "api", "operation", "list", *api_args)
@@ -129,6 +139,17 @@ def publish(args):
                 seen.add(route)
         if seen != expected:
             raise ValueError(f"APIM did not import all operations. Missing routes: {sorted(expected - seen)}")
+        backend = {"protocol": "http", "url": origin, "description": owner,
+                   "tls": {"validateCertificateChain": True, "validateCertificateName": True}}
+        body = Path(temp) / "backend.json"
+        body.write_text(json.dumps({"properties": backend}))
+        az("rest", "--method", "put", "--url", backend_url, "--headers",
+           "If-Match=*" if matches else "If-None-Match=*", "--body", "@" + str(body))
+        actual = az("rest", "--method", "get", "--url", backend_url, "--query", "properties")
+        if (actual.get("protocol") != "http" or actual.get("url", "").rstrip("/") != origin
+                or actual.get("tls") != backend["tls"] or actual.get("description") != owner
+                or any((actual.get("credentials") or {}).values()) or actual.get("proxy")):
+            raise ValueError("APIM backend verification failed. REST API remains closed.")
         write_policy(policy, True)
     print(f"Published {len(seen)} operations at /{SUFFIX}")
 

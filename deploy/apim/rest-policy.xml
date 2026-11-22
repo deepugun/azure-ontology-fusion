@@ -33,7 +33,7 @@
       </when>
     </choose>
     <base />
-    <set-backend-service base-url="BACKEND_ORIGIN" />
+    <set-backend-service backend-id="BACKEND_ID" />
     <choose>
       <when condition="@(!(bool)context.Variables[&quot;fusionPublic&quot;])">
         <set-header name="Authorization" exists-action="override">
