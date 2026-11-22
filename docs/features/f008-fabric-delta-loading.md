@@ -1,30 +1,10 @@
 # F008 — Fabric Delta loading
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+Turn one staged extraction run into scoped Lakehouse datasets. REST supplies the staged candidate and optional graph export. Delta promotion runs inside Fabric.
 
-## Business outcome
-Publish mapped raw/curated observations into Fabric tables.
+1. Stage the source through the [ingestion API](f004-content-understanding-ingestion.md). Locate the run’s candidate, source bytes, Markdown and fields in its authorized archive or OneLake replica. Include the commit receipt when promoting an approved run.
+2. For graph datasets, call `POST /knowledge/{kb}/submissions/{id}/graph/export` with both timestamps and obtain the N-Quads history via its `history_key`. Use the same submission scope for all inputs.
+3. Run the promotion notebook with the run directory and optional history. Inspect `artifact_manifest` and `extracted_fields`; history additionally populates `graph_manifest`, `graph_nodes`, `graph_edges` and `graph_literals`. Check source digests, review status and the selected graph projection.
+4. In the attached Lakehouse, execute the Spark promotion to merge rows by their deterministic IDs. Query the resulting tables and check counts. Complete ontology bindings and any graph materialization in Fabric. [Notebook](../../notebooks/promote_to_delta.py) · [Fabric handoff](../FABRIC_HANDOFF.md)
 
-## Inputs and outputs
-- **Input:** Approved source mappings and staged records.
-- **Output:** Delta tables and reconciliation status.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-Least-privilege workspace access; never imply file upload is table creation. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Schema evolution, partial MERGE, retry, permissions. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Notebook exists; live Spark MERGE pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** The table transformation tests use the staged files and check scope and checksums. Live acceptance exercises Spark merge, workspace permissions, table visibility and repeat promotion. [Notebook tests](../../tests/test_fabric_notebook.py)

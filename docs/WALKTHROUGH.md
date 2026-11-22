@@ -1,6 +1,29 @@
 # Follow one submission
 
-For the contributor replay, install the project as described in the [README](../README.md), then run `ontology-fusion demo --output .local/demo` and `ontology-fusion --data .local/demo serve --port 8000`. Run commands from the repository root. Place global flags like `--data` and `--live` before the subcommand.
+Use the HTTP contract to follow one coverage limit from a source quote to an approved historical answer. On an existing test gateway, begin with the authorized API URL, knowledge base and reader header file described in the [API workflow](API_WORKFLOW.md). The dates and amounts below apply to the supplied synthetic rehearsal.
+
+## Prepare a repeatable local run
+
+From a clean checkout with Python 3.12, install the locked dependencies. The following commands use Bash.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r requirements.lock
+python -m pip install --no-deps --no-build-isolation -e .
+python scripts/evaluate_api.py --output .local/evals/report.json
+```
+
+Open the resulting report and find the chat cases for the same business date before and after the endorsement was recorded. Predict the two approved limits, then inspect the observed results. Use the evaluation guide for the case definitions, report fields and gateway requirements. [API evaluation](evals/API_EVALUATION.md)
+
+For an interactive copy of the same scenario, seed a fresh data directory and start the local HTTP server. Both processes use synthetic application identity and fixture inputs. Keep the server running and use a second shell for HTTP calls.
+
+```bash
+ontology-fusion demo --output .local/demo
+ontology-fusion --data .local/demo serve --port 8000
+```
+
+Open the [local API explorer](http://127.0.0.1:8000/docs). Read `GET /ontology/insurance` and find the full predicate IRI for `eachOccurrenceLimit`. The approved profile digest identifies the vocabulary used by the application.
 
 ## 1. Trace the artifacts
 
@@ -50,20 +73,16 @@ curl --fail-with-body -sS -H 'Content-Type: application/json' \
   --data-binary @.local/question.json http://127.0.0.1:8000/chat
 ```
 
-Change only `known_at` to `2026-11-20T00:00:00Z` and repeat. Then change only `valid_at` to `2026-03-01T00:00:00Z`. Find `eachOccurrenceLimit` in the citations and compare both the values and the quotes. Offline chat presents an evidence view for the scoped submission. For a terminal-only interface, use `ontology-fusion --data .local/demo chat --request .local/question.json`.
+Change only `known_at` to `2026-11-20T00:00:00Z` and repeat. Then change only `valid_at` to `2026-03-01T00:00:00Z`. Find `eachOccurrenceLimit` in the citations and compare both the values and the quotes. Offline chat presents an evidence view for the scoped submission. For each date pair, also call `GET /knowledge/insurance/submissions/submission-001/facts` with the same `valid_at` and `known_at`. Compare the fact value and evidence to the chat citation. The expected sequence is USD 2 million, USD 3 million and USD 2 million. If the fact is correct and the citation differs, inspect answer assembly. If the fact already differs, inspect the candidate review and stored time intervals.
 
 For MCP, run `ontology-fusion-mcp --data .local/demo --transport streamable-http --port 8001` and connect to `http://127.0.0.1:8001/mcp`. Inspect `get_ontology`, `query_facts`, `ask_knowledge` and `submit_feedback`.
 
 ## 3. Make a small implementation change
 
-1. Choose a field or source mapping and write down the behavior you expect. Read [the feature map](FEATURE_CATALOG.md) to find the relevant code and test.
-2. For a vocabulary or profile change, inspect the generated contracts first.
-
-   ```bash
-   ontology-fusion validate --ontology ontology/baseline --output .local/contracts
-   ```
-3. Run the focused test and the demo into a new directory. Compare the reviewed field, evidence span, historical queries and citations against the previous run.
-4. Run `python scripts/verify.py --output .local/verification` before committing. Keep the old replay until you have compared the outputs.
+1. Choose a field or source mapping. Record the expected value, supporting quote, business date and knowledge date. Find its implementation and focused test in the [feature map](FEATURE_CATALOG.md).
+2. For a vocabulary change, use the table or Markdown discovery API, pass the response to `generate` and submit its `ontology_ttl` and `profile` to `validate`. Inspect the candidate digest, extraction schema, SHACL and conflicts. For a proposed release, follow the [steward review procedure](API_WORKFLOW.md).
+3. Run the focused regression and repeat the HTTP request. Check the response code, allowed scope, returned fact and evidence. For an operation that requires approval, verify the stored state before and after the decision. Repeat a successful request where the operation promises idempotency and compare the result.
+4. Re-run the API evaluation into a new report path after the edit. Compare the same case under the same mode. Inspect every failure or skip, then run `python scripts/verify.py --output .local/verification` for the repository gate. The [evaluation guide](evals/API_EVALUATION.md) explains which checks need a real tenant.
 
 ## 4. Move the same submission to PostgreSQL
 

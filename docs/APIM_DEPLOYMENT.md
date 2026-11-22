@@ -12,6 +12,8 @@ Use an operator identity with read access to the Container App and its environme
 
 ## 2. Publish the checked-in contract
 
+Run `python scripts/export_openapi.py --check` from the accepted commit. Compare the candidate backend’s contract before publishing new operations to clients and record the contract digest with the image digest. [Design and compatibility gate](API_DESIGN.md) · [Candidate revision checks](AZURE_DEPLOYMENT.md#5-check-the-candidate-before-promoting-traffic)
+
 From the repository root, set the environment variables below to existing resource identifiers. The Container App ID is a full ARM resource ID.
 
 ```bash

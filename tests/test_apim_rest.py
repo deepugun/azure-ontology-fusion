@@ -146,4 +146,7 @@ def test_checked_in_openapi_matches_public_route_policy():
     assert {("GET", "/"), ("GET", "/healthz")} <= routes
     for verb, path in routes:
         security = contract["paths"][path][verb.lower()].get("security", contract.get("security"))
-        assert bool(security) == ((verb, path) not in {("GET", "/"), ("GET", "/healthz")})
+        if (verb, path) in {("GET", "/"), ("GET", "/healthz")}:
+            assert not security
+        else:
+            assert security == [{"EntraBearer": []}], (verb, path)

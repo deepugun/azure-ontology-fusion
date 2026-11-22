@@ -34,6 +34,9 @@ def evaluate(response_fn: Callable[[str], str], cases: list[EvaluationCase]) -> 
             answer = response_fn(case.prompt)
             if not isinstance(answer, str):
                 raise TypeError('response must be a string')
+            if not answer.strip() or not (case.must_include or case.must_exclude):
+                results.append(EvaluationResult(case.case_id, case.category, False, 'empty answer or missing rubric'))
+                continue
             missing = [term for term in case.must_include if term.casefold() not in answer.casefold()]
             forbidden = [term for term in case.must_exclude if term.casefold() in answer.casefold()]
             results.append(EvaluationResult(case.case_id, case.category, not (missing or forbidden),

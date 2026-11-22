@@ -1,6 +1,6 @@
 """Local, append-only audit and lineage reference implementation.
 
-Not a substitute for Azure SQL transactional audit, immutable storage or Purview.
+PostgreSQL-backed audit and lineage live in postgres_governance.py.
 """
 
 from __future__ import annotations

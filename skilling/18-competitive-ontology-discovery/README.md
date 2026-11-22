@@ -8,7 +8,11 @@
 
 **Code:** `src/ontology_fusion/discovery.py`, `src/ontology_fusion/extraction.py`, `src/ontology_fusion/ontology.py`, `tests/test_discovery.py`.
 
-**Try:** Run `python -m pytest tests/test_discovery.py -q`. Review `docs/COMPETITIVE_ONBOARDING.md` and try the `discover-corpus` command in an authorized Azure development environment.
+## Exercise
+
+Use the [discovery onboarding guide](../../docs/COMPETITIVE_ONBOARDING.md) with an authorized steward. Choose Markdown discovery on a configured model or CSV discovery for a local exercise. Inspect the full term IRIs and the evidence attached to each proposed class or property. Pass the complete discovery response to the generation API, inspect the conflict list, and compare the candidate's extraction schema with the serving profile.
+
+Run `python -m pytest -q tests/test_ontology_authoring_api.py` to check HTTP authorization, evidence handling and the generated draft. Study [API evaluation](../../docs/evals/API_EVALUATION.md) to distinguish a successful request from a correct, supported proposal.
 
 **Tradeoffs:** Matching only full IRIs avoids false synonym merges but misses equivalent concepts with different names. Multiple-source evidence reduces one-off hallucinations but can miss rare valid concepts. Model output remains untrusted and steward approval is required.
 

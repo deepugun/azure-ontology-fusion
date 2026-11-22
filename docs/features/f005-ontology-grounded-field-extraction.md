@@ -1,30 +1,9 @@
 # F005 — Ontology-grounded field extraction
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+Extract typed values with an ontology-defined field contract and a verbatim span in the parsed Markdown. The supplied profile models one policy and one coverage.
 
-## Business outcome
-Extract schema-constrained fields from Markdown.
+1. Read `GET /ontology/{kb}/bundle` to identify the active vocabulary, version and field profile. Submit the document through the [ingestion API](f004-content-understanding-ingestion.md).
+2. Retrieve the candidate using `GET /knowledge/{kb}/submissions/{id}/reviews/{run_id}`. Compare its `ontology_sha256` with the active release. Use `fields_key` and `markdown_key` to inspect the archived observations and check the offsets against the exact Markdown. Check fact qualifiers such as currency and limit basis.
+3. Inspect `errors` and each proposed value before approval. The operator can configure `FUSION_RECOVERY_PASSES` from 1 to 3 for bounded additional extraction attempts. When a required field is unresolved or a value fails validation, inspect the blocked candidate and correct its input before trying again. [Correction and approval](f006-canonical-bitemporal-facts.md)
 
-## Inputs and outputs
-- **Input:** Approved ontology profile, Markdown, model response.
-- **Output:** Candidate facts, exact quote and offsets.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-No unsupported claim is canonical; pinned schema/model version. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Hallucinations, quote mismatch, missing fields, invalid JSON. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Local synthetic submission; live model benchmark pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** Check missing fields, lexical types and misquoted spans using the recovery tests. Evaluate extraction accuracy with reviewed tenant documents across the document families actually used. [Recovery tests](../../tests/test_phase1_recovery_resolution.py) · [Application tests](../../tests/test_application.py) · [Evaluation workflow](../evals/API_EVALUATION.md)

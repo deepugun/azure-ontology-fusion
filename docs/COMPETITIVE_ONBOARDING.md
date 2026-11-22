@@ -1,40 +1,22 @@
 # Competitive onboarding: ontology induction and governed evolution
 
-## Scope of this change
+## Review vocabulary proposals through the API
 
-**Implemented:** `ontology_fusion.discovery.discover_ontology_from_corpus` aggregates source-grounded candidate OWL classes and properties across Markdown documents, merges evidence only when the IRI and signature match, checks candidates against a released ontology, separates additions from matches and conflicts, and emits an explicit review-only extension TTL. No accepted ontology or canonical facts are modified. `ontology-fusion --live discover-corpus` invokes the existing Foundry structured-output adapter; offline tests inject a deterministic model and reuse the **one** synthetic submission.
+Start with the [API workflow](API_WORKFLOW.md) using a test knowledge base and an authorized Ontology.Steward. The application compares source-grounded proposals with the serving release. Fabric vocabulary and business facts have their own inputs and review steps.
 
-**Not implemented:** FalkorDB runtime, automatic graph ingestion from discovered vocabulary, automatic ontology PR creation, a steward GUI, probabilistic synonym alignment, multi-corpus quality benchmark, or a live Azure/Fabric validation. Those remain separate acceptance gates.
+| Step | Operation | What to evaluate |
+| --- | --- | --- |
+| 1. Supply a source | `POST /ontology/{kb}/discover` accepts Markdown and stable source IDs using a configured model. For a deterministic CSV exercise, use `discover-table`. | For Markdown, check each proposed term against its exact quote and character offsets. For CSV, check the headers, observed column types and row counts. |
+| 2. Inspect alignment | Read the discovery response. When comparing a Fabric export to corpus Turtle, send both to `reconcile`. | Distinct full IRIs retain their identities. Inspect incompatible definitions and the list of constructs requiring Fabric projection review. |
+| 3. Generate a draft | Send the entire discovery or reconciliation result in the `discovery` field of `POST /ontology/{kb}/generate`. | Read the generation status, conflicts and provenance. Record the immutable draft digest. |
+| 4. Evaluate the profile | Send `ontology_ttl` and `profile` from an executable draft to `validate`. Run `review-change` on its draft digest. | Check field meaning, datatypes, shapes, quality findings and the change report. A structurally valid field can still represent the wrong business concept. |
+| 5. Decide on the exact candidate | Use `verify-change` and the steward release procedure after review. | Match the approved candidate and review digests to the verified result. Retain the release receipt. The serving revision changes through the deployment process. |
 
-## Why this design
+Run the local authoring and release HTTP tests, then inspect the API evaluation report. Compare an accepted proposal, a conflict that needs a steward decision, and a request with insufficient authorization. Save the observed response status and resulting state for each. [Authoring tests](../tests/test_ontology_authoring_api.py) · [Release tests](../tests/test_ontology_release_api.py) · [API evaluation](evals/API_EVALUATION.md)
 
-FalkorDB GraphRAG SDK documents both corpus-based `Ontology.from_sources` and additive `suggest_schema_extensions`. We adopt the **pattern**, not its implementation or infrastructure. The enterprise ontology is Git-governed; Microsoft Foundry is the only configured runtime model; Fabric TTL is reconciled separately using the existing `reconcile` command. This avoids a second graph database and ensures candidate suggestions cannot silently become production definitions.
+## Comparing discovery approaches
 
-Reference: https://github.com/FalkorDB/GraphRAG-SDK and https://docs.falkordb.com/graphrag
-
-## Data flow
-
-1. Content Understanding emits Markdown with source identifiers (existing parser path).
-2. `discover-corpus` reads bounded `.md` files from an explicitly selected directory.
-3. Each chunk goes to a strict JSON model schema; every candidate must cite an exact quote and codepoint span.
-4. Identical candidate signatures across sources consolidate their evidence; incompatible signatures become conflicts.
-5. Approved TTL is read-only; existing matching IRIs are reported as matches, and incompatible definitions are conflicts.
-6. New supported candidates are serialized to `extensions.ttl`; `discovery.json` contains coverage and evidence for review.
-7. **Human steward approval and ontology release** use the existing separate release workflow. The discovery output itself is never an approved release.
-8. Fabric ontology export is reconciled with corpus extensions in the existing `reconcile` command. Ambiguous business equivalence remains a human decision.
-
-## Example invocation (requires existing Foundry deployment and Entra identity)
-
-```bash
-ontology-fusion --live discover-corpus \
-  --corpus examples/submission \
-  --namespace https://example.org/insurance/ \
-  --approved-ttl ontology/baseline/ontology.ttl \
-  --min-sources 1 \
-  --output .local/discovery
-```
-
-Do not treat one synthetic submission as evidence of corpus-wide accuracy. For production use, set `--min-sources` based on measured quality and test on a labeled multi-document corpus. Review `discovery.json` before any proposed TTL merge.
+FalkorDB's GraphRAG SDK describes corpus-based discovery and suggestions for schema extensions. This project uses Microsoft Foundry for Markdown discovery, RDFLib for Turtle, and the application release API for steward decisions. Compare approaches on the same authorized, labeled inputs and record source coverage, unsupported proposals and disagreements by full IRI. The single-submission rehearsal exercises the workflow. Corpus-wide accuracy requires a separately labeled corpus. [FalkorDB GraphRAG SDK](https://github.com/FalkorDB/GraphRAG-SDK) · [GraphRAG documentation](https://docs.falkordb.com/graphrag)
 
 ## Future benchmark adapters
 
@@ -54,7 +36,7 @@ Do not treat one synthetic submission as evidence of corpus-wide accuracy. For p
 - Preserve source-level provenance and source hashes.
 - Compare semantic accuracy against a labeled corpus (not just JSON validity).
 - Run the single-submission smoke suite, then separate multi-document acceptance tests.
-- Require steward-reviewed PRs for new classes and relationships.
+- Require an authenticated steward decision for the verified ontology release. Review repository implementation changes through pull requests.
 
 ## Resource limits and operational safety
 

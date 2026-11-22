@@ -1,5 +1,7 @@
 # Use the ontology API through APIM
 
+To change an operation, start with its request, approval or read outcome, and failure case. Follow the contract design and regression loop before publishing it. [Change the API contract](API_DESIGN.md)
+
 Set `API` to the HTTPS gateway URL ending in `/ontology-fusion/v1`, and `KB` to the authorized knowledge base. Use Bash, curl and jq. Set `STEWARD_HEADER` to a protected file containing an Authorization bearer header for an Entra principal with `Ontology.Steward` and access to that knowledge base. Use a working directory appropriate for the sensitivity of the source data. All paths below are relative to the gateway URL. [Request and response schemas](../deploy/apim/openapi.json)
 
 ## 1. Discover, generate and validate

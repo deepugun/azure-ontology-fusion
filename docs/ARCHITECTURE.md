@@ -60,7 +60,7 @@ flowchart TD
     SQL --> FAB["Fabric data projection"]
 ```
 
-**Analyzer configuration is application code.** Creating an analyzer inside an existing Content Understanding resource differs from provisioning that resource, its network, or Fabric capacity. This repository contains application-level setup and no infrastructure deployment.
+**Analyzer configuration is application code.** Creating an analyzer inside an existing Content Understanding resource differs from provisioning that resource, its network, or Fabric capacity. The repository supplies analyzer configuration and gateway publication for existing Azure resources. [APIM publication](APIM_DEPLOYMENT.md)
 
 Content Understanding provides layout-aware content. Preserve its complete result and the exact Markdown sent to extraction. The LLM receives the approved contract and bounded chunks of that Markdown. The ontology defines allowed predicates and types; the extraction profile supplies instructions, evidence requirements, and operational cardinality. Unsupported schema features must produce an explicit error or reported omission, never a silent reinterpretation.
 
@@ -163,9 +163,13 @@ Request identity determines tenant and allowed scope. Body parameters cannot gra
 
 The workflow assumes at-least-once delivery. Each side effect needs an idempotency key; canonical commits need durable outbox events. Complete a queue message after durable work succeeds. Bound retries and route permanent failures for repair. Existing Service Bus resources are used, not created.
 
-Telemetry records correlation IDs, duration, retries, failure classes, deployment metadata, and schema hashes. Avoid document bodies, bearer tokens, full prompts, and unrestricted retrieved content by default. New-app guidance uses Microsoft's OpenTelemetry distribution with Azure Monitor export; see [current setup](https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable?tabs=python).
+The application instruments staging, review, correction, graph projection, chat and feedback with stage names and error classes. OpenTelemetry spans carry timing when a tracing provider is active. Azure Monitor export requires a configured connection string and exporter. The operator verifies actual delivery, correlation, redaction and alerts in the tenant. [Telemetry implementation](../src/ontology_fusion/telemetry.py) · [Operational evidence](PRODUCTION_HARDENING.md)
 
-## 10. What the demonstration proves
+## 10. Where evaluation runs
+
+The offline runner exercises deterministic cases on the synthetic application path. The gateway-quality runner exercises the public REST API with a scoped reader and independently reviewed expectations. Its results sit alongside the human security review, which checks tenant authorization, side effects and operational evidence at REST and MCP boundaries. Record the revision, ontology digest, dataset version and UTC run time so each observation can be tied to the release decision. [Evaluation workflow](evals/API_EVALUATION.md) · [Human review](evals/RED_TEAM_CASES.md)
+
+## 11. What the demonstration proves
 
 One sample submission can prove the application flow, contract validation, graph projection, temporal correction, and feedback routing reproducibly. It cannot establish extraction accuracy across document families, tenant authorization, live API compatibility, or scale. Fault and time variations of that same submission are regression tests, not a representative insurance corpus.
 

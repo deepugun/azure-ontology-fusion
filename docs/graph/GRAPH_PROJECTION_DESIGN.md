@@ -544,7 +544,7 @@ A chat request can include an outgoing neighborhood query. The example uses the 
 
 The caller selects the entity and predicates. The service authorizes the scope, checks freshness, and applies both time coordinates. Relationship evidence carries its source and supporting canonical version into the answer.
 
-Use deterministic evaluations for temporal values, permissions, stale rejection, duplicate delivery, qualifier preservation and path identity. Use model evaluations separately for unsupported claims, citation correctness, semantic tool selection and prompt injection.
+Use the PostgreSQL and graph API regression tests for strict freshness, traversal bounds and version provenance. The API evaluation exercises known temporal values and scoped authorization. Extend tenant acceptance with reviewed cases for graph citations and optional IQ evidence when those sources are enabled. [Graph API tests](../../tests/test_graph_api.py) · [API evaluation](../evals/API_EVALUATION.md)
 
 Red-team cases should attempt:
 

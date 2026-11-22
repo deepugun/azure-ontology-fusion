@@ -1,30 +1,9 @@
 # F012 — Foundry IQ retrieval
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+Retrieve cited passages from an existing Foundry IQ knowledge base as an optional chat source.
 
-## Business outcome
-Retrieve permission-aware cited knowledge-base evidence.
+1. Configure the Azure AI Search endpoint and the mapping from application knowledge base to remote knowledge base. The serving runtime needs both its service credential and a request-scoped user credential for permission-aware retrieval. [Configuration](../../.env.example)
+2. Send a scoped `POST /chat` request with `include_foundry_iq` set to `true`. Use a question appropriate for that user's permitted sources. Inspect `sources` for `foundry_iq` and its status.
+3. For an available result, compare each returned Foundry IQ citation and locator with an accessible reference. The adapter uses extractive retrieval and requires a retained reference for each chunk it accepts. Historical query dates apply to canonical facts. Foundry IQ citations are marked as current external evidence. [Chat workflow](f009-chatbot-and-source-aware-retrieval.md)
 
-## Inputs and outputs
-- **Input:** Existing knowledge base, scoped credentials, query.
-- **Output:** Retrieved passages and citations.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-Read-only; citations mandatory; canonical truth unchanged. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Partial response, missing citation, expired token, unsupported preview. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Targeted adapter tests; Retriever 1 and knowledge graph not deployed. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** Adapter and runtime tests exercise reference mapping, service credentials, caller scoping and denial. Test the deployed source with readers of differing permissions to establish actual permission trimming. The gateway quality runner evaluates canonical-source answers with IQ disabled. Record Foundry IQ acceptance separately. [Adapter tests](../../tests/test_foundry_iq.py) · [Runtime tests](../../tests/test_runtime_features.py)

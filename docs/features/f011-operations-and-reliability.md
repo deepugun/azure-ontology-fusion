@@ -1,30 +1,9 @@
 # F011 — Operations and reliability
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+Trace a reviewed write from the HTTP response to a durable graph projection. The API handles the request, and a separately configured dispatcher and worker deliver projection events.
 
-## Business outcome
-Provide observable, replayable processing.
+1. Read `GET /healthz` to check the serving mode and version. Use an authorized reader for `GET /context` and verify the expected ontology digest. Health alone checks process availability.
+2. In an acceptance submission, approve the candidate through [fact review](f006-canonical-bitemporal-facts.md). The batch commit records its outbox event. Use the existing queue and authenticated operator commands `dispatch` and `worker-once` to deliver it. Select the PostgreSQL projection target when building persistent graph generations.
+3. Inspect the dispatch count and worker settlement result. The worker completes the message after durable work, abandons retryable failures and can dead-letter invalid or exhausted events. Use the scoped graph read to verify the projected result. Record run, version and generation identifiers in acceptance evidence. [Operations guide](../graph/OPERATIONS.md)
 
-## Inputs and outputs
-- **Input:** Jobs, correlation IDs, outbox events.
-- **Output:** Metrics, logs, retries and recovery records.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-No secrets or sensitive document text in telemetry. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Duplicate events, poison messages, cancellation, throttling. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Local adapter tests; live Service Bus and monitoring pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** Exercise duplicate delivery and lock loss in the worker tests. Live acceptance checks the actual subscription’s queue, role grants, lock renewal and telemetry destination. [Worker tests](../../tests/test_worker.py) · [Telemetry tests](../../tests/test_telemetry.py) · [Live acceptance](../LIVE_ACCEPTANCE.md)

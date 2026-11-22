@@ -1,12 +1,14 @@
 # Capability and validation boundaries
 
-Read this alongside the root README's executed test results. “Implemented” describes code that exists; it is not evidence that an external service has been exercised. The deliverable has an executable application core and tenant-dependent integrations. It is not a certification of enterprise production readiness.
+For revision-specific results, inspect the [application-validation workflow](https://github.com/deepugun/azure-ontology-fusion/actions/workflows/ci.yml) and its evaluation artifact. “Implemented” describes code that exists; it is not evidence that an external service has been exercised. The deliverable has an executable application core and tenant-dependent integrations. It is not a certification of enterprise production readiness.
 
 ## Application surfaces
 
 | Requirement | Implementation boundary | What a local run establishes | What still needs tenant evidence |
 | --- | --- | --- | --- |
 | Versioned REST and MCP gateways | OpenAPI import, Entra bearer validation, public MCP discovery and original token forwarding | Contract checks, scoped HTTP workflow, simulated APIM management calls and MCP protocol tests | Live policy import, gateway routing, backend isolation and downstream delegated retrieval |
+| API quality and defensive assurance | In-process HTTP evaluations, APIM gateway-quality runner, operator-led red-team review | Labeled synthetic fixture checks for clocks, evidence, scope and approval decisions | Deployed model accuracy, delegated access, tenant controls and human review evidence. [Run the evaluation](evals/API_EVALUATION.md) |
+| Ontology change review | Python compares bundles, checks quality, and verifies derivations under six RDFS rules. Steward approval can bind the exact comparison digest. | Reproducible evidence, tamper detection and digest-bound release | Steward identity, release packaging and rollout in the tenant |
 | Corpus ontology discovery | Evidence-backed proposal generation and review | Proposal/IRI/evidence validation | Live model quality and document coverage |
 | Fabric ontology baseline | Exported TTL import and reconciliation | Parsing, conflicts, supported semantics | Actual agent output, binding accuracy, preview access |
 | Content Understanding | Analyzer create, binary analysis, bounded polling | Request/response and failure contracts with mocks | Analyzer creation and analysis on configured resource |

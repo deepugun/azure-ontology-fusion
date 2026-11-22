@@ -20,7 +20,9 @@ Inspect `src/ontology_fusion/contracts.py`, the API module, and `src/ontology_fu
 
 ## Fifteen-minute exercise
 
-Run a request-validation test. Change a decimal field into an object, remove required evidence, and add an unknown property. Predict which layer rejects each input. Then simulate HTTP 429 and ensure the adapter follows its retry budget. These are mutations of the same submission, not new sample documents.
+Open the [published OpenAPI contract](../../deploy/apim/openapi.json). Find `POST /ontology/{knowledge_base}/validate` and compare its request schema with the generated draft fields. Use the [API workflow](../../docs/API_WORKFLOW.md) to send the draft to the validator in an authorized test context. Identify the candidate digest, shapes and extraction schema.
+
+Run the scoped authorization cases in the [authoring API tests](../../tests/test_ontology_authoring_api.py). Compare the expected response for an authorized steward, a reader, and a steward with access to another knowledge base. Record the response status and whether the protected operation ran. The [evaluation guide](../../docs/evals/API_EVALUATION.md) shows how to keep and compare observations.
 
 ## Check your understanding
 

@@ -1,13 +1,16 @@
 # Governance, authority, and change-control paths
 
 ## Authorities and separation of duties
+
+The table pairs the application boundary with the human owner responsible for the deployment. Assign independent people or identities in the tenant when a second-person decision is required. Role checks permit multiple roles on one principal.
+
 | Asset | Proposer | Approver | Authoritative location | Change gate |
 |---|---|---|---|---|
-| Ontology classes and properties | Corpus/Fabric discovery agent | Domain steward + ontology owner | Git-reviewed versioned TTL | Semantic diff, SHACL, competency tests, PR |
+| Ontology classes and properties | Scoped authoring workflow | `Ontology.Steward` and the accountable domain owner | Archived release package and pinned serving bundle | Validate the profile and review the change and candidate digests before publishing |
 | Extraction schema and prompt | Extraction engineer/model workflow | Domain steward + engineering reviewer | Pinned release manifest | Source-grounded regression suite |
 | Fabric source mappings | Data engineer | Data owner + ontology steward | Versioned mapping file | Schema and identity reconciliation |
 | Extracted assertion | Model or structured ingestion | Evidence validator/reviewer | Assertion store | Quote, identity, source, type checks |
-| Canonical fact version | Authorized reviewer/service | Independent fact-commit authority | Canonical bitemporal SQL | Expected-version and evidence checks |
+| Canonical fact version | Ingestion/correction workflow | `Fact.Approver` with KB access | Canonical PostgreSQL fact history | Candidate and ontology digests, expected revisions, evidence checks |
 | Graph projection | Outbox worker | Automated contract checks | Rebuildable RDF/graph index | Idempotent projection and lineage |
 | IQ retrieval answer | User-scoped chatbot | Not an approval operation | Ephemeral answer + citations | Permission checks and source labeling |
 | Feedback correction | Chatbot user/agent | Authorized human reviewer | Review queue then canonical commit | Stale-version and source review |
@@ -16,10 +19,10 @@
 ## Change paths
 
 ### Ontology change
-Source discovery → candidate registry → concept alignment → semantic diff → steward review → PR → SHACL/competency/regression tests → versioned release → extraction/mapping compatibility checks → rollout. Rejection is recorded with rationale.
+Discover or import the proposed vocabulary, generate a draft, inspect the extraction schema and shapes, and review the vocabulary changes. Verify the change-review artifact and candidate digest before a steward publishes the release package. The platform owner promotes the approved package into a serving revision after acceptance. Keep the decision rationale with the release evidence. [API workflow](API_WORKFLOW.md)
 
 ### Fact correction
-Document/Fabric observation → evidence-backed assertion → review → independent `fact:commit` authorization → append new bitemporal version → outbox → graph rebuild → query. A review approval is not itself a canonical commit.
+Ingestion or correction stages a candidate. The `Fact.Approver` review endpoint checks its digest, rejects blocked candidates, and records the authenticated reviewer. An approval then calls `commit_many`, which writes bitemporal versions and outbox events atomically using expected revisions and a command ID. A rejection records the decision. Read back both time coordinates and inspect the graph generation after rebuilding. [Review and commit implementation](../src/ontology_fusion/pipeline.py)
 
 ### Fabric mapping change
 Schema/ontology drift alert → mapping proposal → owner review → backfill impact analysis → staging validation → approved mapping release → controlled Delta MERGE → reconciliation report.
@@ -48,5 +51,6 @@ Monitor authoritative release notes → verify supported API and tenant availabi
 - **Reviewer:** responsible for evidence-based correction decisions.
 - **Agent/Codex/Dot:** may propose and test; cannot self-approve production changes.
 
-## Required review artifacts
-Change request; semantic/physical diff; source evidence; security impact; affected extraction profiles and bindings; regression results; rollback steps; signed decision and release manifest.
+## Review evidence
+
+Record the change request, affected extraction profiles and bindings, semantic and data impact, source evidence, regression results, release manifest and rollback decision. For a release to a tenant, the application owner records the evaluated revision, UTC run time, domain and security reviewers, and the outcome of each required gate. Keep the approval record in the access-controlled release system. [API evaluation](evals/API_EVALUATION.md) · [Human tenant review](evals/RED_TEAM_CASES.md)

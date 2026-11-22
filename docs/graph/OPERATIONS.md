@@ -1,6 +1,6 @@
 # Operating the PostgreSQL graph projection
 
-Read [the design](GRAPH_PROJECTION_DESIGN.md) for the correctness argument and [the verification record](../../verification/GRAPH_PROJECTION_RESULTS.md) for what actually ran.
+For an existing deployment with the canonical and graph schemas applied, start with [the scoped rebuild and query sequence](#5-rebuild-and-query-the-deployed-graph). For the transactional guarantees and historical test results, see the [design](GRAPH_PROJECTION_DESIGN.md) and [verification record](../../verification/GRAPH_PROJECTION_RESULTS.md).
 
 ## 1. Start with the appropriate execution mode
 
@@ -86,35 +86,29 @@ Migration 004 adds tables, indexes, constraints and policies. It does not migrat
 
 These are deployment responsibilities, not roles automatically created by the migration. The graph reader's canonical SELECT rights make trusted application authorization essential; canonical RLS has not been retrofitted by migration 004.
 
-## 5. Use the configured live CLI
+## 5. Rebuild and query the deployed graph
 
-The existing live runtime requires its ordinary reviewed ontology, Entra validation and Azure application configuration. Global options precede the subcommand.
-
-~~~bash
-ontology-fusion --live graph-rebuild \
-  --knowledge-base insurance --submission-id submission-001
-
-ontology-fusion --live graph-snapshot \
-  --knowledge-base insurance --submission-id submission-001 \
-  --valid-at 2026-08-01T00:00:00Z \
-  --known-at 2026-11-20T00:00:00Z
-~~~
-
-For graph-neighbors, take a real subject IRI and predicate from the approved profile / snapshot. Do not guess an IRI from a label:
+Set `API` to the HTTPS REST gateway ending in `/ontology-fusion/v1`, `KB` and `SUBMISSION` to the authorized scope, and `VALID_AT` and `KNOWN_AT` to timezone-aware timestamps for approved facts. Use the protected `READ_HEADER` and `INGEST_HEADER` files for the appropriate callers. [Gateway authentication](../API_WORKFLOW.md)
 
 ~~~bash
-ontology-fusion --live graph-neighbors \
-  --knowledge-base insurance --submission-id submission-001 \
-  --start-iri '<authorized entity IRI from the snapshot>' \
-  --predicate '<relationship IRI from the approved profile>' \
-  --valid-at 2026-08-01T00:00:00Z \
-  --known-at 2026-11-20T00:00:00Z \
-  --max-depth 2 --max-nodes 200 --max-edges 500
+GRAPH="$API/knowledge/$KB/submissions/$SUBMISSION/graph"
+curl --fail-with-body -sS -H "@$INGEST_HEADER" --data-binary '' "$GRAPH/rebuild"
+curl --fail-with-body -sS -H "@$READ_HEADER" --get \
+  --data-urlencode "valid_at=$VALID_AT" --data-urlencode "known_at=$KNOWN_AT" \
+  "$GRAPH/snapshot" > snapshot.json
+jq -r '.assertions[] | select(.kind == "relationship") | [.subject_iri,.predicate_iri,.version_id] | @tsv' snapshot.json
 ~~~
 
-Rebuild requires the existing Knowledge.Ingest role. Snapshot and traversal require Knowledge.Read. Scope is derived through the authenticated application boundary; tenant is not an arbitrary CLI graph argument.
+Choose one listed subject as `ENTITY_IRI` and its relationship as `PREDICATE_IRI`. Query outgoing edges at the same two clocks and compare their supporting canonical version IDs with the snapshot.
 
-For authenticated HTTP reads, use `GET /knowledge/{knowledge_base}/submissions/{submission_id}/graph/snapshot` or the sibling `/graph/neighbors` route. MCP exposes `graph_snapshot` and `graph_neighbors` in the configured PostgreSQL runtime. Both surfaces require `Knowledge.Read`. A stale result calls for a scoped rebuild. To include relationship evidence in a chat request, supply `graph_query` with the starting IRI and approved outgoing predicates. See the [walkthrough](../WALKTHROUGH.md).
+~~~bash
+curl --fail-with-body -sS -H "@$READ_HEADER" --get \
+  --data-urlencode "start_iri=$ENTITY_IRI" --data-urlencode "predicate=$PREDICATE_IRI" \
+  --data-urlencode "valid_at=$VALID_AT" --data-urlencode "known_at=$KNOWN_AT" \
+  --data-urlencode 'max_depth=1' "$GRAPH/neighbors"
+~~~
+
+Rebuild requires `Knowledge.Ingest`. Both reads require `Knowledge.Read`. A stale generation returns 409 and a missing one returns 404. The live CLI exposes the same operations as `graph-rebuild`, `graph-snapshot` and `graph-neighbors`. MCP exposes `graph_snapshot` and `graph_neighbors`. Chat accepts a `graph_query` using the selected entity and approved predicates. [Graph feature](../features/f013-postgresql-graph-projection.md)
 
 ## 6. Select the PostgreSQL Service Bus target
 
@@ -146,7 +140,7 @@ python -m pytest -q tests/test_postgres_graph.py
 python scripts/verify.py --output .local/verification-graph
 ~~~
 
-The complete gate runs lint, compilation, pytest, a wheel build and the original single-submission rehearsal. The PostgreSQL integration suite uses isolated schemas. The older test_postgres_backend.py expects migration 002 in the test database's configured default schema.
+The complete gate runs lint, compilation, pytest, a wheel build, a fresh single-submission rehearsal and the offline API evaluation. Compare the graph read with the approved versions and time coordinates from that submission. [Evaluation procedure](../evals/API_EVALUATION.md) The PostgreSQL integration suite uses isolated schemas. The older test_postgres_backend.py expects migration 002 in the test database's configured default schema.
 
 Without the DSN, PostgreSQL integration cases skip explicitly. Do not count skipped cases as PostgreSQL verification.
 

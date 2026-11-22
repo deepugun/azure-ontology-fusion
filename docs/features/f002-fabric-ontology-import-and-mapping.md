@@ -1,30 +1,9 @@
 # F002 — Fabric ontology import and mapping
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+Use exported Fabric definitions to compare vocabulary, then stage a structured observation against the approved column mapping. These two operations return different review artifacts.
 
-## Business outcome
-Ingest exported Fabric ontology and map structured observations.
+1. For vocabulary, a steward sends `corpus_ttl` and `fabric_ttl` to `POST /ontology/{kb}/reconcile`. Inspect conflicting definitions and items requiring projection review using complete IRIs. The resulting report can feed draft generation.
+2. For data, an ingester sends `snapshot` and `bindings` to `POST /knowledge/{kb}/submissions/{id}/fabric`. The supplied application profile expects one policy/coverage row. Match the tenant, knowledge base, submission and identity mapping. The response contains a staged `run_id`, `candidate_sha256` and `fabric_snapshot_key`.
+3. In a configured tenant, the ingester can instead call the sibling `POST …/fabric/read` with `policy_number` and `valid_at` after the policy identity is approved for that submission. This reads the configured Fabric view using operator-supplied bindings. Inspect the returned candidate, then send its exact digest to fact review. [Submission API](../API_WORKFLOW.md)
 
-## Inputs and outputs
-- **Input:** Exported TTL, Fabric metadata, steward-approved mappings.
-- **Output:** Candidate ontology and structured evidence.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-Do not equate table names with business identity. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Unsupported OWL constructs, duplicate names, schema drift. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Local TTL fixture; live Fabric ontology agent pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** Compare the candidate’s value and evidence locator with the source row. Operational tests cover the approved-identity prerequisite and source scope. Real Fabric acceptance also exercises the driver's authentication, view permissions and actual data mapping. [Operational tests](../../tests/test_operational_api.py) · [Fabric handoff](../FABRIC_HANDOFF.md)

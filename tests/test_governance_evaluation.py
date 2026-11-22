@@ -47,3 +47,10 @@ def test_evaluation_rejects_duplicates_and_handles_errors():
         evaluate(lambda q: 'denied',[case,case])
     result=evaluate(lambda q: 1,[case])
     assert not result[0].passed and 'TypeError' in result[0].reason
+
+
+def test_phrase_gate_cannot_pass_empty_answers_or_unscored_cases():
+    forbidden_only = EvaluationCase("empty", "grounding", "question", "give evidence", must_exclude=("wrong",))
+    unscored = EvaluationCase("unscored", "grounding", "question", "give evidence")
+    assert not quality_gate(evaluate(lambda _: "  ", [forbidden_only]))
+    assert not quality_gate(evaluate(lambda _: "anything", [unscored]))

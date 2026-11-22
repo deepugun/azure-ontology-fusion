@@ -2,6 +2,13 @@
 
 Generate an ontology from source documents, review it against your existing vocabulary and Fabric definitions, and deploy the approved release with an authenticated API on Azure Container Apps. The service uses the release to ground extraction and stores approved, time-versioned facts in PostgreSQL.
 
+## Change, evaluate and release the API
+
+1. **Design the client operation.** Define its route, authorization, request, response, failure behavior and compatibility with existing clients. Review the contract diff before publishing it to APIM. [API design procedure](docs/API_DESIGN.md)
+2. **Run the offline gates.** In the project's Python 3.12 environment, run `python scripts/export_openapi.py --check` and `python scripts/evaluate_api.py --output .local/evals/report.json`. Inspect each failed case and rerun after the fix. The full verification command also runs the evaluation. [Environment setup](docs/ONTOLOGY_CHANGE_REVIEW.md#1-prepare-the-inputs) · [Evaluation guide](docs/evals/API_EVALUATION.md)
+3. **Evaluate the candidate through APIM.** Use a scoped reader, a synthetic submission and independently reviewed answers. Check the release digest, both time coordinates, expected values and cited evidence from the deployed model. [Gateway quality procedure](docs/evals/GATEWAY_QUALITY.md)
+4. **Complete the human red-team review before promotion.** Assign a security reviewer and a domain steward. Exercise the agreed controls in the authorized tenant, record findings and retest failures. The release owner records the disposition alongside the automated reports. [Human review and stop criteria](docs/evals/RED_TEAM_CASES.md)
+
 ## Use the application through API Management
 
 1. **Publish the gateway.** Deploy a private Azure Container Apps backend with an initial steward-approved ontology. Publish the REST contract into your existing Azure API Management instance. The browser and REST clients share `https://<gateway>/ontology-fusion/v1`. Configure the separate MCP transport at `https://<gateway>/ontology-fusion/mcp` for agent clients. [Backend deployment](docs/AZURE_DEPLOYMENT.md) · [REST gateway](docs/APIM_DEPLOYMENT.md) · [MCP gateway](docs/APIM_MCP.md)
@@ -9,6 +16,10 @@ Generate an ontology from source documents, review it against your existing voca
 3. **Use the approved vocabulary.** Ingest documents, review candidate facts, read approved facts at both requested dates, traverse the graph, and chat with source citations through the same gateway. The API authorizes the caller against the requested knowledge base and role. [OpenAPI contract](deploy/apim/openapi.json) · [Tenant acceptance](docs/LIVE_ACCEPTANCE.md)
 
 The CLI also supports first-release bootstrap, build-time checks and trusted operator jobs. [CLI release procedure](docs/ONTOLOGY_CHANGE_REVIEW.md)
+
+## How agents use the release
+
+The Azure runtime loads `ontology.ttl` and `profile.json` from `FUSION_ONTOLOGY_DIR` and verifies the approved manifest and generated contracts at startup. Extraction uses the field descriptions and JSON Schema. Chat combines the profile with evidence from scoped reads. An authorized agent can inspect the active version, SHA-256 digest, fields and relationships through the MCP tool `get_ontology` or HTTP `GET /ontology/{knowledge_base}`. Both return the application profile summary. The complete RDF vocabulary is in the release’s Turtle file.
 
 ## Application and operations
 
