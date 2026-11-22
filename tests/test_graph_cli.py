@@ -20,7 +20,7 @@ def boundary(monkeypatch, roles):
     projector.rebuild.return_value = {"replayed": False}
     projector.snapshot.return_value = {"complete": True}
     projector.neighbors.return_value = {"complete_within_depth": True}
-    runtime = SimpleNamespace(pipeline=SimpleNamespace(), graph_projector=Mock(return_value=projector))
+    runtime = SimpleNamespace(release_knowledge_base=None, pipeline=SimpleNamespace(), graph_projector=Mock(return_value=projector))
     monkeypatch.setattr(cli, "create_runtime", lambda *args, **kwargs: runtime)
     return runtime, projector, principal
 

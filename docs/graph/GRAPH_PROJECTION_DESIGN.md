@@ -38,7 +38,7 @@ The first implementation deliberately uses a full rebuild of one bounded tenant 
 | Graph table RLS | Implemented in migration 004 | Trusted application context; does not secure arbitrary SQL access |
 | CLI and Service Bus target selection | Implemented | Explicit PostgreSQL target; existing RDF export remains available |
 | SHACL before source approval | Existing implementation | Not a proof that every historical time slice satisfies every ontology constraint |
-| New graph methods exposed directly over HTTP/MCP/chat | Designed, not connected in this delivery | Existing chatbot continues to read canonical facts |
+| HTTP, MCP and chat graph reads | Implemented | Snapshot and outgoing neighborhood reads use strict freshness. Chat traverses when the caller supplies a graph query. |
 | Multi-release semantic migration | Designed, not implemented | v1 rejects facts whose release label differs from the pinned bundle |
 | Cross-submission identity graph | Designed, not implemented | v1 preserves scope-local entities; does not consume approved identity links |
 | Canonical relationship retraction | Required extension | Existing target-in-slot identity does not automatically retire an old target |
@@ -80,7 +80,7 @@ A mapped Fabric snapshot can become a canonical fact after review, and its evide
 
 Work IQ evidence remains delegated to the current user. It must not be materialized into a broadly visible graph because one user could retrieve it. Web IQ context likewise remains transient under the application's existing policy.
 
-For a future combined answer, label each claim as approved canonical knowledge, captured structured evidence, current permitted organizational context, or public web context. A historical graph query does not turn current external retrieval into historical evidence.
+In a combined answer, label each claim as approved canonical knowledge, captured structured evidence, current permitted organizational context, or public web context. A historical graph query does not turn current external retrieval into historical evidence.
 
 ## 4. Graph model: assertions first
 
@@ -307,7 +307,7 @@ The existing worker supports bounded retry and lock renewal. Selecting the Postg
 
 The implemented CLI commands are graph-rebuild, graph-snapshot, and graph-neighbors. PostgreSQL graph operations require the configured live runtime; a separate deterministic PostgreSQL rehearsal runs without cloud services.
 
-The chatbot still consults canonical facts. Connecting graph traversal into the HTTP/MCP/chat planner is an explicit follow-on integration, not implied by the existence of the projector class.
+For a configured PostgreSQL runtime, HTTP and MCP expose the same scoped read operations. Chat adds neighborhood evidence when the caller sets `graph_query`. Snapshot and neighborhood reads bind the caller’s scope and use both query dates. See the [walkthrough](../WALKTHROUGH.md).
 
 ### 10.2 Freshness modes
 
@@ -525,24 +525,24 @@ A cross-submission view may be incomplete for a user who cannot see all sources.
 
 ## 17. Chatbot, MCP and evaluation design
 
-The future graph tool should accept a bounded semantic query, not raw executable query text:
+A chat request can include an outgoing neighborhood query. The example uses the policy IRI and `HasCoverage` relationship from the checked-in sample. For another submission, take the subject from its snapshot and the predicate from its approved ontology.
 
 ~~~json
 {
   "knowledge_base": "insurance",
   "submission_id": "submission-001",
-  "start_entity": "urn:ontology-fusion:entity:...",
-  "predicates": ["https://example.org/insurance/hasCoverage"],
+  "question": "Which coverage does this policy have?",
   "valid_at": "2026-08-01T00:00:00Z",
   "known_at": "2026-11-20T00:00:00Z",
-  "max_depth": 2,
-  "freshness": "strict"
+  "graph_query": {
+    "start_iri": "urn:ontology-fusion:entity:8e6c56a936a6892f95edd0dda8011947e2be94d2acb35f1dee136c151e23e955",
+    "predicates": ["https://example.org/insurance/HasCoverage"],
+    "max_depth": 1
+  }
 }
 ~~~
 
-Predicate names in this illustrative request must be taken from the approved deployed ontology; the executable sample exposes its exact IRIs in the profile.
-
-The planner resolves authorized entities and predicates, calls the graph service, and receives assertions with provenance. Answer generation receives a bounded evidence bundle. It must cite supporting canonical version IDs and show the selected times and source status.
+The caller selects the entity and predicates. The service authorizes the scope, checks freshness, and applies both time coordinates. Relationship evidence carries its source and supporting canonical version into the answer.
 
 Use deterministic evaluations for temporal values, permissions, stale rejection, duplicate delivery, qualifier preservation and path identity. Use model evaluations separately for unsupported claims, citation correctness, semantic tool selection and prompt injection.
 

@@ -14,7 +14,7 @@ from rdflib import Graph, OWL, RDF, RDFS, URIRef
 
 from .contracts import ConceptProposal, SourceEvidence, digest
 from .extraction import discover_corpus
-from .ontology import parse_ttl, proposals_to_ttl
+from .ontology import canonical_ttl, parse_ttl, proposals_to_ttl
 
 
 class DiscoveryModel(Protocol):
@@ -46,6 +46,7 @@ class DiscoveryReport:
     unsupported: tuple[dict, ...]
     coverage: dict
     proposed_ttl: str
+    approved_ttl_sha256: str | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -56,6 +57,7 @@ class DiscoveryReport:
             "unsupported": list(self.unsupported),
             "coverage": self.coverage,
             "proposed_ttl": self.proposed_ttl,
+            "approved_ttl_sha256": self.approved_ttl_sha256,
             "review_required": True,
             "approved_ontology_mutated": False,
         }
@@ -164,4 +166,5 @@ def discover_ontology_from_corpus(
                   'conflicts': len(conflicts), 'unsupported': len(unsupported),
                   'source_hashes': {s.source_id: digest(s.markdown.encode()) for s in sources}},
         proposed_ttl=proposals_to_ttl(extensions) if extensions else '',
+        approved_ttl_sha256=digest(canonical_ttl(approved).encode()) if approved_ttl else None,
     )

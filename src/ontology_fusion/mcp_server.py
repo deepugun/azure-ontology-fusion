@@ -2,17 +2,24 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import os
 from pathlib import Path
+from typing import Annotated
+
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.auth.middleware.auth_context import get_access_token
 
-from .auth import demo_principal, verifier_from_env
+from .auth import demo_principal, restrict_to_release, verifier_from_env
 from .contracts import ChatRequest, FeedbackRequest, Principal
 from .pipeline import scoped
+from .postgres_graph import ProjectionError, ProjectionLimitExceeded, ProjectionMissing, StaleProjection
 from .runtime import create_runtime
 
 
@@ -55,7 +62,8 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
         token = get_access_token()
         if not token or not token.claims:
             raise PermissionError("validated MCP access token required")
-        return Principal.model_validate(token.claims["principal"]), token.token
+        principal = Principal.model_validate(token.claims["principal"])
+        return restrict_to_release(principal, runtime.release_knowledge_base), token.token
 
     @mcp.tool()
     def get_ontology(knowledge_base: str) -> dict:
@@ -72,17 +80,74 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
         return {"ontology": runtime.pipeline.bundle.describe(), "facts": [f.to_dict() for f in
             runtime.pipeline.store.as_of(scope, valid_at=valid_at, known_at=known_at)]}
 
+    if not runtime.local and runtime.postgres_connection_factory is not None:
+        read_only = ToolAnnotations(readOnlyHint=True)
+
+        @contextmanager
+        def graph_read(knowledge_base: str, submission_id: str):
+            # MCP serializes tool exceptions into client-visible text.
+            try:
+                principal, _ = caller()
+                scope = scoped(principal, knowledge_base, submission_id, "Knowledge.Read")
+                yield scope, runtime.graph_projector(scope)
+            except PermissionError:
+                raise ToolError("Access denied") from None
+            except ProjectionMissing:
+                raise ToolError("No active graph generation for this submission") from None
+            except StaleProjection:
+                raise ToolError("Graph is stale and requires a rebuild") from None
+            except ProjectionLimitExceeded as exc:
+                raise ToolError(str(exc)) from None
+            except ProjectionError:
+                raise ToolError("Graph generation requires operator review") from None
+            except ValueError:
+                raise ToolError("Invalid graph query parameters") from None
+            except Exception:
+                raise ToolError("PostgreSQL graph is unavailable") from None
+
+        @mcp.tool(annotations=read_only)
+        def graph_snapshot(
+            knowledge_base: str, submission_id: str, valid_at: str, known_at: str,
+            subject: str | None = None, limit: Annotated[int, Field(ge=1, le=5000)] = 500,
+        ) -> dict:
+            """Read approved assertions and their evidence from the fresh graph at both times.
+
+            Supply an optional subject IRI to narrow the snapshot to one entity.
+            """
+            with graph_read(knowledge_base, submission_id) as (scope, projector):
+                return projector.snapshot(scope, valid_at=valid_at, known_at=known_at, subject=subject, limit=limit)
+
+        @mcp.tool(annotations=read_only)
+        def graph_neighbors(
+            knowledge_base: str, submission_id: str, valid_at: str, known_at: str,
+            start_iri: str, predicates: Annotated[list[str], Field(min_length=1, max_length=32)],
+            max_depth: Annotated[int, Field(ge=1, le=3)] = 2,
+            max_nodes: Annotated[int, Field(ge=1, le=1000)] = 200,
+            max_edges: Annotated[int, Field(ge=1, le=5000)] = 500,
+        ) -> dict:
+            """Follow approved outgoing relationships in the fresh graph at both times.
+
+            Select relationship IRIs from the ontology. Edges include supporting fact evidence.
+            """
+            with graph_read(knowledge_base, submission_id) as (scope, projector):
+                return projector.neighbors(
+                    scope, start_iri=start_iri, predicates=predicates, valid_at=valid_at, known_at=known_at,
+                    max_depth=max_depth, max_nodes=max_nodes, max_edges=max_edges,
+                )
+
     @mcp.tool()
     async def ask_knowledge(request: ChatRequest) -> dict:
         """Answer from scoped facts and explicitly selected IQ sources, with citations and availability."""
         principal, token = caller()
+        principal.require("Knowledge.Read", request.knowledge_base)
         clients = runtime.iq_clients(token, request)
         try:
             answer = await runtime.chat.answer(principal, request, **clients)
             return answer.model_dump()
         finally:
-            if clients.get("web_iq"):
-                clients["web_iq"].close()
+            for source in ("foundry_iq", "web_iq"):
+                if clients.get(source):
+                    clients[source].close()
 
     @mcp.tool()
     def submit_feedback(request: FeedbackRequest) -> dict:

@@ -37,6 +37,9 @@ class FoundryIQClient:
             endpoint, token_provider, SEARCH_SCOPE, allowed_hosts=(".search.windows.net",),
             attempts=1, max_response_bytes=2 * 1024 * 1024)
 
+    def close(self) -> None:
+        self.transport.close()
+
     def retrieve(self, query: str) -> list[dict[str, Any]]:
         if not query.strip() or len(query) > 4000:
             raise ValueError("Foundry IQ query must contain 1–4000 characters")
@@ -52,7 +55,9 @@ class FoundryIQClient:
                    "retrievalReasoningEffort": {"kind": "minimal"}}
         path = f"/knowledgebases/{self.knowledge_base}/retrieve?api-version={self.api_version}"
         response = self.transport.request("POST", path, json=payload, headers=headers,
-                                          expected=(200,), retry_safe=False)
+                                          expected=(200, 401, 403), retry_safe=False)
+        if response.status_code in (401, 403):
+            raise PermissionError("Foundry IQ denied access to this knowledge source")
         data = self.transport.object(response)
         references = data.get("references")
         if not isinstance(references, list):

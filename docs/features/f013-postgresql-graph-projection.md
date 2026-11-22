@@ -26,6 +26,7 @@ This feature persists graph generations in the same PostgreSQL database and make
 | GP-09 | Support existing queue worker lifecycle | Explicit --projection postgres target, completion after commit |
 | GP-10 | Preserve qualified assertions despite identical triples | Two qualifiers remain two assertions |
 | GP-11 | Detect structurally corrupt source/cache | Temporal-overlap and completeness failure cases |
+| GP-12 | Serve scoped graph reads to HTTP, MCP and chat clients | Authenticated role and knowledge-base checks, caller-bound scope, strict freshness and traversal bounds |
 
 ## Inputs
 
@@ -34,6 +35,8 @@ An approved OntologyBundle; a fresh PostgreSQL connection factory; an independen
 ## Outputs
 
 A generation manifest, snapshot assertion collection, or bounded outgoing neighborhood. Responses identify the canonical fingerprint, ontology digest, projector contract, time coordinates and freshness. Assertions include canonical version IDs; nodes retain supporting version IDs.
+
+Use the scoped HTTP snapshot and neighbors routes or the MCP tools `graph_snapshot` and `graph_neighbors` from a configured PostgreSQL runtime. Chat accepts an optional `graph_query` alongside its usual canonical facts. See the [walkthrough](../WALKTHROUGH.md).
 
 Snapshot limits fail explicitly. Neighborhood completeness is limited to the selected predicate set, outgoing direction and requested depth.
 
@@ -45,9 +48,7 @@ RLS is defense in depth for a trusted application. It is not independent authent
 
 ## Out of scope
 
-Arbitrary OWL entailment, cross-submission identity merges, automatic semantic migration, relationship retraction commands, native SPARQL endpoint, Cypher extension, unbounded portfolio analysis, graph-backed public API/MCP/chat routing, automatic generation garbage collection, and Azure infrastructure provisioning.
-
-The existing chatbot continues to read canonical facts. Do not describe the graph tool routing as deployed.
+Arbitrary OWL entailment, cross-submission identity merges, automatic semantic migration, relationship retraction commands, native SPARQL endpoint, Cypher extension, unbounded portfolio analysis, automatic generation garbage collection, and Azure infrastructure provisioning.
 
 ## Verification
 

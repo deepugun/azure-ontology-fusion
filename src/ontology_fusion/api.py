@@ -4,16 +4,20 @@ from __future__ import annotations
 import asyncio
 import json
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
+from pydantic import Field
+
 from .archive import read_json
-from .auth import demo_principal, verifier_from_env
+from .auth import demo_principal, restrict_to_release, verifier_from_env
 from .contracts import ChatRequest, Contract, FeedbackRequest, ReviewRecord
 from .pipeline import scoped, scope_prefix, read_optional
 from .graph import snapshot_graph
 from .ontology import canonical_ttl
+from .postgres_graph import ProjectionError, ProjectionLimitExceeded, ProjectionMissing, StaleProjection
 from .temporal import TemporalConflict
 
 
@@ -31,6 +35,23 @@ class FabricAttachRequest(Contract):
     bindings: dict
 
 
+class GraphSnapshotQuery(Contract):
+    valid_at: str
+    known_at: str
+    subject: str | None = None
+    limit: int = Field(default=500, ge=1, le=5000)
+
+
+class GraphNeighborsQuery(Contract):
+    valid_at: str
+    known_at: str
+    start_iri: str
+    predicate: list[str] = Field(min_length=1, max_length=32)
+    max_depth: int = Field(default=2, ge=1, le=3)
+    max_nodes: int = Field(default=200, ge=1, le=1000)
+    max_edges: int = Field(default=500, ge=1, le=5000)
+
+
 def create_app(runtime, verifier=None) -> FastAPI:
     app = FastAPI(title="Azure Ontology Fusion", version="0.2.0", docs_url="/docs")
     verifier = verifier or (None if runtime.local else verifier_from_env())
@@ -41,7 +62,7 @@ def create_app(runtime, verifier=None) -> FastAPI:
         auth = request.headers.get("authorization", "")
         if not auth.startswith("Bearer "):
             raise HTTPException(401, "Bearer API token required")
-        return verifier.verify(auth[7:])
+        return restrict_to_release(verifier.verify(auth[7:]), runtime.release_knowledge_base)
 
     @app.exception_handler(PermissionError)
     async def forbidden(request, exc):
@@ -56,6 +77,16 @@ def create_app(runtime, verifier=None) -> FastAPI:
         return JSONResponse(status_code=409 if isinstance(exc, TemporalConflict) else 422,
                             content={"error": "Request validation or review precondition failed", "type": type(exc).__name__})
 
+    @app.exception_handler(ProjectionError)
+    async def graph_error(request, exc):
+        if isinstance(exc, ProjectionMissing):
+            return JSONResponse(status_code=404, content={"error": "No active graph generation for this submission"})
+        if isinstance(exc, StaleProjection):
+            return JSONResponse(status_code=409, content={"error": "Graph is stale and requires a rebuild"})
+        if isinstance(exc, ProjectionLimitExceeded):
+            return JSONResponse(status_code=422, content={"error": str(exc)})
+        return JSONResponse(status_code=503, content={"error": "Graph generation requires operator review"})
+
     @app.get("/healthz")
     def health():
         return {"status": "ok", "mode": "local_replay" if runtime.local else "azure", "version": "0.2.0"}
@@ -66,8 +97,10 @@ def create_app(runtime, verifier=None) -> FastAPI:
 
     @app.get("/context")
     def context(p=Depends(principal)):
+        if runtime.release_knowledge_base is not None:
+            p.require("Knowledge.Read", runtime.release_knowledge_base)
         result = {"mode": "local_replay" if runtime.local else "azure", "knowledge_bases": sorted(p.knowledge_bases),
-                  "ontology": runtime.pipeline.bundle.describe()}
+                  "postgres_graph": runtime.postgres_connection_factory is not None, "ontology": runtime.pipeline.bundle.describe()}
         if runtime.local and (runtime.data / "demo-report.json").exists():
             report = json.loads((runtime.data / "demo-report.json").read_text())
             result["demo"] = {k: report[k] for k in ("submission_id", "run_id", "fabric_snapshot_key")}
@@ -80,12 +113,14 @@ def create_app(runtime, verifier=None) -> FastAPI:
 
     @app.post("/chat")
     async def chat(body: ChatRequest, request: Request, p=Depends(principal)):
+        p.require("Knowledge.Read", body.knowledge_base)
         clients = runtime.iq_clients(request.headers.get("authorization", "")[7:], body)
         try:
             return await runtime.chat.answer(p, body, **clients)
         finally:
-            if clients.get("web_iq"):
-                clients["web_iq"].close()
+            for source in ("foundry_iq", "web_iq"):
+                if clients.get(source):
+                    clients[source].close()
 
     @app.post("/feedback", status_code=201)
     def feedback(body: FeedbackRequest, p=Depends(principal)):
@@ -135,5 +170,26 @@ def create_app(runtime, verifier=None) -> FastAPI:
         graph = snapshot_graph(scope, runtime.pipeline.store.history(scope), valid_at=valid_at, known_at=known_at,
                                ontology=runtime.pipeline.bundle.graph)
         return Response(canonical_ttl(graph), media_type="text/turtle")
+
+    def graph_reader(knowledge_base: str, submission_id: str, p=Depends(principal)):
+        scope = scoped(p, knowledge_base, submission_id, "Knowledge.Read")
+        if runtime.postgres_connection_factory is None:
+            raise HTTPException(503, "Persistent graph queries require a configured PostgreSQL runtime")
+        return scope, runtime.graph_projector(scope)
+
+    @app.get("/knowledge/{knowledge_base}/submissions/{submission_id}/graph/snapshot")
+    def graph_snapshot(query: Annotated[GraphSnapshotQuery, Query()], reader=Depends(graph_reader)):
+        """Read approved assertions and provenance at both requested times."""
+        scope, projector = reader
+        return projector.snapshot(scope, valid_at=query.valid_at, known_at=query.known_at,
+                                  subject=query.subject, limit=query.limit)
+
+    @app.get("/knowledge/{knowledge_base}/submissions/{submission_id}/graph/neighbors")
+    def graph_neighbors(query: Annotated[GraphNeighborsQuery, Query()], reader=Depends(graph_reader)):
+        """Traverse approved outgoing relationships at both requested times."""
+        scope, projector = reader
+        return projector.neighbors(scope, valid_at=query.valid_at, known_at=query.known_at,
+                                   start_iri=query.start_iri, predicates=query.predicate,
+                                   max_depth=query.max_depth, max_nodes=query.max_nodes, max_edges=query.max_edges)
 
     return app

@@ -36,6 +36,15 @@ class EntraVerifier:
             raise PermissionError("API token is invalid or expired") from None
 
 
+def restrict_to_release(principal: Principal, knowledge_base: str | None) -> Principal:
+    """Intersect verified KB grants with the KB for which the loaded release was approved."""
+    if knowledge_base is None:
+        return principal
+    if knowledge_base not in principal.knowledge_bases:
+        raise PermissionError("principal has no access to the configured ontology release")
+    return principal.model_copy(update={"knowledge_bases": frozenset({knowledge_base})})
+
+
 def verifier_from_env() -> EntraVerifier:
     return EntraVerifier(os.environ["ENTRA_TENANT_ID"], os.environ["ENTRA_API_AUDIENCE"],
                          json.loads(os.environ["KNOWLEDGE_ACCESS_JSON"]))
@@ -47,7 +56,8 @@ def obo_provider(api_token: str):
     credential = OnBehalfOfCredential(tenant_id=os.environ["ENTRA_TENANT_ID"],
         client_id=os.environ["ENTRA_API_CLIENT_ID"], client_secret=os.environ["ENTRA_OBO_CLIENT_SECRET"],
         user_assertion=api_token)
-    allowed = {"api://workiq.svc.cloud.microsoft/WorkIQAgent.Ask", "https://analysis.windows.net/powerbi/api/.default", "https://api.fabric.microsoft.com/.default"}
+    from .integrations.foundry_iq import SEARCH_SCOPE
+    allowed = {SEARCH_SCOPE, "api://workiq.svc.cloud.microsoft/WorkIQAgent.Ask", "https://analysis.windows.net/powerbi/api/.default", "https://api.fabric.microsoft.com/.default"}
 
     def token(scope: str):
         if scope not in allowed:

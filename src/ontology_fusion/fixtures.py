@@ -26,7 +26,7 @@ class FixtureModel:
         self.expected_fields = expected_fields
 
     def complete_json(self, messages: list[dict], schema: dict, name: str):
-        if name != "ontology_fields":
+        if name not in {"ontology_fields", "ontology_missing_fields"}:
             raise ValueError("fixture model only supports the single submission extraction replay")
         markdown = json.loads(messages[-1]["content"])["markdown"]
         out = {}

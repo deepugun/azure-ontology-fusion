@@ -1,6 +1,6 @@
 # Follow one submission
 
-Start with the setup and replay in the [README](../README.md). Run commands from the repository root. Place global flags like `--data` and `--live` before the subcommand.
+For the contributor replay, install the project as described in the [README](../README.md), then run `ontology-fusion demo --output .local/demo` and `ontology-fusion --data .local/demo serve --port 8000`. Run commands from the repository root. Place global flags like `--data` and `--live` before the subcommand.
 
 ## 1. Trace the artifacts
 
@@ -74,6 +74,6 @@ python scripts/demo_postgres_graph.py --acknowledge-test-database --output .loca
 python -m pytest -q tests/test_postgres_graph.py tests/test_postgres_backend.py
 ```
 
-Inspect the resulting report, snapshots and neighborhood. The projector rebuilds from canonical history, validates the new generation, and activates it in the same transaction. Queries bind scope and both time coordinates. The local chatbot reads the canonical fact store. The persistent projector is exercised through the graph CLI and worker.
+Inspect the resulting report, snapshots and neighborhood. The projector rebuilds from canonical history, validates the new generation, and activates it in the same transaction. Queries bind scope and both time coordinates. The local chatbot reads the canonical fact store. The configured PostgreSQL runtime also supports scoped graph HTTP and MCP reads and explicit graph traversal in chat.
 
 Advance to [live acceptance](LIVE_ACCEPTANCE.md) when you have tenant credentials and the existing resources. Keep the same submission so source, mapping, identity, and delivery failures are easy to isolate.

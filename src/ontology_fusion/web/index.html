@@ -2,13 +2,27 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ontology Fusion · Evidence workspace</title>
 <style>
-:root{color-scheme:light;--ink:#152d3a;--muted:#566975;--line:#d8e4e7;--accent:#006b67;--paper:#f3f7f7}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--paper);color:var(--ink)}header{background:#123947;color:white;padding:26px 5vw}header p{margin:4px 0;color:#b9d8da}h1{margin:0;font-size:29px}main{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:24px;padding:26px 5vw;max-width:1600px;margin:auto}section,.card{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}h2{font-size:19px;margin:0 0 15px}h3{margin:4px 0;font-size:16px}label{display:block;font-size:13px;font-weight:650;margin:13px 0 5px}input,textarea,select,button{font:inherit;width:100%;padding:10px;border-radius:6px;border:1px solid #b7cbd0}input[type=checkbox]{width:auto}button{background:var(--accent);color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.5;cursor:wait}textarea{min-height:82px;resize:vertical}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.badge{border:1px solid var(--line);background:#f5f9fa;border-radius:8px;padding:10px;font-size:13px}.available{border-left:4px solid #008a79}.failed,.forbidden{border-left:4px solid #ba462f}.answer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:620px;overflow:auto}.evidence{border-top:1px solid var(--line);padding:14px 0}.evidence p{margin:6px 0}.evidence code{overflow-wrap:anywhere;font-size:12px}.pills{font-size:12px;color:var(--accent)}summary{cursor:pointer;font-weight:600}#error{color:#98261c}#schema{max-height:420px;overflow:auto}a{color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}header,main{padding:20px}.grid{grid-template-columns:1fr 1fr}}</style>
-</head><body><header><h1>Ontology Fusion</h1><p>One vocabulary. Traceable evidence. Two clocks.</p></header><main>
+:root{color-scheme:light;--ink:#152d3a;--muted:#566975;--line:#d8e4e7;--accent:#006b67;--paper:#f3f7f7}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--paper);color:var(--ink)}header{background:#123947;color:white;padding:26px 5vw}header p{margin:4px 0;color:#b9d8da}h1{margin:0;font-size:29px}main{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:24px;padding:26px 5vw;max-width:1600px;margin:auto}section,.card{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}h2{font-size:19px;margin:0 0 15px}h3{margin:4px 0;font-size:16px}label{display:block;font-size:13px;font-weight:650;margin:13px 0 5px}input,textarea,select,button{font:inherit;width:100%;padding:10px;border-radius:6px;border:1px solid #b7cbd0}input[type=checkbox]{width:auto}button{background:var(--accent);color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.5;cursor:wait}textarea{min-height:82px;resize:vertical}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.badge{border:1px solid var(--line);background:#f5f9fa;border-radius:8px;padding:10px;font-size:13px}.available{border-left:4px solid #008a79}.failed,.forbidden{border-left:4px solid #ba462f}.answer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:620px;overflow:auto}.evidence{border-top:1px solid var(--line);padding:14px 0}.evidence p{margin:6px 0}.evidence code{overflow-wrap:anywhere;font-size:12px}.pills{font-size:12px;color:var(--accent)}summary{cursor:pointer;font-weight:600}#error{color:#98261c}#schema{max-height:420px;overflow:auto}a{color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}header,main{padding:20px}.grid{grid-template-columns:1fr 1fr}}[hidden]{display:none!important}fieldset{min-width:0;margin:14px 0 0;padding:6px 10px 12px;border:1px solid var(--line);border-radius:6px}legend{font-size:13px;font-weight:650}#predicates label{overflow-wrap:anywhere;font-weight:400}</style>
+</head><body><header><h1>Ontology Fusion</h1></header><main>
 <aside><section><h2>Query context</h2><p id="mode" class="muted">Connecting…</p>
 <label for="token">API bearer token (Azure mode only)</label><input id="token" type="password" autocomplete="off" placeholder="Kept only in page memory">
 <label for="kb">Knowledge base</label><input id="kb" value="insurance"><label for="submission">Submission</label><input id="submission" value="submission-001">
 <label for="valid">Valid at — business date</label><input id="valid" type="date" value="2026-08-01"><label for="known">Known at — system knowledge date</label><input id="known" type="date" value="2026-11-20">
 <label><input id="work" type="checkbox"> Include Work IQ</label><label><input id="fabric" type="checkbox"> Include live Fabric ontology MCP</label>
+<label id="foundry-source" hidden><input id="foundry" type="checkbox"> Include Foundry IQ</label>
+<div id="graph-source" hidden>
+<label><input id="graph" type="checkbox" aria-controls="graph-options"> Include related entities from PostgreSQL</label>
+<div id="graph-options" hidden>
+<label for="start-iri">Starting entity IRI</label>
+<input id="start-iri" placeholder="Enter the full entity IRI">
+<button type="button" id="load-entities">Find starting entities</button>
+<label id="entity-picker" hidden>Select an entity from the snapshot
+<select id="entities"></select></label>
+<small id="entity-status" role="status"></small>
+<fieldset><legend>Relationships to follow</legend><div id="predicates"></div></fieldset>
+<label for="depth">Maximum relationship depth</label>
+<select id="depth"><option value="1">1 hop</option><option value="2">2 hops</option><option value="3">3 hops</option></select>
+</div></div>
 <label for="public">Optional public Web IQ query</label><input id="public" placeholder="General public topic only"><small>This exact public query goes to Web IQ. Internal questions and source passages stay out of it.</small>
 <label for="snapshot">Fabric snapshot key</label><textarea id="snapshot" placeholder="Returned by the Fabric import endpoint"></textarea>
 </section><section><h2>Approved ontology</h2><div id="version" class="pills"></div><div id="schema"></div></section></aside>
@@ -21,7 +35,146 @@ const el=id=>document.getElementById(id);let answer=null;
 const headers=()=>({'Content-Type':'application/json',...(el('token').value?{'Authorization':'Bearer '+el('token').value}:{})});
 async function api(path,options={}){const response=await fetch(path,{...options,headers:headers()});const result=await response.json();if(!response.ok)throw new Error(result.error||result.detail||'Request failed');return result;}
 function item(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;}
-async function context(){try{const c=await api('/context');el('mode').textContent=c.mode==='local_replay'?'LOCAL REPLAY · one synthetic submission; IQ services require Azure configuration.':'AZURE · authenticated source retrieval';el('version').textContent='Version '+c.ontology.version+' · '+c.ontology.sha256.slice(0,16);el('schema').replaceChildren();for(const f of c.ontology.fields){const d=item('div','', 'evidence');d.append(item('h3',f.name),item('p',f.description),item('code',f.predicate));el('schema').append(d);}if(c.demo)el('snapshot').value=c.demo.fabric_snapshot_key;}catch(e){el('mode').textContent='Supply an API token, then ask a question.';}}
-el('ask').onclick=async()=>{el('ask').disabled=true;el('error').textContent='';try{const body={knowledge_base:el('kb').value,submission_id:el('submission').value,question:el('question').value,valid_at:el('valid').value+'T00:00:00Z',known_at:el('known').value+'T23:59:59Z',include_work_iq:el('work').checked,include_fabric_iq:el('fabric').checked,public_web_query:el('public').value||null,fabric_snapshot_keys:el('snapshot').value.trim()?[el('snapshot').value.trim()]:[]};answer=await api('/chat',{method:'POST',body:JSON.stringify(body)});el('answer').textContent=answer.text;el('answer-meta').textContent=answer.mode+' · ontology '+answer.ontology_version+' · valid '+el('valid').value+' · known '+el('known').value;el('sources').replaceChildren();for(const s of answer.sources){const d=item('div','', 'badge '+s.status);d.append(item('h3',s.source.replaceAll('_',' ')),item('p',s.status.replaceAll('_',' ')),item('small',s.detail));el('sources').append(d);}el('citations').replaceChildren();for(const c of answer.citations){const d=item('details','', 'evidence');d.append(item('summary',c.source+' · '+c.title+(c.external_live?' · current external evidence':'')),item('p',c.text),item('code',c.locator),item('p',c.ontology_predicates.join('\n'),'pills'),item('small',c.id));el('citations').append(d);}await context();}catch(e){el('error').textContent=e.message;}finally{el('ask').disabled=false;}};
+let contextRevision = 0;
+async function context() {
+  const revision = ++contextRevision;
+  el('foundry-source').hidden = true;
+  el('graph-source').hidden = true;
+  clearEntities();
+  el('graph').checked = false;
+  el('foundry').checked = false;
+  el('graph-options').hidden = true;
+  el('predicates').replaceChildren();
+  el('version').textContent = '';
+  el('schema').replaceChildren();
+  try {
+    const c = await api('/context');
+    if (revision !== contextRevision) return;
+    const local = c.mode === 'local_replay';
+    el('mode').textContent = local ? 'Local replay · one synthetic submission' : 'Azure · authenticated retrieval';
+    el('foundry-source').hidden = c.mode !== 'azure';
+    el('graph-source').hidden = !c.postgres_graph;
+    el('version').textContent = 'Version '+c.ontology.version+' · '+c.ontology.sha256.slice(0,16);
+    for (const f of c.ontology.fields) {
+      const entry = item('div', '', 'evidence');
+      entry.append(item('h3', f.name), item('p', f.description), item('code', f.predicate));
+      el('schema').append(entry);
+    }
+    for (const r of c.ontology.relationships) {
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = r.predicate;
+      const label = document.createElement('label');
+      label.append(input, ' ' + r.predicate);
+      el('predicates').append(label);
+    }
+    el('graph').disabled = !c.ontology.relationships.length;
+    if (c.demo) el('snapshot').value = c.demo.fabric_snapshot_key;
+  } catch (e) {
+    if (revision === contextRevision) el('mode').textContent = 'Could not load context. Check your connection and API token.';
+  }
+}
+el('token').addEventListener('change', context);
+el('graph').addEventListener('change', () => {
+  el('graph-options').hidden = !el('graph').checked;
+});
+let snapshotRevision = 0;
+function clearEntities() {
+  snapshotRevision++;
+  el('entities').replaceChildren();
+  el('entity-picker').hidden = true;
+  el('entity-status').textContent = '';
+  el('load-entities').disabled = false;
+}
+for (const id of ['kb', 'submission', 'valid', 'known']) {
+  el(id).addEventListener('input', clearEntities);
+}
+el('entities').addEventListener('change', () => { el('start-iri').value = el('entities').value; });
+el('load-entities').addEventListener('click', async () => {
+  clearEntities();
+  const revision = snapshotRevision;
+  el('load-entities').disabled = true;
+  try {
+    const kb = encodeURIComponent(el('kb').value.trim());
+    const submission = encodeURIComponent(el('submission').value.trim());
+    const query = new URLSearchParams({
+      valid_at: el('valid').value + 'T00:00:00Z',
+      known_at: el('known').value + 'T23:59:59Z'
+    });
+    const snapshot = await api('/knowledge/' + kb + '/submissions/' + submission + '/graph/snapshot?' + query);
+    if (revision !== snapshotRevision) return;
+    const options = new Map();
+    for (const a of snapshot.assertions) {
+      if (a.kind !== 'relationship') continue;
+      if (!options.has(a.subject_iri)) options.set(a.subject_iri, new Set());
+      options.get(a.subject_iri).add(a.predicate_iri);
+    }
+    if (!options.size) {
+      el('entity-status').textContent = 'No outgoing relationships at these dates.';
+      return;
+    }
+    el('entities').append(new Option('Choose a starting entity', ''));
+    for (const [iri, predicates] of options) {
+      el('entities').append(new Option([...predicates].join(', ') + ' · ' + iri, iri));
+    }
+    el('entity-picker').hidden = false;
+  } catch (e) {
+    if (revision === snapshotRevision) el('entity-status').textContent = e.message;
+  } finally {
+    if (revision === snapshotRevision) el('load-entities').disabled = false;
+  }
+});
+function graphQuery() {
+  const start = el('start-iri').value.trim();
+  if (!/^(https?:\/\/|urn:)[^\s<>"{}|\\^`]+$/iu.test(start)) {
+    el('start-iri').focus();
+    throw new Error('Enter a full HTTP, HTTPS or URN identifier for the starting entity.');
+  }
+  const predicates = Array.from(el('predicates').querySelectorAll('input:checked'), input => input.value);
+  if (!predicates.length || predicates.length > 32) {
+    throw new Error('Choose between 1 and 32 approved relationships to follow.');
+  }
+  return {start_iri: start, predicates, max_depth: Number(el('depth').value)};
+}
+el('ask').onclick = async () => {
+  el('ask').disabled = true;
+  el('error').textContent = '';
+  try {
+    const body = {
+      knowledge_base: el('kb').value,
+      submission_id: el('submission').value,
+      question: el('question').value,
+      valid_at: el('valid').value + 'T00:00:00Z',
+      known_at: el('known').value + 'T23:59:59Z',
+      include_work_iq: el('work').checked,
+      include_fabric_iq: el('fabric').checked,
+      include_foundry_iq: !el('foundry-source').hidden && el('foundry').checked,
+      public_web_query: el('public').value || null,
+      fabric_snapshot_keys: el('snapshot').value.trim() ? [el('snapshot').value.trim()] : []
+    };
+    if (!el('graph-source').hidden && el('graph').checked) body.graph_query = graphQuery();
+    answer = await api('/chat', {method: 'POST', body: JSON.stringify(body)});
+    el('answer').textContent = answer.text;
+    el('answer-meta').textContent = answer.mode + ' · ontology ' + answer.ontology_version
+      + ' · valid ' + body.valid_at + ' · known ' + body.known_at;
+    el('sources').replaceChildren();
+    for (const s of answer.sources) {
+      const entry = item('div', '', 'badge ' + s.status);
+      entry.append(item('h3', s.source.replaceAll('_', ' ')), item('p', s.status.replaceAll('_', ' ')), item('small', s.detail));
+      el('sources').append(entry);
+    }
+    el('citations').replaceChildren();
+    for (const c of answer.citations) {
+      const entry = item('details', '', 'evidence');
+      entry.append(item('summary', c.source + ' · ' + c.title + (c.external_live ? ' · current external evidence' : '')),
+        item('p', c.text), item('code', c.locator), item('p', c.ontology_predicates.join('\n'), 'pills'), item('small', c.id));
+      el('citations').append(entry);
+    }
+  } catch (e) {
+    el('error').textContent = e.message;
+  } finally {
+    el('ask').disabled = false;
+  }
+};
 el('feedback').onclick=async()=>{try{if(!answer)throw new Error('Ask a question first.');const f=await api('/feedback',{method:'POST',body:JSON.stringify({knowledge_base:el('kb').value,submission_id:el('submission').value,answer_id:answer.answer_id,category:el('category').value,comment:el('comment').value,proposed_value:null,command_id:crypto.randomUUID()})});el('feedback-result').textContent=f.status+' · '+f.queue+' · '+f.feedback_id;}catch(e){el('feedback-result').textContent=e.message;}};context();
 </script></body></html>

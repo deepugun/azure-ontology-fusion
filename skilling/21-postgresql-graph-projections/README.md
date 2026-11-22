@@ -116,7 +116,7 @@ That final case is a canonical modeling gap: the relationship target is part of 
 
 ## 8. What to learn next
 
-Use the full [design](../../docs/graph/GRAPH_PROJECTION_DESIGN.md) for the scope sequence / background activation path, identity revocation, multi-release ontology mapping and chatbot tool contract. These sections are explicit proposed extensions.
+Try the scoped HTTP and MCP reads and the opt-in graph query for chat in the [walkthrough](../../docs/WALKTHROUGH.md). The scope sequence for background activation, identity revocation and multi-release ontology mapping are proposed extensions in the [graph design](../../docs/graph/GRAPH_PROJECTION_DESIGN.md).
 
 Before production use, test real Azure PostgreSQL roles/Entra authentication, Service Bus retry/renewal, restore/rebuild, operational limits, and the business's source-access policy.
 

@@ -107,7 +107,7 @@ The PostgreSQL application explicitly implements valid and recorded intervals an
 
 ## 6. Knowledge graph construction
 
-The current PostgreSQL graph design, schema, consistency protocol, security boundaries and scaling plan are specified in [the detailed graph architecture](graph/GRAPH_PROJECTION_DESIGN.md). It supersedes earlier descriptions that only covered RDF export. The graph CLI and explicit Service Bus PostgreSQL target are connected; new graph-specific HTTP/MCP/chat routing remains a designed extension.
+The current PostgreSQL graph design, schema, consistency protocol, security boundaries and scaling plan are specified in [the detailed graph architecture](graph/GRAPH_PROJECTION_DESIGN.md). The CLI and Service Bus worker can rebuild a scoped generation. HTTP and MCP clients can read snapshots and outgoing neighborhoods. Chat requests can include a graph query to add evidence from that same generation at the requested dates. See the [walkthrough](WALKTHROUGH.md).
 
 The graph projects **approved, time-filtered facts**. A business entity becomes an IRI; an object property becomes an edge; a datatype property becomes a typed literal. Assertion resources carry provenance, ontology release, slot/version identity, and time information. Conflicting versions are not flattened into an unexplained current triple.
 
@@ -122,6 +122,8 @@ flowchart TD
     C["Chat UI or MCP client"] --> A["Authenticated application"]
     A --> P["Ontology and query context"]
     P --> K["Approved canonical facts"]
+    P --> G["Optional PostgreSQL graph neighborhood"]
+    G --> E
     P --> F["Fabric data and ontology MCP"]
     P --> W["Work IQ delegated retrieval"]
     P --> I["Web IQ public evidence"]

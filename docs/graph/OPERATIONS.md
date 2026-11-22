@@ -114,7 +114,7 @@ ontology-fusion --live graph-neighbors \
 
 Rebuild requires the existing Knowledge.Ingest role. Snapshot and traversal require Knowledge.Read. Scope is derived through the authenticated application boundary; tenant is not an arbitrary CLI graph argument.
 
-There is no CLI override for stale business answers. A typed stale error means rebuild or deliberately consult canonical facts.
+For authenticated HTTP reads, use `GET /knowledge/{knowledge_base}/submissions/{submission_id}/graph/snapshot` or the sibling `/graph/neighbors` route. MCP exposes `graph_snapshot` and `graph_neighbors` in the configured PostgreSQL runtime. Both surfaces require `Knowledge.Read`. A stale result calls for a scoped rebuild. To include relationship evidence in a chat request, supply `graph_query` with the starting IRI and approved outgoing predicates. See the [walkthrough](../WALKTHROUGH.md).
 
 ## 6. Select the PostgreSQL Service Bus target
 

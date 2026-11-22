@@ -7,12 +7,13 @@ import json
 import os
 from pathlib import Path
 
-from .auth import demo_principal, verifier_from_env
+from .application_profile import validate_application_profile
+from .auth import demo_principal, restrict_to_release, verifier_from_env
 from .contracts import ChatRequest, FeedbackRequest, ReviewRecord
 from .demo import run_demo
 from .extraction import discover_corpus
 from .discovery import CorpusSource, DiscoveryConfig, discover_ontology_from_corpus
-from .ontology import OntologyBundle, proposals_to_ttl, reconcile_ttl, release_bundle
+from .ontology import OntologyBundle, generate_ontology, proposals_to_ttl, reconcile_ttl, release_bundle
 from .pipeline import scoped
 from .runtime import azure_credential, create_runtime
 
@@ -83,6 +84,12 @@ def parser():
     multi.add_argument("--approved-ttl", type=Path)
     multi.add_argument("--min-sources", type=int, default=1)
     multi.add_argument("--output", type=Path, required=True)
+    generate = sub.add_parser("generate-ontology", help="Assemble a reviewable vocabulary and optional extraction bundle")
+    generate.add_argument("--discovery", type=Path, required=True, help="Discovery proposals, discovery/reconciliation report or Turtle")
+    generate.add_argument("--base-ttl", type=Path, help="Existing ontology to extend")
+    generate.add_argument("--fabric-ttl", type=Path, help="Fabric ontology export to reconcile")
+    generate.add_argument("--profile", type=Path, help="Explicit extraction profile for the submission workflow")
+    generate.add_argument("--output", type=Path, required=True, help="New draft directory")
     reconcile = sub.add_parser("reconcile", help="Compare corpus TTL with exported Fabric TTL, preserving complete IRIs")
     reconcile.add_argument("--corpus", type=Path, required=True)
     reconcile.add_argument("--fabric", type=Path, required=True)
@@ -132,16 +139,23 @@ def main(argv=None):
                  "AZURE_STORAGE_ACCOUNT_URL", "AZURE_STORAGE_CONTAINER", "FUSION_POSTGRES_DSN",
                  "ENTRA_TENANT_ID", "ENTRA_API_AUDIENCE", "KNOWLEDGE_ACCESS_JSON", "FUSION_ONTOLOGY_DIR",
                  "FABRIC_SQL_SERVER", "FABRIC_SQL_DATABASE", "ONELAKE_WORKSPACE_ID", "ONELAKE_LAKEHOUSE_ID",
+                 "FOUNDRY_IQ_ENDPOINT", "FOUNDRY_IQ_KNOWLEDGE_BASES_JSON", "FOUNDRY_IQ_API_VERSION", "FUSION_RECOVERY_PASSES",
                  "ENTRA_OBO_CLIENT_SECRET", "FABRIC_ONTOLOGY_MCP_ENDPOINT", "WEB_IQ_APP_ID", "SERVICE_BUS_NAMESPACE", "SERVICE_BUS_QUEUE"]
         emit({"configuration_present": {name: bool(os.getenv(name)) for name in names}, "network_checks": "not_performed"})
         return 0
     if args.command == "validate":
         bundle = OntologyBundle.load(args.ontology)
+        validate_application_profile(bundle.profile)
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "extraction.schema.json").write_text(json.dumps(bundle.extraction_schema(), indent=2))
         (args.output / "shapes.ttl").write_text(bundle.shapes().serialize(format="turtle"))
         emit(bundle.describe())
         return 0
+    if args.command == "generate-ontology":
+        report = generate_ontology(args.discovery, args.output, base_ttl=args.base_ttl,
+                                   fabric_ttl=args.fabric_ttl, profile_path=args.profile)
+        emit({k: report[k] for k in ("status", "triple_count", "candidate_sha256")})
+        return 1 if report["conflicts"] else 0
     if args.command == "discover-corpus":
         if not args.live:
             p.error("discover-corpus requires --live and a configured Foundry deployment; offline tests use an injected model")
@@ -174,16 +188,31 @@ def main(argv=None):
         return 1 if result["conflicts"] else 0
     principal = verifier_from_env().verify(os.environ["ENTRA_API_BEARER_TOKEN"]) if args.live and args.command != "serve" else demo_principal()
     if args.command == "release":
-        conflicts = json.loads(args.conflicts.read_text())
-        if isinstance(conflicts, dict):
-            conflicts = conflicts["conflicts"]
-        emit(release_bundle(OntologyBundle.load(args.ontology), ReviewRecord.model_validate_json(args.review.read_text()),
+        bundle = OntologyBundle.load(args.ontology)
+        reports = [args.conflicts]
+        draft_report = args.ontology / "generation.json"
+        if draft_report.exists() and draft_report.resolve() != args.conflicts.resolve():
+            reports.append(draft_report)
+        conflicts = []
+        for path in reports:
+            record = json.loads(path.read_text())
+            if isinstance(record, dict):
+                if "candidate_sha256" in record or "discovery_format" in record:
+                    if record.get("candidate_sha256") != bundle.sha256:
+                        raise ValueError("generation report does not identify this exact release candidate")
+                record = record["conflicts"]
+            if not isinstance(record, list):
+                raise ValueError("release requires a list of conflicts or a review report")
+            conflicts.extend(record)
+        emit(release_bundle(bundle, ReviewRecord.model_validate_json(args.review.read_text()),
                             principal, args.knowledge_base, args.output, conflicts))
         return 0
     if args.command in {"create-analyzer", "discover", "fabric-read", "dispatch", "worker-once",
                         "graph-rebuild", "graph-snapshot", "graph-neighbors"} and not args.live:
         p.error(f"{args.command} requires --live and configured existing Azure services")
     runtime = create_runtime(args.project, args.data, live=args.live)
+    if args.live and args.command not in {"serve", "discover"}:
+        principal = restrict_to_release(principal, runtime.release_knowledge_base)
     pipe = runtime.pipeline
     if args.command == "serve":
         if not args.live and args.host not in ("127.0.0.1", "localhost", "::1"):
@@ -218,12 +247,14 @@ def main(argv=None):
         emit(pipe.project(scope, args.valid_at, args.known_at))
     elif args.command == "chat":
         request = ChatRequest.model_validate_json(args.request.read_text())
+        principal.require("Knowledge.Read", request.knowledge_base)
         clients = runtime.iq_clients(os.getenv("ENTRA_API_BEARER_TOKEN", ""), request)
         try:
             emit(asyncio.run(runtime.chat.answer(principal, request, **clients)).model_dump())
         finally:
-            if clients.get("web_iq"):
-                clients["web_iq"].close()
+            for source in ("foundry_iq", "web_iq"):
+                if clients.get(source):
+                    clients[source].close()
     elif args.command == "feedback":
         emit(runtime.chat.feedback(principal, FeedbackRequest.model_validate_json(args.request.read_text())))
     elif args.command in {"graph-rebuild", "graph-snapshot", "graph-neighbors"}:

@@ -5,13 +5,14 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from mcp.shared.memory import create_connected_server_and_client_session
 
 from ontology_fusion.auth import demo_principal
 from ontology_fusion.contracts import ReviewRecord
 from ontology_fusion.mcp_server import build_server, EntraMCPVerifier
+from ontology_fusion.postgres_graph import StaleProjection
 from ontology_fusion.runtime import create_runtime
 from ontology_fusion.temporal import Scope
 import test_application as application_tests
@@ -100,6 +101,58 @@ class MCPProtocolTests(unittest.IsolatedAsyncioTestCase):
             async with create_connected_server_and_client_session(server) as client:
                 result = await client.call_tool("get_ontology", {"knowledge_base": "insurance"})
                 self.assertTrue(result.isError)
+
+    async def test_live_graph_tools_bind_verified_scope_and_use_fresh_bounded_reads(self):
+        auth = application_tests.AuthenticationTests()
+        auth.setUpClass()
+        verifier = auth.verifier({auth.OID: ["insurance", "other"]})
+        self.runtime.release_knowledge_base = "insurance"
+        reader = await EntraMCPVerifier(verifier).verify_token(auth.token())
+        self.runtime.local = False
+        self.runtime.postgres_connection_factory = Mock()
+        with patch.dict(os.environ, {"FUSION_MCP_RESOURCE_URL": "https://fusion.example.org/mcp"}):
+            server = build_server(self.runtime, verifier=verifier)
+        scope = Scope(auth.TENANT, "insurance", "submission-001")
+        times = {"valid_at": "2026-08-01T00:00:00Z", "known_at": "2026-11-20T00:00:00Z"}
+        args = {"knowledge_base": "insurance", "submission_id": scope.submission_id, **times}
+        seed = {"start_iri": "urn:policy:1", "predicates": ["urn:relationship:insured"]}
+        with patch.object(self.runtime, "graph_projector") as factory:
+            projector = factory.return_value
+            projector.snapshot.return_value = {"generation_id": "gen1", "assertions": []}
+            projector.neighbors.return_value = {"generation_id": "gen1", "edges": [], "nodes": []}
+            async with create_connected_server_and_client_session(server) as client:
+                tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+                for name in ("graph_snapshot", "graph_neighbors"):
+                    self.assertTrue(tools[name].annotations.readOnlyHint)
+                    self.assertNotIn("allow_stale", tools[name].inputSchema["properties"])
+                self.assertTrue((await client.call_tool("graph_neighbors", args | seed)).isError)
+                with patch("ontology_fusion.mcp_server.get_access_token", return_value=reader):
+                    denied = await client.call_tool("graph_snapshot", args | {"knowledge_base": "other"})
+                    self.assertTrue(denied.isError)
+                    invalid = await client.call_tool("graph_neighbors", args | seed | {"max_depth": 4})
+                    self.assertTrue(invalid.isError)
+                    factory.assert_not_called()
+
+                    snapshot = payload(await client.call_tool("graph_snapshot", args | {"subject": "urn:party:1"}))
+                    self.assertEqual(snapshot, projector.snapshot.return_value)
+                    factory.assert_called_with(scope)
+                    projector.snapshot.assert_called_once_with(scope, **times, subject="urn:party:1", limit=500)
+
+                    neighbors = payload(await client.call_tool("graph_neighbors", args | seed | {"max_depth": 1}))
+                    self.assertEqual(neighbors, projector.neighbors.return_value)
+                    factory.assert_called_with(scope)
+                    projector.neighbors.assert_called_once_with(
+                        scope, **times, **seed, max_depth=1, max_nodes=200, max_edges=500,
+                    )
+                    projector.snapshot.side_effect = StaleProjection("Active graph is stale")
+                    stale = await client.call_tool("graph_snapshot", args)
+                    self.assertTrue(stale.isError)
+                    self.assertIn("stale", stale.content[0].text)
+                    projector.snapshot.side_effect = RuntimeError("private-db-host: connection failed")
+                    unavailable = await client.call_tool("graph_snapshot", args)
+                    self.assertTrue(unavailable.isError)
+                    self.assertIn("unavailable", unavailable.content[0].text)
+                    self.assertNotIn("private-db-host", unavailable.content[0].text)
 
     async def test_mcp_token_verifier_returns_scopes_only_after_real_jwt_validation(self):
         auth = application_tests.AuthenticationTests()
