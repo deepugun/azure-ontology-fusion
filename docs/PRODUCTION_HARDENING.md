@@ -1,14 +1,14 @@
 # Production governance, observability and AI assurance program
 
 ## Scope and truthful status
-This release implements **local reference components** for append-only hash-chained audit events, tenant-scoped lineage, and deterministic evaluation. They are not wired into every business transaction and do not constitute live Azure SQL, Entra, Purview, Microsoft Defender, or Azure AI Foundry evaluations. The existing `docs/CAPABILITIES.md` remains authoritative for other modules.
+This release implements **local reference components** for append-only hash-chained audit events, tenant-scoped lineage, and deterministic evaluation. They are not wired into every business transaction and do not constitute live PostgreSQL, Entra, Purview, Microsoft Defender, or Azure AI Foundry evaluations. The existing `docs/CAPABILITIES.md` remains authoritative for other modules.
 
 ## Security and governance architecture
 ```mermaid
 flowchart LR
   API[Entra-authenticated API / MCP] --> AUTH[Authorization / tenant policy]
   AUTH --> DOMAIN[Ontology / identity / fact workflows]
-  DOMAIN --> TX[Azure SQL transaction - future integration]
+  DOMAIN --> TX[PostgreSQL transaction - future integration]
   TX --> AUDIT[Audit event + outbox]
   TX --> CANON[Canonical fact state]
   AUDIT --> IMM[Immutable export + independent hash anchor]
@@ -21,7 +21,7 @@ flowchart LR
 ## Audit event contract and authority
 The `governance.GovernanceLedger` local implementation records `sequence`, `tenant`, `actor`, `action`, `resource`, UTC timestamp, previous hash, and event hash. It intentionally excludes document contents and credentials. `verify_chain()` detects edits to the stored rows **if the hash chain has not been rewritten**. It is **not tamper-proof** against a database administrator who can rewrite the entire chain; production must export signed/anchored digests to independently controlled immutable storage. Do not store secrets, raw prompts or policyholder PII in the `resource` field.
 
-The local ledger does not authenticate `actor`. At the API boundary derive actor/tenant from a validated Entra principal; never accept them from untrusted request JSON. Require roles for propose, approve, revoke and commit, and separation of duties between proposal and approval. Future Azure SQL implementation must write state and audit in the **same transaction**, with expected-version checks and idempotency keys. Failure to persist audit must abort the protected mutation.
+The local ledger does not authenticate `actor`. At the API boundary derive actor/tenant from a validated Entra principal; never accept them from untrusted request JSON. Require roles for propose, approve, revoke and commit, and separation of duties between proposal and approval. Future PostgreSQL implementation must write state and audit in the **same transaction**, with expected-version checks and idempotency keys. Failure to persist audit must abort the protected mutation.
 
 ## Metadata and lineage
 `GovernanceLedger.add_lineage()` stores tenant-scoped edges and a matching audit event in one SQLite transaction. Suggested resource IDs: `document:<hash>`, `markdown:<hash>`, `ontology:<release>`, `assertion:<id>`, `factslot:<id>`, `factversion:<id>`, `graph:<snapshot>`, `answer:<id>`. Record model version, extraction profile, prompt digest, review decision and source offsets as separate versioned metadata records; never expose private content to general catalogs. The production Purview adapter needs approved catalog permissions and verified API schemas; no Purview write API is claimed in this release.
@@ -46,7 +46,7 @@ Suggested release gates: 100% of cross-tenant denial, unauthorized write, secret
 | Sensitive data in telemetry | Errors, traces | Attribute allowlist, redaction, retention controls | Canary secrets in source and exception |
 
 ## Deployment gates and runbooks
-1. Deploy Azure SQL schema with row-level security, backup/restore tests, transactionally coupled audit/outbox and optimistic concurrency.
+1. Deploy PostgreSQL schema with row-level security, backup/restore tests, transactionally coupled audit/outbox and optimistic concurrency.
 2. Wire `identity_registry`, ontology release, fact commit, ingestion and chatbot feedback to the same authorization/audit contract.
 3. Add independent audit hash anchoring, retention/legal-hold controls, and restricted export access.
 4. Build Purview lineage adapter and reconcile catalog IDs with source evidence.

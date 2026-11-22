@@ -1,22 +1,28 @@
-# Feature catalog and specification index
+# Implemented features and code map
 
-This catalog inventories requested enterprise capabilities. **A specification is not evidence of completed code or live deployment.** The implementation source of truth is `CAPABILITIES.md`, tests, and `LIVE_ACCEPTANCE.md`.
+Use this map to find the entry point, follow the data, and select a regression test. Paths in the implementation column are relative to [the source package](../src/ontology_fusion/). Test files are in [tests/](../tests/).
 
-| ID | Feature | Specification |
-|---|---|---|
-| F001 | Corpus ontology discovery | [Read](features/f001-corpus-ontology-discovery.md) |
-| F002 | Fabric ontology import and mapping | [Read](features/f002-fabric-ontology-import-and-mapping.md) |
-| F003 | Semantic reconciliation and release | [Read](features/f003-semantic-reconciliation-and-release.md) |
-| F004 | Content Understanding ingestion | [Read](features/f004-content-understanding-ingestion.md) |
-| F005 | Ontology-grounded field extraction | [Read](features/f005-ontology-grounded-field-extraction.md) |
-| F006 | Canonical bitemporal facts | [Read](features/f006-canonical-bitemporal-facts.md) |
-| F007 | Graph projection and SHACL | [Read](features/f007-graph-projection-and-shacl.md) |
-| F008 | Fabric Delta loading | [Read](features/f008-fabric-delta-loading.md) |
-| F009 | Chatbot and source-aware retrieval | [Read](features/f009-chatbot-and-source-aware-retrieval.md) |
-| F010 | MCP API and feedback | [Read](features/f010-mcp-api-and-feedback.md) |
-| F011 | Operations and reliability | [Read](features/f011-operations-and-reliability.md) |
-| F012 | Foundry IQ retrieval | [Read](features/f012-foundry-iq-retrieval.md) |
-| F013 | PostgreSQL graph generations and traceable traversal | [Read](features/f013-postgresql-graph-projection.md) |
+| Feature | Entry point and implementation | Regression coverage |
+| --- | --- | --- |
+| [F001 Corpus ontology discovery](features/f001-corpus-ontology-discovery.md) | `discover` and `discover-corpus` use the model adapter and `discovery.py` to validate evidence-backed proposals and additive extensions. A steward reviews changes before release. | `test_discovery.py`, `test_cli.py` |
+| [F002 Fabric ontology and structured data](features/f002-fabric-ontology-import-and-mapping.md) | `reconcile` reads exported Fabric TTL. `fabric-ingest` stages captured rows. `fabric-read` obtains a bounded snapshot through `integrations/fabric_sql.py` before mapping it in `Pipeline.stage_fabric`. | `test_application.py`, `test_cli.py`, `test_integrations.py` |
+| [F003 Reconciliation and release](features/f003-semantic-reconciliation-and-release.md) | `validate`, `reconcile` and `release` use `ontology.py` and the source-controlled baseline. Release approval binds the exact digest and checks conflicts. | `test_application.py`, `test_cli.py` |
+| [F004 Document ingestion](features/f004-content-understanding-ingestion.md) | CLI and HTTP enter `Pipeline.stage`. `archive.py` and `integrations/storage.py` preserve source bytes and artifacts. `integrations/content_understanding.py` configures and polls an existing analyzer. The offline runtime uses fixtures. | `test_application.py`, `test_integrations.py` |
+| [F005 Extraction and grounding](features/f005-ontology-grounded-field-extraction.md) | `extraction.py` checks schema and exact spans in archived Markdown. The model receives a contract generated from the approved profile. `Pipeline` optionally enables bounded recovery for direct callers. | `test_application.py`, `test_phase1_recovery_resolution.py` |
+| [F006 Canonical facts](features/f006-canonical-bitemporal-facts.md) | `Pipeline.approve` checks authorization, digest and revisions. `temporal.py` writes version and outbox records together. Corrections preserve older recorded views. The local runtime uses SQLite and live uses PostgreSQL. | `test_temporal.py`, `test_postgres_backend.py`, `test_feedback_resolution.py` |
+| [F007 RDF and SHACL](features/f007-graph-projection-and-shacl.md) | Staged claims are checked against shapes. `project`, the HTTP graph route and the RDF worker use `graph.py`, `pipeline.py` and `worker.py` to produce derived outputs from approved facts. | `test_graph.py`, `test_application.py`, `test_worker.py` |
+| [F008 Fabric Delta promotion](features/f008-fabric-delta-loading.md) | The [promotion notebook](../notebooks/promote_to_delta.py) validates staged artifacts, builds six scoped datasets and has a Spark merge path for an existing Lakehouse. | `test_fabric_notebook.py` covers the pure transformation |
+| [F009 Chat and evidence](features/f009-chatbot-and-source-aware-retrieval.md) | The UI, `POST /chat`, CLI and MCP call `ChatService.answer`. It uses canonical facts at the requested dates, optional Fabric snapshots, and configured Fabric, Work and Web IQ adapters. The web path takes a separate public query. | `test_application.py`, `test_mcp.py`, `test_integrations.py` |
+| [F010 MCP and feedback](features/f010-mcp-api-and-feedback.md) | `mcp_server.py` exposes ontology, facts, chat and feedback. `chat.py` stores feedback against an answer. `Pipeline.stage_correction` can link it to an evidence-backed correction for approval. | `test_mcp.py`, `test_feedback_resolution.py` |
+| [F011 Runtime and delivery](features/f011-operations-and-reliability.md) | `runtime.py` selects adapters, `auth.py` checks roles and scoped access, `worker.py` dispatches and consumes outbox events, and `telemetry.py` records stage metadata. | `test_worker.py`, `test_telemetry.py`, `test_cli.py` |
+| [F012 Foundry IQ](features/f012-foundry-iq-retrieval.md) | Explicit chat opt-in uses `integrations/foundry_iq.py` when configured. Results carry source status and citations as retrieval evidence. | `test_foundry_iq.py` |
+| [F013 Persistent PostgreSQL graph](features/f013-postgresql-graph-projection.md) | Graph rebuild, snapshot and neighbor CLI commands and the opt-in queue worker use `postgres_graph.py`. Generations activate atomically and queries check freshness, scope, time and traversal bounds. | `test_graph_cli.py`, `test_postgres_graph.py` |
+| [Identity proposals and review](IDENTITY_REGISTRY.md) | `entity_resolution.py`, `identity_registry.py` and `postgres_governance.py` offer reviewable proposals and reversible, scoped decisions. The pipeline still derives its own fact subjects. | `test_identity_registry.py`, `test_phase1_recovery_resolution.py`, `test_postgres_backend.py` |
+| [Audit, lineage and evaluation](PRODUCTION_HARDENING.md) | `governance.py`, `postgres_governance.py` and `evaluation.py` provide reference ledger, lineage and deterministic quality gates. Application mutations do not all pass through these modules. | `test_governance_evaluation.py`, `test_postgres_backend.py` |
 
-## Definition of done
-Each feature requires code review, contract validation, authorization tests, negative cases, observability, updated ADRs and documentation, and a recorded verification result. Live integration is a separate gate.
+## What to improve next
+
+1. **Validate the live path in the order dependencies are used.** Repeat the same submission with [live acceptance](LIVE_ACCEPTANCE.md) and verify identity, storage, extraction, reviewed commit and projection before adding optional retrieval. Mocked contracts and local PostgreSQL cover different failure modes from an Azure tenant.
+2. **Review production database privileges before cutover.** Confirm canonical and governance isolation along with the graph's row-level security. Cross-scope checks in application code and graph integration tests cover only part of the production deployment boundary. See [PostgreSQL setup](POSTGRESQL_ONLY.md).
+3. **Keep derived paths optional.** The persistent graph is exposed through the CLI and worker. Chat and MCP fact queries use canonical facts. Integrate traversal into a user-facing route when there is a question it needs to answer, with explicit freshness and citation checks. See [graph design](graph/GRAPH_PROJECTION_DESIGN.md).
+4. **Expand the profile only with new acceptance criteria.** Decide how repeated policies, coverages or schedules are identified and reviewed before changing field cardinality. Existing identity and audit code can support a future integration after its authorization and write boundaries are defined.

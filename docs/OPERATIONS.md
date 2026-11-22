@@ -26,7 +26,7 @@ Use a fresh output directory when you want a completely new rehearsal. Do not ca
 | Grounded extraction | `extraction.py`, `integrations/foundry.py` |
 | Ingestion/review/correction | `pipeline.py` |
 | Artifacts | `archive.py`, `integrations/storage.py` |
-| Canonical history | `temporal.py`, `sql/001_canonical_facts.sql` |
+| Canonical history | `temporal.py`, `sql/002_postgresql_canonical_facts.sql` |
 | RDF and outbox projection | `graph.py`, `worker.py` |
 | Fabric source reads | `integrations/fabric_sql.py` |
 | IQ tools | `integrations/iq.py`, `integrations/web_iq.py` |
