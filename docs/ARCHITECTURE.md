@@ -121,7 +121,7 @@ Fabric ontology and Fabric graph are distinct. An ontology can query bindings wi
 flowchart TD
     C["Chat UI or MCP client"] --> A["Authenticated application"]
     A --> P["Ontology and query context"]
-    P --> K["Approved facts and graph"]
+    P --> K["Approved canonical facts"]
     P --> F["Fabric data and ontology MCP"]
     P --> W["Work IQ delegated retrieval"]
     P --> I["Web IQ public evidence"]

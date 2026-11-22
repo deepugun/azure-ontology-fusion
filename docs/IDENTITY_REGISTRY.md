@@ -4,7 +4,7 @@
 
 `src/ontology_fusion/identity_registry.py` implements persistent, audited proposals for linking document and Fabric source identities. It is deliberately **not** a destructive merge engine. The Phase 1 matcher (`entity_resolution.py`) proposes matches; an application may submit those proposals to the registry. A steward must explicitly approve each link. No automatic promotion to canonical facts occurs.
 
-SQLite is used only for deterministic local testing without a new dependency or cloud service. Production needs a managed Azure SQL implementation, Entra-authenticated API, server-side tenant scoping, and audited authorization. This implementation is not wired into the API, chatbot, or existing canonical fact store.
+SQLite is used only for deterministic local testing without a new dependency or cloud service. A PostgreSQL reference registry is available in `postgres_governance.py`. Production integration still needs an Entra-authenticated API, server-side tenant scoping, and audited authorization. This implementation is not wired into the API, chatbot, or existing canonical fact store.
 
 ## Workflow
 

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import mkdtemp
 from datetime import datetime, timezone
 
 
@@ -16,12 +17,13 @@ def main():
     root = Path(__file__).resolve().parents[1]
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    demo_output = Path(mkdtemp(prefix="demo-", dir=output))
     commands = [
         [sys.executable, "-m", "ruff", "check", "src", "tests", "scripts", "notebooks"],
         [sys.executable, "-m", "compileall", "-q", "src", "tests", "scripts", "notebooks"],
         [sys.executable, "-m", "pytest", "-q", "--junitxml=" + str(output / "tests.xml")],
         [sys.executable, "-m", "build", "--wheel", "--no-isolation", "--outdir", str(output / "dist")],
-        [sys.executable, "-m", "ontology_fusion.cli", "demo", "--output", str(output / "demo")],
+        [sys.executable, "-m", "ontology_fusion.cli", "demo", "--output", str(demo_output)],
     ]
     report = {"created_at": datetime.now(timezone.utc).isoformat(), "sample_count": 1, "live_cloud_tests": "not_run", "checks": []}
     for i, command in enumerate(commands):

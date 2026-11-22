@@ -463,7 +463,7 @@ class SQLiteFactStore(_FactStore):
 
 
 class AzureSQLFactStore(_FactStore):
-    """Azure SQL backend over a fresh PEP-249/pyodbc connection per operation.
+    """Legacy Azure SQL adapter retained for direct callers and regression coverage.
 
     Apply ``sql/001_canonical_facts.sql`` once using an application migration
     identity. Runtime identity only needs DML and sp_getapplock execution.
