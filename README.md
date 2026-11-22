@@ -49,6 +49,10 @@ For updates to an existing release, compare the proposed vocabulary and field ma
 
 Package the approved release in the Linux image or mount it read-only. Configure managed identity and secrets, then run the preflight against your existing PostgreSQL database. Promote the revision after an authenticated ontology read succeeds. See the [Azure deployment guide](docs/AZURE_DEPLOYMENT.md) for commands, health probes and rollback. The [live acceptance guide](docs/LIVE_ACCEPTANCE.md) continues through ingestion, approval and retrieval.
 
+## How agents use the release
+
+The Azure runtime loads `ontology.ttl` and `profile.json` from `FUSION_ONTOLOGY_DIR` and verifies the approved manifest and generated contracts at startup. Extraction uses the field descriptions and JSON Schema. Chat combines the profile with evidence from scoped reads. An authorized agent can inspect the active version, SHA-256 digest, fields and relationships through the MCP tool `get_ontology` or HTTP `GET /ontology/{knowledge_base}`. Both return the application profile summary. The complete RDF vocabulary is in the release’s Turtle file.
+
 ## Application and operations
 
 - [Implemented feature map](docs/FEATURE_CATALOG.md) links each entry point to code and tests.

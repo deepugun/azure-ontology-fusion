@@ -67,7 +67,7 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
 
     @mcp.tool()
     def get_ontology(knowledge_base: str) -> dict:
-        """Return the approved ontology version, field meanings and relationship mappings."""
+        """Return the active release version, SHA-256 digest, extraction fields and relationship mappings."""
         principal, _ = caller()
         principal.require("Knowledge.Read", knowledge_base)
         return runtime.pipeline.bundle.describe()

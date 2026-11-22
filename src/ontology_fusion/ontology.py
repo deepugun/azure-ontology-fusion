@@ -103,6 +103,7 @@ class OntologyBundle:
         return bool(conforms), str(report)
 
     def describe(self) -> dict:
+        """Build the release summary shared by model prompts, HTTP and MCP."""
         return {"version": self.profile.version, "sha256": self.sha256,
                 "fields": [f.model_dump() for f in self.profile.fields],
                 "relationships": [r.model_dump() for r in self.profile.relationships]}

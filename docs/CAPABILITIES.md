@@ -1,12 +1,13 @@
 # Capability and validation boundaries
 
-Read this alongside the root README's executed test results. “Implemented” describes code that exists; it is not evidence that an external service has been exercised. The deliverable has an executable application core and tenant-dependent integrations. It is not a certification of enterprise production readiness.
+For results on a specific revision, open its [application-validation run](https://github.com/deepugun/azure-ontology-fusion/actions/workflows/ci.yml). “Implemented” describes code that exists; it is not evidence that an external service has been exercised. The deliverable has an executable application core and tenant-dependent integrations. It is not a certification of enterprise production readiness.
 
 ## Application surfaces
 
 | Requirement | Implementation boundary | What a local run establishes | What still needs tenant evidence |
 | --- | --- | --- | --- |
 | Corpus ontology discovery | Evidence-backed proposal generation and review | Proposal/IRI/evidence validation | Live model quality and document coverage |
+| Ontology change review | Python compares bundles, checks quality, and verifies derivations under six RDFS rules. Steward approval can bind the exact comparison digest. | Reproducible evidence, tamper detection and digest-bound release | Steward identity, release packaging and rollout in the tenant |
 | Fabric ontology baseline | Exported TTL import and reconciliation | Parsing, conflicts, supported semantics | Actual agent output, binding accuracy, preview access |
 | Content Understanding | Analyzer create, binary analysis, bounded polling | Request/response and failure contracts with mocks | Analyzer creation and analysis on configured resource |
 | Markdown field extraction | Approved profile → strict JSON Schema → validated observations | Source hashes, exact evidence, field/type validation | Actual deployment support, accuracy, latency, cost |

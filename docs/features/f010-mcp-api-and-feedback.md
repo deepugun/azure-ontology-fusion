@@ -11,11 +11,10 @@ Expose approved tools and accept reviewable corrections.
 - **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
 
 ## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
+- `get_ontology` returns the serving release version, digest, field definitions and relationships after a `Knowledge.Read` check.
+- `query_facts` returns the release summary and approved facts scoped to a submission and both requested dates.
+- `ask_knowledge` calls the same chat service as HTTP. `submit_feedback` records a review item linked to the answer.
+- `graph_snapshot` and `graph_neighbors` are available in the authenticated PostgreSQL runtime. Both check caller scope and projection freshness.
 
 ## Governance and security
 Read tools cannot commit; separate roles and tenant scoping. Reviewer decisions must be attributable and auditable. Denied access fails closed.
