@@ -1,0 +1,115 @@
+"""Composition root: isolated local replay or explicitly configured existing Azure services."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+from typing import Any, Callable
+
+from .archive import LocalArchive
+from .chat import ChatService
+from .fixtures import FixtureModel, LocalMarkdownParser
+from .ontology import OntologyBundle
+from .pipeline import Pipeline
+from .temporal import SQLiteFactStore
+from .temporal import Scope
+
+
+def azure_credential():
+    """Developer mode is explicit; hosted mode never falls through to developer credentials."""
+    from azure.identity import AzureCliCredential, ManagedIdentityCredential
+    mode = os.getenv("FUSION_CREDENTIAL_MODE", "managed")
+    if mode == "developer":
+        return AzureCliCredential(tenant_id=os.environ["ENTRA_TENANT_ID"])
+    if mode != "managed":
+        raise ValueError("FUSION_CREDENTIAL_MODE must be managed or developer")
+    return ManagedIdentityCredential(client_id=os.getenv("AZURE_MANAGED_IDENTITY_CLIENT_ID"))
+
+
+@dataclass
+class Runtime:
+    pipeline: Pipeline
+    chat: ChatService
+    local: bool
+    data: Path
+    project: Path
+    postgres_connection_factory: Callable[[], Any] | None = None
+
+    def graph_projector(self, authorized_scope: Scope):
+        """Bind a PostgreSQL graph service to the scope already authorized by the caller."""
+        if self.local or self.postgres_connection_factory is None:
+            raise ValueError("PostgreSQL graph operations require the configured live PostgreSQL runtime")
+        from .postgres_graph import PostgreSQLGraphProjector
+        return PostgreSQLGraphProjector(self.postgres_connection_factory, self.pipeline.bundle,
+                                        authorize_scope=lambda candidate: candidate == authorized_scope)
+
+    def iq_clients(self, api_token: str, request) -> dict:
+        clients = {}
+        if self.local:
+            return clients
+        if request.include_work_iq or request.include_fabric_iq:
+            if os.getenv("ENTRA_OBO_CLIENT_SECRET"):
+                from .auth import obo_provider
+                from .integrations.iq import FabricOntologyClient, RemoteMCPClient, WorkIQClient, FABRIC_ONTOLOGY_SCOPE
+                delegated = obo_provider(api_token)
+                if request.include_work_iq:
+                    clients["work_iq"] = WorkIQClient.for_user(delegated)
+                if request.include_fabric_iq and os.getenv("FABRIC_ONTOLOGY_MCP_ENDPOINT"):
+                    tool = os.environ["FABRIC_ONTOLOGY_READ_TOOL"]
+                    remote = RemoteMCPClient(os.environ["FABRIC_ONTOLOGY_MCP_ENDPOINT"], delegated,
+                        os.getenv("FABRIC_ONTOLOGY_SCOPE", FABRIC_ONTOLOGY_SCOPE), allowed_tools=frozenset({tool}))
+                    clients["fabric_iq"] = FabricOntologyClient(remote, read_only_tool=tool,
+                        query_argument=os.environ["FABRIC_ONTOLOGY_QUERY_ARGUMENT"],
+                        fixed_arguments=json.loads(os.getenv("FABRIC_ONTOLOGY_FIXED_ARGUMENTS", "{}")))
+        if request.public_web_query and os.getenv("WEB_IQ_APP_ID"):
+            from .integrations.http import azure_token_provider
+            from .integrations.web_iq import WebIQClient
+            clients["web_iq"] = WebIQClient(azure_token_provider(azure_credential()), app_id=os.environ["WEB_IQ_APP_ID"])
+        return clients
+
+
+def create_runtime(project: Path, data: Path, *, live: bool = False) -> Runtime:
+    project, data = project.resolve(), data.resolve()
+    ontology_dir = Path(os.getenv("FUSION_ONTOLOGY_DIR", str(project / "ontology/baseline")))
+    bundle = OntologyBundle.load(ontology_dir)
+    data.mkdir(parents=True, exist_ok=True)
+    if not live:
+        archive = LocalArchive(data / "artifacts")
+        store = SQLiteFactStore(data / "facts.db")
+        model = FixtureModel(json.loads((project / "examples/submission/expected-fields.json").read_text()))
+        pipeline = Pipeline(bundle, archive, store, LocalMarkdownParser(), model)
+        return Runtime(pipeline, ChatService(bundle, store, archive), True, data, project)
+    from .integrations.content_understanding import ContentUnderstandingClient
+    from .integrations.foundry import FoundryClient
+    from .integrations.http import azure_token_provider
+    from .integrations.storage import AzureBlobStore, OneLakeFiles
+    from .auth import verifier_from_env
+    # Fail startup before processing any data if authentication/release configuration is incomplete.
+    verifier_from_env()
+    manifest = json.loads((ontology_dir / "manifest.json").read_text())
+    if manifest["sha256"] != bundle.sha256:
+        raise ValueError("configured ontology does not match its approved release manifest")
+    credential = azure_credential()
+    token = azure_token_provider(credential)
+    archive = AzureBlobStore.from_account_url(os.environ["AZURE_STORAGE_ACCOUNT_URL"], os.environ["AZURE_STORAGE_CONTAINER"], credential)
+    backend = os.getenv("FUSION_CANONICAL_BACKEND", "postgres")
+    if backend != "postgres":
+        raise ValueError("PostgreSQL is the only supported live canonical backend")
+    from .temporal import PostgreSQLFactStore
+    import psycopg
+    # Do not log the DSN; use an approved secret provider or Entra PostgreSQL token.
+    dsn = os.environ["FUSION_POSTGRES_DSN"]
+    def postgres_connection():
+        return psycopg.connect(dsn, autocommit=False, connect_timeout=10)
+    store = PostgreSQLFactStore(postgres_connection)
+    parser = ContentUnderstandingClient(os.environ["CONTENT_UNDERSTANDING_ENDPOINT"], token)
+    model = FoundryClient(os.environ["AZURE_OPENAI_ENDPOINT"], os.environ["AZURE_OPENAI_DEPLOYMENT"], token)
+    replica = None
+    if os.getenv("ONELAKE_WORKSPACE_ID"):
+        from azure.storage.filedatalake import DataLakeServiceClient
+        service = DataLakeServiceClient("https://onelake.dfs.fabric.microsoft.com", credential=credential)
+        replica = OneLakeFiles(service.get_file_system_client(os.environ["ONELAKE_WORKSPACE_ID"]), os.environ["ONELAKE_LAKEHOUSE_ID"])
+    pipeline = Pipeline(bundle, archive, store, parser, model,
+        analyzer_id=os.getenv("CONTENT_UNDERSTANDING_ANALYZER_ID", "ontology-fusion-layout-v1"), replica=replica)
+    return Runtime(pipeline, ChatService(bundle, store, archive, model), False, data, project, postgres_connection)

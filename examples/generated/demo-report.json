@@ -1,0 +1,56 @@
+{
+  "mode": "offline_single_submission",
+  "submission_id": "submission-001",
+  "sample_count": 1,
+  "run_id": "3cf12f5f23f2cedf29de2d7f3e476c6586329a678d7e159dfe4bb69d96712721",
+  "fabric_run_id": "bf8bfa8c7cec2406a50d5501c90376b8049f9e6a36548e7f27e9b22973e48def",
+  "correction_run_id": "dc45c787dde99de39d4f937152bf27ca486a36969acc7525fc3493698a2f535d",
+  "fabric_snapshot_key": "tenants/demo-tenant/knowledge/insurance/submissions/submission-001/fabric/7ae4551d1bdf6ef5e2578d3aafd3b6b3ed900551ee589ab83f3d02dfa7fd24c3.json",
+  "ontology_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+  "initial_fact_count": 13,
+  "temporal_checks": {
+    "past_knowledge_august_limit": "2000000",
+    "current_knowledge_august_limit": "3000000",
+    "current_knowledge_march_limit": "2000000"
+  },
+  "feedback": {
+    "feedback_id": "d6436eb35e7d65b440666559793c02bc9efebc3038c1f6beffc84438b4032f3e",
+    "status": "resolved",
+    "queue": "knowledge_review",
+    "resolution_run_id": "dc45c787dde99de39d4f937152bf27ca486a36969acc7525fc3493698a2f535d"
+  },
+  "graph": {
+    "history_key": "tenants/demo-tenant/knowledge/insurance/submissions/submission-001/graph/50d77e7e5eeccf1c007cb2cdbba92d7e87f19ee8f69fb0785ffee7544e36f8d4/history.nq",
+    "snapshot_key": "tenants/demo-tenant/knowledge/insurance/submissions/submission-001/graph/50d77e7e5eeccf1c007cb2cdbba92d7e87f19ee8f69fb0785ffee7544e36f8d4/e54742371254870236e8918c6fee5ba95fce42f633559e491e7d182a0a9fefa6.ttl",
+    "snapshot_triples": 348,
+    "fact_versions": 28
+  },
+  "source_status": [
+    {
+      "source": "document",
+      "status": "available",
+      "detail": "Approved facts filtered by both valid time and recorded time."
+    },
+    {
+      "source": "fabric",
+      "status": "available",
+      "detail": "Exact policy-key join through reviewed ontology bindings; captured source observations remain distinguishable."
+    },
+    {
+      "source": "work_iq",
+      "status": "not_configured",
+      "detail": "No authenticated tenant connection configured."
+    },
+    {
+      "source": "fabric_iq",
+      "status": "not_configured",
+      "detail": "No authenticated tenant connection configured."
+    },
+    {
+      "source": "web_iq",
+      "status": "not_configured",
+      "detail": "No authenticated tenant connection configured."
+    }
+  ],
+  "live_services_called": false
+}

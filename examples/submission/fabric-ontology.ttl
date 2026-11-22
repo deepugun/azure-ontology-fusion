@@ -1,0 +1,45 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/insurance/CoverageType> a owl:DatatypeProperty ;
+    rdfs:comment "The coverage name." ;
+    rdfs:domain <https://example.org/insurance/Coverage> ;
+    rdfs:range xsd:string .
+
+<https://example.org/insurance/Currency> a owl:DatatypeProperty ;
+    rdfs:comment "Three-letter currency code of the monetary limits." ;
+    rdfs:domain <https://example.org/insurance/Coverage> ;
+    rdfs:range xsd:string .
+
+<https://example.org/insurance/EffectiveDate> a owl:DatatypeProperty ;
+    rdfs:comment "Inclusive policy effective date." ;
+    rdfs:domain <https://example.org/insurance/Policy> ;
+    rdfs:range xsd:date .
+
+<https://example.org/insurance/ExpiryDate> a owl:DatatypeProperty ;
+    rdfs:comment "Exclusive policy expiry date." ;
+    rdfs:domain <https://example.org/insurance/Policy> ;
+    rdfs:range xsd:date .
+
+<https://example.org/insurance/HasCoverage> a owl:ObjectProperty ;
+    rdfs:comment "Relates a policy to its coverage." ;
+    rdfs:domain <https://example.org/insurance/Policy> ;
+    rdfs:range <https://example.org/insurance/Coverage> .
+
+<https://example.org/insurance/Party> a owl:Class ;
+    rdfs:label "Party" ;
+    rdfs:comment "A legal person named in the contract." .
+
+<https://example.org/insurance/PolicyNumber> a owl:DatatypeProperty ;
+    rdfs:comment "Policy identifier as printed in the source." ;
+    rdfs:domain <https://example.org/insurance/Policy> ;
+    rdfs:range xsd:string .
+
+<https://example.org/insurance/Coverage> a owl:Class ;
+    rdfs:label "Coverage" ;
+    rdfs:comment "A coverage section of the insurance contract." .
+
+<https://example.org/insurance/Policy> a owl:Class ;
+    rdfs:label "Policy" ;
+    rdfs:comment "An insurance contract identified by a policy number." .

@@ -1,0 +1,101 @@
+# Architecture decisions and alternatives
+
+These decisions describe this repository, not universal rules for all ontology projects. Each choice has a cost. Revisit it when the workload, tenant capabilities, or evidence changes.
+
+## ADR 001 — Keep ontology definitions separate from facts
+
+**Decision:** Version the ontology and extraction profile separately from source artifacts and bitemporal fact versions. Pin a digest in every run.
+
+**Reason:** The statement “a coverage can have a limit” and the observation “this limit is two million” change for different reasons and require different review. Mixing them lets ordinary data updates accidentally redefine business meaning.
+
+**Alternative:** A single graph containing schema and facts can be convenient for exploration. It still needs named contexts, permissions, and independent release controls. The physical serialization can be shared; governance cannot be collapsed.
+
+## ADR 002 — Discover from both corpus and Fabric
+
+**Decision:** Combine evidence-backed corpus proposals with Fabric TTL/metadata and preserve source identity. Reconciliation proposes changes for stewardship.
+
+**Reason:** Documents expose business language absent from database schemas; structured data reveals established keys, relationships, and measures. Their disagreement is valuable information.
+
+**Alternative:** Make Fabric the sole semantic master. This reduces reconciliation work when the enterprise vocabulary is already complete and centrally maintained. It is less suitable when new document concepts are a primary discovery requirement.
+
+## ADR 003 — Master TTL plus supported platform projections
+
+**Decision:** Keep portable ontology definitions, shape constraints, and source mappings under version control. Treat Fabric import/export as a supported subset with an explicit review/round-trip boundary.
+
+**Reason:** [Fabric interchange](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-import-export) can transform or omit source semantics. A native item is not a byte-preserving ontology archive.
+
+**Alternative:** Use a Fabric-native ontology as master. Prefer that when platform-specific capabilities matter more than portable semantics and the team accepts the supported subset.
+
+## ADR 004 — Content Understanding first, LLM extraction second
+
+**Decision:** Preserve Content Understanding result JSON and Markdown, then perform ontology-grounded structured extraction with Azure OpenAI.
+
+**Reason:** The Markdown is reusable for discovery, extraction, evidence inspection, and retrieval. Schema compilation makes allowed fields explicit. It also gives a stable replay boundary when extraction prompts change.
+
+**Cost:** Extra inference latency and billing. Content Understanding already supports native structured fields; use that simpler route when it meets the business contract. This implementation retains the requested two-stage flow.
+
+References: [Content Understanding](https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview), [structured output](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs).
+
+## ADR 005 — Use a bounded extraction profile
+
+**Decision:** The supplied profile models one policy and one coverage per submission, eight fields, three entity types, and two relationships. It is executable and reviewable rather than an implicit claim to handle arbitrary insurance packages.
+
+**Reason:** Multi-policy bundles, repeated locations, schedules, and line items require explicit entity identity and cardinality design. Adding a list to the model output is insufficient if downstream slot construction still assumes one entity.
+
+**Extension:** Introduce collection-aware profiles, entity keys, relationship evidence, per-item validation, and regression cases before accepting those documents. Do not silently flatten multiple coverages into one.
+
+## ADR 006 — PostgreSQL authority; graph as projection
+
+**Decision:** Store canonical fact versions transactionally in PostgreSQL; derive PostgreSQL graph generations, RDF and Fabric-facing projections. This supersedes the original Azure SQL selection. SQLite remains the original local development fixture. [ADR 013](adr/ADR-013-postgresql-graph-projections.md) specifies the graph consistency protocol and alternatives.
+
+**Reason:** Review, interval splitting, concurrency, and outbox events need a clear atomic boundary. Rebuildable graph views avoid tying correctness to an eventually consistent export.
+
+**Alternative:** A graph-primary store can simplify graph queries. It must still implement the same temporal and authorization guarantees. A managed graph service is not included merely to add another service to the architecture.
+
+## ADR 007 — Explicit bitemporal semantics
+
+**Decision:** Track business-valid and recorded intervals using half-open UTC boundaries and preserve superseded versions.
+
+**Reason:** A later-known endorsement can alter an earlier business date. SQL system time alone cannot answer both dimensions. See [SQL temporal tables](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal-tables).
+
+**Alternative:** Event sourcing supports full replay but increases event-versioning and projection responsibilities. The version-table design is smaller for this scope.
+
+## ADR 008 — Separate evidence retrieval from canonical ingestion
+
+**Decision:** Chat can use local facts, Fabric, Work IQ, and Web IQ while identifying their source status and authority. External results do not automatically become canonical graph facts.
+
+**Reason:** Retrieval is user- and time-dependent. A result may be useful context without being suitable permanent knowledge. Web IQ content additionally has usage/retention constraints; this project keeps its result text transient.
+
+**Alternative:** Ingest all retrieved content into a shared index. That demands separate rights, ACL synchronization, retention, and semantic review; it is not the default here.
+
+## ADR 009 — Respect delegated identity boundaries
+
+**Decision:** Use app/workload identity for supported background Azure services, delegated identity for the current Fabric/Work IQ MCP paths, and audience-specific tokens.
+
+**Reason:** Managed identity does not impersonate an employee. Current [Fabric IQ MCP](https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp) and [ontology MCP](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-mcp-server) have delegated-access constraints.
+
+**Alternative:** A broad service account simplifies calls but changes the authorization meaning of every answer and weakens per-user trimming. It is not an acceptable transparent substitute.
+
+## ADR 010 — Feedback requires a governed change
+
+**Decision:** Save feedback with answer/evidence references. Fact corrections and ontology changes each require their appropriate authorized review.
+
+**Reason:** The chatbot may misunderstand a user, and a user may be mistaken. A thumbs-down is useful evidence, not permission to rewrite history or schema.
+
+**Alternative:** Automatic low-risk corrections can be added for rigorously defined cases, with evaluation and bounded authority. They must be explicit policy, not an accidental effect of a chat prompt.
+
+## ADR 011 — One sample, multiple invariants
+
+**Decision:** Use one synthetic submission and test its ingestion, correction, source joins, graph, historical answers, feedback, malformed variants, and provider failures.
+
+**Reason:** This meets the requested sample constraint while checking meaningful failure boundaries. It does not provide corpus-wide accuracy evidence.
+
+**Alternative:** A broader benchmark is needed before expanding extraction claims. Add one only when the user authorizes that scope.
+
+## ADR 012 — Existing infrastructure only
+
+**Decision:** Include application code, analyzer configuration, SQL application schema, runtime configuration, and CI. Exclude resource provisioning.
+
+**Reason:** The user already has infrastructure. Application setup remains necessary to make the code executable.
+
+**Consequence:** Capacity, networking, app registrations, role assignments, model deployments, data retention, and tenant preview enablement are environment prerequisites. The live acceptance record must identify which are actually verified.

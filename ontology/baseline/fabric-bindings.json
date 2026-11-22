@@ -1,0 +1,16 @@
+{
+  "source_view": "dbo.ontology_policy_coverage",
+  "tenant_column": "tenant_id",
+  "policy_column": "policy_number",
+  "identity_field": "policyNumber",
+  "columns": {
+    "policy_number": "policyNumber",
+    "insured_name": "legalName",
+    "coverage_type": "coverageType",
+    "effective_date": "effectiveDate",
+    "expiry_date": "expiryDate",
+    "currency": "currency",
+    "each_occurrence_limit": "eachOccurrenceLimit",
+    "aggregate_limit": "generalAggregateLimit"
+  }
+}

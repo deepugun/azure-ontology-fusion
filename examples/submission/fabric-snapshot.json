@@ -1,0 +1,11 @@
+{
+  "mode": "synthetic_snapshot",
+  "source": "fabric:warehouse:curated_policy_coverage",
+  "tenant_id": "demo-tenant",
+  "submission_id": "submission-001",
+  "knowledge_base": "insurance",
+  "captured_at": "2026-11-01T00:00:00Z",
+  "rows": [
+    {"policy_number": "GL-2026-001", "insured_name": "Cedar Bridge Manufacturing LLC", "coverage_type": "General Liability", "effective_date": "2026-01-01", "expiry_date": "2027-01-01", "currency": "USD", "each_occurrence_limit": "2000000", "aggregate_limit": "4000000"}
+  ]
+}

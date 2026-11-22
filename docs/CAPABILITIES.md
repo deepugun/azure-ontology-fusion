@@ -1,0 +1,48 @@
+# Capability and validation boundaries
+
+Read this alongside the root README's executed test results. “Implemented” describes code that exists; it is not evidence that an external service has been exercised. The deliverable has an executable application core and tenant-dependent integrations. It is not a certification of enterprise production readiness.
+
+## Application surfaces
+
+| Requirement | Implementation boundary | What a local run establishes | What still needs tenant evidence |
+| --- | --- | --- | --- |
+| Corpus ontology discovery | Evidence-backed proposal generation and review | Proposal/IRI/evidence validation | Live model quality and document coverage |
+| Fabric ontology baseline | Exported TTL import and reconciliation | Parsing, conflicts, supported semantics | Actual agent output, binding accuracy, preview access |
+| Content Understanding | Analyzer create, binary analysis, bounded polling | Request/response and failure contracts with mocks | Analyzer creation and analysis on configured resource |
+| Markdown field extraction | Approved profile → strict JSON Schema → validated observations | Source hashes, exact evidence, field/type validation | Actual deployment support, accuracy, latency, cost |
+| Raw and extracted artifacts | Local/Blob/OneLake archive interfaces | Immutable identity and pipeline replay | Azure writes, role assignments, network and retention |
+| Canonical facts | PostgreSQL scoped bitemporal store and reviewed commit | Interval splitting, historical reads, idempotency, local PostgreSQL behavior | Azure PostgreSQL identity, operations and workload acceptance |
+| Knowledge graph | RDF export plus persistent PostgreSQL graph generations | Canonical foreign keys, strict freshness, atomic activation, bounded traversal, local RLS tests | Azure roles/scale; Fabric table load/binding/materialization; graph-specific API/MCP/chat routing |
+| Fabric structured data | Approved mappings/snapshots, reviewed fact candidates, and read adapters | Same ontology/SHACL, corroborating evidence, scope and source status | Tenant SQL/MCP permissions and real query results |
+| Work IQ | Delegated MCP retrieval adapter | Current structured-result parsing and error paths | User consent, billing/policy, permission trimming |
+| Web IQ | Public search adapter, transient evidence | Request contract and citation mapping | AppID access, permitted query flow, live results |
+| Chatbot | Ontology context, time-aware facts, source evidence/status | End-to-end evidence presentation and feedback | Live LLM and multi-source answer evaluation |
+| MCP server | Governed application tools | Protocol/tool behavior in local tests | Hosted OAuth discovery and allowed clients |
+| Feedback | Answer-linked review items and correction staging | No direct canonical mutation, traceability | Review operations and enterprise stewardship process |
+| Worker/outbox | Existing Service Bus runtime boundary | Duplicate/failure semantics at injected seams | Broker lock renewal, delivery, DLQ and recovery |
+| Monitoring | Structured telemetry and optional Azure export | Safe metadata and stage instrumentation | Application Insights delivery and alerts |
+
+## Explicit scope of the supplied extraction profile
+
+The profile is intentionally bounded: **one policy, one coverage, eight fields, three entity types, two relationships per submission**. It is not a generic multi-document insurance extraction engine. It does not perform fuzzy global entity resolution, arbitrary OWL reasoning, or automatic ontology stewardship.
+
+The corpus discovery path proposes vocabulary; it is not permission to deploy the proposals. Fabric TTL import is not a lossless universal OWL compiler. Source mapping is a separate artifact. Current and historical facts are distinct from current live IQ retrieval results.
+
+## Validation labels
+
+- **Core-tested:** Deterministic code ran against local fixtures and meaningful mutations.
+- **Contract-tested:** The adapter sent/parsed expected requests through mocks; the provider was not contacted.
+- **Live-verified:** A dated, authenticated run against a named tenant/resource succeeded and produced retained nonsecret evidence.
+- **Not configured:** Required endpoint, service, identity, or source mapping was not supplied.
+
+Do not convert “contract-tested” into “live-verified” in a progress report. A passing local suite should be accompanied by its command and result, not an invented Azure deployment claim.
+
+## What is not automatically done
+
+The repository does not provision Azure/Fabric infrastructure, enable tenant previews, grant consent, select billing policies, or silently update an existing Fabric ontology. Uploading OneLake files does not register managed tables. The operator must complete the documented Fabric handoff and validate its outputs.
+
+No recurring Dot job is scheduled. [The maintenance guide](DOT_MAINTENANCE.md) describes a future authorized PR workflow.
+
+## Production acceptance
+
+Use [LIVE_ACCEPTANCE.md](LIVE_ACCEPTANCE.md). At minimum, verify the same single submission across the configured services, check role separation and source visibility, replay a delivery, apply and query a correction, inspect graph provenance, and record which live sources were unavailable. Performance, resilience, security, and extraction-accuracy evaluation beyond that sample remain distinct work.

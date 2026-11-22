@@ -1,0 +1,314 @@
+{
+  "answer_id": "ed28137a-5ac4-4b57-bea3-5a6e74346ff4",
+  "text": "Local evidence view; no model synthesis was used.\n\ndocument · currency: Currency code of the limits. Value: USD. Evidence: Currency: USD. Fact ontology version: 1.0.0. [fact-ab4d91a8-c011-5c7d-8c22-a16333530799-0]\n\nfabric · currency: Currency code of the limits. Value: USD. Evidence: \"currency\": \"USD\". Fact ontology version: 1.0.0. [fact-ab4d91a8-c011-5c7d-8c22-a16333530799-1]\n\ndocument · legalName: Legal name of the named insured. Value: Cedar Bridge Manufacturing LLC. Evidence: Named Insured: Cedar Bridge Manufacturing LLC. Fact ontology version: 1.0.0. [fact-34585cd7-30fc-55fe-84c0-90ab2928b937-0]\n\nfabric · legalName: Legal name of the named insured. Value: Cedar Bridge Manufacturing LLC. Evidence: \"insured_name\": \"Cedar Bridge Manufacturing LLC\". Fact ontology version: 1.0.0. [fact-34585cd7-30fc-55fe-84c0-90ab2928b937-1]\n\ndocument · coverageType: Coverage type name printed in the coverage section. Value: General Liability. Evidence: Coverage: General Liability. Fact ontology version: 1.0.0. [fact-d377079b-8672-54f2-901b-beee543c386d-0]\n\nfabric · coverageType: Coverage type name printed in the coverage section. Value: General Liability. Evidence: \"coverage_type\": \"General Liability\". Fact ontology version: 1.0.0. [fact-d377079b-8672-54f2-901b-beee543c386d-1]\n\ndocument · generalAggregateLimit: General aggregate monetary limit, plain decimal. Value: 4000000. Evidence: General Aggregate Limit: $4,000,000 USD. Fact ontology version: 1.0.0. [fact-4f3e7fab-611b-521b-b18f-c139f6e22cf5-0]\n\nfabric · generalAggregateLimit: General aggregate monetary limit, plain decimal. Value: 4000000. Evidence: \"aggregate_limit\": \"4000000\". Fact ontology version: 1.0.0. [fact-4f3e7fab-611b-521b-b18f-c139f6e22cf5-1]\n\ndocument · eachOccurrenceLimit: Initial each occurrence monetary limit before any later endorsement. Return plain decimal without currency symbol. Value: 3000000. Evidence: Endorsement E-01 increases the each occurrence limit to $3,000,000 USD effective 2026-07-01.. Fact ontology version: 1.0.0. [fact-1c46676d-ca9c-56be-a7b7-bff66bef1fdc-0]\n\ndocument · expiryDate: Policy expiry date, ISO YYYY-MM-DD. Value: 2027-01-01. Evidence: Policy Expiry Date: 2027-01-01. Fact ontology version: 1.0.0. [fact-191dcb20-54ce-5cf1-b55c-dc88cb2c0036-0]\n\nfabric · expiryDate: Policy expiry date, ISO YYYY-MM-DD. Value: 2027-01-01. Evidence: \"expiry_date\": \"2027-01-01\". Fact ontology version: 1.0.0. [fact-191dcb20-54ce-5cf1-b55c-dc88cb2c0036-1]\n\ndocument · policyNumber: Policy identifier exactly as printed. Value: GL-2026-001. Evidence: Policy Number: GL-2026-001. Fact ontology version: 1.0.0. [fact-681cf48f-6810-5705-b81e-ecd6e359d74d-0]\n\nfabric · policyNumber: Policy identifier exactly as printed. Value: GL-2026-001. Evidence: \"policy_number\": \"GL-2026-001\". Fact ontology version: 1.0.0. [fact-681cf48f-6810-5705-b81e-ecd6e359d74d-1]\n\ndocument · effectiveDate: Policy inception date, ISO YYYY-MM-DD. Value: 2026-01-01. Evidence: Policy Effective Date: 2026-01-01. Fact ontology version: 1.0.0. [fact-6c4f8c17-0797-5fe7-bd17-fe8bcac29700-0]\n\nfabric · effectiveDate: Policy inception date, ISO YYYY-MM-DD. Value: 2026-01-01. Evidence: \"effective_date\": \"2026-01-01\". Fact ontology version: 1.0.0. [fact-6c4f8c17-0797-5fe7-bd17-fe8bcac29700-1]\n\nfabric · generalAggregateLimit: Fabric captured row: aggregate_limit = 4000000. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact. [fabric-5fef20e284e767823de51256]\n\nfabric · coverageType: Fabric captured row: coverage_type = General Liability. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact. [fabric-2e44e348a5e8065a9f434499]\n\nfabric · currency: Fabric captured row: currency = USD. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact. [fabric-f515ee298145968bc467d208]\n\nfabric · eachOccurrenceLimit: Fabric captured row: each_occurrence_limit = 2000000. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact. [fabric-f3c341a47586eb1dcef3e547]\n\nfabric · effectiveDate: Fabric captured row: effective_date = 2026-01-01. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact. [fabric-4850d7158b68e399e3ce49a1]\n\nfabric · expiryDate: Fabric captured row: expiry_date = 2027-01-01. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact. [fabric-7c426f114f2a9e981221796c]\n\nfabric · legalName: Fabric captured row: insured_name = Cedar Bridge Manufacturing LLC. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact. [fabric-d5d33a8f66a84ec4afbbff51]\n\nfabric · policyNumber: Fabric captured row: policy_number = GL-2026-001. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact. [fabric-15f67489e95160a9d1030c2b]",
+  "ontology_version": "1.0.0",
+  "ontology_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+  "valid_at": "2026-08-01T00:00:00.000000Z",
+  "known_at": "2026-11-20T00:00:00.000000Z",
+  "citations": [
+    {
+      "id": "fact-ab4d91a8-c011-5c7d-8c22-a16333530799-0",
+      "source": "document",
+      "title": "currency",
+      "text": "Currency code of the limits. Value: USD. Evidence: Currency: USD. Fact ontology version: 1.0.0.",
+      "locator": "markdown:char:249-262",
+      "ontology_predicates": [
+        "https://example.org/insurance/Currency"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-ab4d91a8-c011-5c7d-8c22-a16333530799-1",
+      "source": "fabric",
+      "title": "currency",
+      "text": "Currency code of the limits. Value: USD. Evidence: \"currency\": \"USD\". Fact ontology version: 1.0.0.",
+      "locator": "fabric:row:0;markdown:char:76-93",
+      "ontology_predicates": [
+        "https://example.org/insurance/Currency"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-34585cd7-30fc-55fe-84c0-90ab2928b937-0",
+      "source": "document",
+      "title": "legalName",
+      "text": "Legal name of the named insured. Value: Cedar Bridge Manufacturing LLC. Evidence: Named Insured: Cedar Bridge Manufacturing LLC. Fact ontology version: 1.0.0.",
+      "locator": "markdown:char:110-155",
+      "ontology_predicates": [
+        "https://example.org/insurance/LegalName"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-34585cd7-30fc-55fe-84c0-90ab2928b937-1",
+      "source": "fabric",
+      "title": "legalName",
+      "text": "Legal name of the named insured. Value: Cedar Bridge Manufacturing LLC. Evidence: \"insured_name\": \"Cedar Bridge Manufacturing LLC\". Fact ontology version: 1.0.0.",
+      "locator": "fabric:row:0;markdown:char:200-248",
+      "ontology_predicates": [
+        "https://example.org/insurance/LegalName"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-d377079b-8672-54f2-901b-beee543c386d-0",
+      "source": "document",
+      "title": "coverageType",
+      "text": "Coverage type name printed in the coverage section. Value: General Liability. Evidence: Coverage: General Liability. Fact ontology version: 1.0.0.",
+      "locator": "markdown:char:156-183",
+      "ontology_predicates": [
+        "https://example.org/insurance/CoverageType"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-d377079b-8672-54f2-901b-beee543c386d-1",
+      "source": "fabric",
+      "title": "coverageType",
+      "text": "Coverage type name printed in the coverage section. Value: General Liability. Evidence: \"coverage_type\": \"General Liability\". Fact ontology version: 1.0.0.",
+      "locator": "fabric:row:0;markdown:char:36-72",
+      "ontology_predicates": [
+        "https://example.org/insurance/CoverageType"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-4f3e7fab-611b-521b-b18f-c139f6e22cf5-0",
+      "source": "document",
+      "title": "generalAggregateLimit",
+      "text": "General aggregate monetary limit, plain decimal. Value: 4000000. Evidence: General Aggregate Limit: $4,000,000 USD. Fact ontology version: 1.0.0.",
+      "locator": "markdown:char:301-340",
+      "ontology_predicates": [
+        "https://example.org/insurance/GeneralAggregateLimit"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-4f3e7fab-611b-521b-b18f-c139f6e22cf5-1",
+      "source": "fabric",
+      "title": "generalAggregateLimit",
+      "text": "General aggregate monetary limit, plain decimal. Value: 4000000. Evidence: \"aggregate_limit\": \"4000000\". Fact ontology version: 1.0.0.",
+      "locator": "fabric:row:0;markdown:char:4-32",
+      "ontology_predicates": [
+        "https://example.org/insurance/GeneralAggregateLimit"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-1c46676d-ca9c-56be-a7b7-bff66bef1fdc-0",
+      "source": "document",
+      "title": "eachOccurrenceLimit",
+      "text": "Initial each occurrence monetary limit before any later endorsement. Return plain decimal without currency symbol. Value: 3000000. Evidence: Endorsement E-01 increases the each occurrence limit to $3,000,000 USD effective 2026-07-01.. Fact ontology version: 1.0.0.",
+      "locator": "markdown:char:390-482",
+      "ontology_predicates": [
+        "https://example.org/insurance/EachOccurrenceLimit"
+      ],
+      "recorded_at": "2026-11-15T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-191dcb20-54ce-5cf1-b55c-dc88cb2c0036-0",
+      "source": "document",
+      "title": "expiryDate",
+      "text": "Policy expiry date, ISO YYYY-MM-DD. Value: 2027-01-01. Evidence: Policy Expiry Date: 2027-01-01. Fact ontology version: 1.0.0.",
+      "locator": "markdown:char:218-248",
+      "ontology_predicates": [
+        "https://example.org/insurance/ExpiryDate"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-191dcb20-54ce-5cf1-b55c-dc88cb2c0036-1",
+      "source": "fabric",
+      "title": "expiryDate",
+      "text": "Policy expiry date, ISO YYYY-MM-DD. Value: 2027-01-01. Evidence: \"expiry_date\": \"2027-01-01\". Fact ontology version: 1.0.0.",
+      "locator": "fabric:row:0;markdown:char:169-196",
+      "ontology_predicates": [
+        "https://example.org/insurance/ExpiryDate"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-681cf48f-6810-5705-b81e-ecd6e359d74d-0",
+      "source": "document",
+      "title": "policyNumber",
+      "text": "Policy identifier exactly as printed. Value: GL-2026-001. Evidence: Policy Number: GL-2026-001. Fact ontology version: 1.0.0.",
+      "locator": "markdown:char:83-109",
+      "ontology_predicates": [
+        "https://example.org/insurance/PolicyNumber"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-681cf48f-6810-5705-b81e-ecd6e359d74d-1",
+      "source": "fabric",
+      "title": "policyNumber",
+      "text": "Policy identifier exactly as printed. Value: GL-2026-001. Evidence: \"policy_number\": \"GL-2026-001\". Fact ontology version: 1.0.0.",
+      "locator": "fabric:row:0;markdown:char:252-282",
+      "ontology_predicates": [
+        "https://example.org/insurance/PolicyNumber"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-6c4f8c17-0797-5fe7-bd17-fe8bcac29700-0",
+      "source": "document",
+      "title": "effectiveDate",
+      "text": "Policy inception date, ISO YYYY-MM-DD. Value: 2026-01-01. Evidence: Policy Effective Date: 2026-01-01. Fact ontology version: 1.0.0.",
+      "locator": "markdown:char:184-217",
+      "ontology_predicates": [
+        "https://example.org/insurance/EffectiveDate"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fact-6c4f8c17-0797-5fe7-bd17-fe8bcac29700-1",
+      "source": "fabric",
+      "title": "effectiveDate",
+      "text": "Policy inception date, ISO YYYY-MM-DD. Value: 2026-01-01. Evidence: \"effective_date\": \"2026-01-01\". Fact ontology version: 1.0.0.",
+      "locator": "fabric:row:0;markdown:char:135-165",
+      "ontology_predicates": [
+        "https://example.org/insurance/EffectiveDate"
+      ],
+      "recorded_at": "2026-11-02T00:00:00.000000Z",
+      "external_live": false
+    },
+    {
+      "id": "fabric-5fef20e284e767823de51256",
+      "source": "fabric",
+      "title": "generalAggregateLimit",
+      "text": "Fabric captured row: aggregate_limit = 4000000. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact.",
+      "locator": "fabric:warehouse:curated_policy_coverage#row=0;column=aggregate_limit",
+      "ontology_predicates": [
+        "https://example.org/insurance/GeneralAggregateLimit"
+      ],
+      "recorded_at": "2026-11-01T00:00:00Z",
+      "external_live": false
+    },
+    {
+      "id": "fabric-2e44e348a5e8065a9f434499",
+      "source": "fabric",
+      "title": "coverageType",
+      "text": "Fabric captured row: coverage_type = General Liability. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact.",
+      "locator": "fabric:warehouse:curated_policy_coverage#row=0;column=coverage_type",
+      "ontology_predicates": [
+        "https://example.org/insurance/CoverageType"
+      ],
+      "recorded_at": "2026-11-01T00:00:00Z",
+      "external_live": false
+    },
+    {
+      "id": "fabric-f515ee298145968bc467d208",
+      "source": "fabric",
+      "title": "currency",
+      "text": "Fabric captured row: currency = USD. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact.",
+      "locator": "fabric:warehouse:curated_policy_coverage#row=0;column=currency",
+      "ontology_predicates": [
+        "https://example.org/insurance/Currency"
+      ],
+      "recorded_at": "2026-11-01T00:00:00Z",
+      "external_live": false
+    },
+    {
+      "id": "fabric-f3c341a47586eb1dcef3e547",
+      "source": "fabric",
+      "title": "eachOccurrenceLimit",
+      "text": "Fabric captured row: each_occurrence_limit = 2000000. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact.",
+      "locator": "fabric:warehouse:curated_policy_coverage#row=0;column=each_occurrence_limit",
+      "ontology_predicates": [
+        "https://example.org/insurance/EachOccurrenceLimit"
+      ],
+      "recorded_at": "2026-11-01T00:00:00Z",
+      "external_live": false
+    },
+    {
+      "id": "fabric-4850d7158b68e399e3ce49a1",
+      "source": "fabric",
+      "title": "effectiveDate",
+      "text": "Fabric captured row: effective_date = 2026-01-01. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact.",
+      "locator": "fabric:warehouse:curated_policy_coverage#row=0;column=effective_date",
+      "ontology_predicates": [
+        "https://example.org/insurance/EffectiveDate"
+      ],
+      "recorded_at": "2026-11-01T00:00:00Z",
+      "external_live": false
+    },
+    {
+      "id": "fabric-7c426f114f2a9e981221796c",
+      "source": "fabric",
+      "title": "expiryDate",
+      "text": "Fabric captured row: expiry_date = 2027-01-01. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact.",
+      "locator": "fabric:warehouse:curated_policy_coverage#row=0;column=expiry_date",
+      "ontology_predicates": [
+        "https://example.org/insurance/ExpiryDate"
+      ],
+      "recorded_at": "2026-11-01T00:00:00Z",
+      "external_live": false
+    },
+    {
+      "id": "fabric-d5d33a8f66a84ec4afbbff51",
+      "source": "fabric",
+      "title": "legalName",
+      "text": "Fabric captured row: insured_name = Cedar Bridge Manufacturing LLC. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact.",
+      "locator": "fabric:warehouse:curated_policy_coverage#row=0;column=insured_name",
+      "ontology_predicates": [
+        "https://example.org/insurance/LegalName"
+      ],
+      "recorded_at": "2026-11-01T00:00:00Z",
+      "external_live": false
+    },
+    {
+      "id": "fabric-15f67489e95160a9d1030c2b",
+      "source": "fabric",
+      "title": "policyNumber",
+      "text": "Fabric captured row: policy_number = GL-2026-001. Capture time 2026-11-01T00:00:00Z. This is a source observation, not an approved replacement for a document fact.",
+      "locator": "fabric:warehouse:curated_policy_coverage#row=0;column=policy_number",
+      "ontology_predicates": [
+        "https://example.org/insurance/PolicyNumber"
+      ],
+      "recorded_at": "2026-11-01T00:00:00Z",
+      "external_live": false
+    }
+  ],
+  "sources": [
+    {
+      "source": "document",
+      "status": "available",
+      "detail": "Approved facts filtered by both valid time and recorded time."
+    },
+    {
+      "source": "fabric",
+      "status": "available",
+      "detail": "Exact policy-key join through reviewed ontology bindings; captured source observations remain distinguishable."
+    },
+    {
+      "source": "work_iq",
+      "status": "not_configured",
+      "detail": "No authenticated tenant connection configured."
+    },
+    {
+      "source": "fabric_iq",
+      "status": "not_configured",
+      "detail": "No authenticated tenant connection configured."
+    },
+    {
+      "source": "web_iq",
+      "status": "not_configured",
+      "detail": "No authenticated tenant connection configured."
+    }
+  ],
+  "mode": "local_evidence"
+}

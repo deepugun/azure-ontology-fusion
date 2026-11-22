@@ -1,0 +1,51 @@
+<https://example.org/insurance/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Ontology> .
+<https://example.org/insurance/> <http://www.w3.org/2002/07/owl#versionInfo> "1.0.0" .
+<https://example.org/insurance/Coverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/insurance/Coverage> <http://www.w3.org/2000/01/rdf-schema#comment> "A coverage section of the insurance contract." .
+<https://example.org/insurance/Coverage> <http://www.w3.org/2000/01/rdf-schema#label> "Coverage" .
+<https://example.org/insurance/CoverageType> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/insurance/CoverageType> <http://www.w3.org/2000/01/rdf-schema#comment> "The coverage name." .
+<https://example.org/insurance/CoverageType> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Coverage> .
+<https://example.org/insurance/CoverageType> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/insurance/Currency> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/insurance/Currency> <http://www.w3.org/2000/01/rdf-schema#comment> "Three-letter currency code of the monetary limits." .
+<https://example.org/insurance/Currency> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Coverage> .
+<https://example.org/insurance/Currency> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/insurance/EachOccurrenceLimit> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/insurance/EachOccurrenceLimit> <http://www.w3.org/2000/01/rdf-schema#comment> "Monetary limit applying to each occurrence." .
+<https://example.org/insurance/EachOccurrenceLimit> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Coverage> .
+<https://example.org/insurance/EachOccurrenceLimit> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#decimal> .
+<https://example.org/insurance/EffectiveDate> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/insurance/EffectiveDate> <http://www.w3.org/2000/01/rdf-schema#comment> "Inclusive policy effective date." .
+<https://example.org/insurance/EffectiveDate> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Policy> .
+<https://example.org/insurance/EffectiveDate> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#date> .
+<https://example.org/insurance/ExpiryDate> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/insurance/ExpiryDate> <http://www.w3.org/2000/01/rdf-schema#comment> "Exclusive policy expiry date." .
+<https://example.org/insurance/ExpiryDate> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Policy> .
+<https://example.org/insurance/ExpiryDate> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#date> .
+<https://example.org/insurance/GeneralAggregateLimit> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/insurance/GeneralAggregateLimit> <http://www.w3.org/2000/01/rdf-schema#comment> "General aggregate monetary limit." .
+<https://example.org/insurance/GeneralAggregateLimit> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Coverage> .
+<https://example.org/insurance/GeneralAggregateLimit> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#decimal> .
+<https://example.org/insurance/HasCoverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://example.org/insurance/HasCoverage> <http://www.w3.org/2000/01/rdf-schema#comment> "Relates a policy to its coverage." .
+<https://example.org/insurance/HasCoverage> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Policy> .
+<https://example.org/insurance/HasCoverage> <http://www.w3.org/2000/01/rdf-schema#range> <https://example.org/insurance/Coverage> .
+<https://example.org/insurance/HasInsured> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://example.org/insurance/HasInsured> <http://www.w3.org/2000/01/rdf-schema#comment> "Relates a policy to its named insured." .
+<https://example.org/insurance/HasInsured> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Policy> .
+<https://example.org/insurance/HasInsured> <http://www.w3.org/2000/01/rdf-schema#range> <https://example.org/insurance/Party> .
+<https://example.org/insurance/LegalName> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/insurance/LegalName> <http://www.w3.org/2000/01/rdf-schema#comment> "The named insured legal name." .
+<https://example.org/insurance/LegalName> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Party> .
+<https://example.org/insurance/LegalName> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/insurance/Party> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/insurance/Party> <http://www.w3.org/2000/01/rdf-schema#comment> "A legal person named in the contract." .
+<https://example.org/insurance/Party> <http://www.w3.org/2000/01/rdf-schema#label> "Party" .
+<https://example.org/insurance/Policy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/insurance/Policy> <http://www.w3.org/2000/01/rdf-schema#comment> "An insurance contract identified by a policy number." .
+<https://example.org/insurance/Policy> <http://www.w3.org/2000/01/rdf-schema#label> "Policy" .
+<https://example.org/insurance/PolicyNumber> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/insurance/PolicyNumber> <http://www.w3.org/2000/01/rdf-schema#comment> "Policy identifier as printed in the source." .
+<https://example.org/insurance/PolicyNumber> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/insurance/Policy> .
+<https://example.org/insurance/PolicyNumber> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .

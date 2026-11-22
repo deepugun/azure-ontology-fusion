@@ -1,0 +1,19 @@
+@prefix ins: <https://example.org/insurance/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ins: a owl:Ontology ; owl:versionInfo "1.0.0" .
+ins:Policy a owl:Class ; rdfs:label "Policy" ; rdfs:comment "An insurance contract identified by a policy number." .
+ins:Party a owl:Class ; rdfs:label "Party" ; rdfs:comment "A legal person named in the contract." .
+ins:Coverage a owl:Class ; rdfs:label "Coverage" ; rdfs:comment "A coverage section of the insurance contract." .
+ins:PolicyNumber a owl:DatatypeProperty ; rdfs:domain ins:Policy ; rdfs:range xsd:string ; rdfs:comment "Policy identifier as printed in the source." .
+ins:LegalName a owl:DatatypeProperty ; rdfs:domain ins:Party ; rdfs:range xsd:string ; rdfs:comment "The named insured legal name." .
+ins:CoverageType a owl:DatatypeProperty ; rdfs:domain ins:Coverage ; rdfs:range xsd:string ; rdfs:comment "The coverage name." .
+ins:EffectiveDate a owl:DatatypeProperty ; rdfs:domain ins:Policy ; rdfs:range xsd:date ; rdfs:comment "Inclusive policy effective date." .
+ins:ExpiryDate a owl:DatatypeProperty ; rdfs:domain ins:Policy ; rdfs:range xsd:date ; rdfs:comment "Exclusive policy expiry date." .
+ins:Currency a owl:DatatypeProperty ; rdfs:domain ins:Coverage ; rdfs:range xsd:string ; rdfs:comment "Three-letter currency code of the monetary limits." .
+ins:EachOccurrenceLimit a owl:DatatypeProperty ; rdfs:domain ins:Coverage ; rdfs:range xsd:decimal ; rdfs:comment "Monetary limit applying to each occurrence." .
+ins:GeneralAggregateLimit a owl:DatatypeProperty ; rdfs:domain ins:Coverage ; rdfs:range xsd:decimal ; rdfs:comment "General aggregate monetary limit." .
+ins:HasCoverage a owl:ObjectProperty ; rdfs:domain ins:Policy ; rdfs:range ins:Coverage ; rdfs:comment "Relates a policy to its coverage." .
+ins:HasInsured a owl:ObjectProperty ; rdfs:domain ins:Policy ; rdfs:range ins:Party ; rdfs:comment "Relates a policy to its named insured." .

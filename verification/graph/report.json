@@ -1,0 +1,67 @@
+{
+  "created_at": "2026-11-22T05:10:00.035876+00:00",
+  "sample_count": 1,
+  "live_cloud_tests": "not_run",
+  "checks": [
+    {
+      "command": [
+        "/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts",
+        "notebooks"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.venv/bin/python",
+        "-m",
+        "compileall",
+        "-q",
+        "src",
+        "tests",
+        "scripts",
+        "notebooks"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.local/verification-graph-final/tests.xml"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.venv/bin/python",
+        "-m",
+        "build",
+        "--wheel",
+        "--no-isolation",
+        "--outdir",
+        "/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.local/verification-graph-final/dist"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.venv/bin/python",
+        "-m",
+        "ontology_fusion.cli",
+        "demo",
+        "--output",
+        "/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.local/verification-graph-final/demo"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "status": "passed"
+}

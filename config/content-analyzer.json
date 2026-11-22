@@ -1,0 +1,10 @@
+{
+  "description": "Ontology Fusion document layout and Markdown source; fields are extracted in a separate ontology-grounded model call.",
+  "baseAnalyzerId": "prebuilt-document",
+  "config": {
+    "enableOcr": true,
+    "enableLayout": true,
+    "returnDetails": true,
+    "tableFormat": "markdown"
+  }
+}

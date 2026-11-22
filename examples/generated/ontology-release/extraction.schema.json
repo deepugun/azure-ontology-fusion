@@ -1,0 +1,312 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "policyNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Policy identifier exactly as printed. Predicate https://example.org/insurance/PolicyNumber; datatype string. Null if absent.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "start",
+        "end"
+      ]
+    },
+    "legalName": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Legal name of the named insured. Predicate https://example.org/insurance/LegalName; datatype string. Null if absent.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "start",
+        "end"
+      ]
+    },
+    "coverageType": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Coverage type name printed in the coverage section. Predicate https://example.org/insurance/CoverageType; datatype string. Null if absent.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "start",
+        "end"
+      ]
+    },
+    "effectiveDate": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Policy inception date, ISO YYYY-MM-DD. Predicate https://example.org/insurance/EffectiveDate; datatype date. Null if absent.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "start",
+        "end"
+      ]
+    },
+    "expiryDate": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Policy expiry date, ISO YYYY-MM-DD. Predicate https://example.org/insurance/ExpiryDate; datatype date. Null if absent.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "start",
+        "end"
+      ]
+    },
+    "currency": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Currency code of the limits. Predicate https://example.org/insurance/Currency; datatype string. Null if absent.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "start",
+        "end"
+      ]
+    },
+    "eachOccurrenceLimit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Initial each occurrence monetary limit before any later endorsement. Return plain decimal without currency symbol. Predicate https://example.org/insurance/EachOccurrenceLimit; datatype decimal. Null if absent.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "start",
+        "end"
+      ]
+    },
+    "generalAggregateLimit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "General aggregate monetary limit, plain decimal. Predicate https://example.org/insurance/GeneralAggregateLimit; datatype decimal. Null if absent.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "start",
+        "end"
+      ]
+    }
+  },
+  "required": [
+    "policyNumber",
+    "legalName",
+    "coverageType",
+    "effectiveDate",
+    "expiryDate",
+    "currency",
+    "eachOccurrenceLimit",
+    "generalAggregateLimit"
+  ]
+}

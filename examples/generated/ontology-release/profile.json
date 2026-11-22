@@ -1,0 +1,97 @@
+{
+  "version": "1.0.0",
+  "namespace": "https://example.org/insurance/",
+  "identity_field": "policyNumber",
+  "fields": [
+    {
+      "name": "policyNumber",
+      "predicate": "https://example.org/insurance/PolicyNumber",
+      "domain": "https://example.org/insurance/Policy",
+      "datatype": "string",
+      "description": "Policy identifier exactly as printed.",
+      "required": true,
+      "qualifiers": {}
+    },
+    {
+      "name": "legalName",
+      "predicate": "https://example.org/insurance/LegalName",
+      "domain": "https://example.org/insurance/Party",
+      "datatype": "string",
+      "description": "Legal name of the named insured.",
+      "required": true,
+      "qualifiers": {}
+    },
+    {
+      "name": "coverageType",
+      "predicate": "https://example.org/insurance/CoverageType",
+      "domain": "https://example.org/insurance/Coverage",
+      "datatype": "string",
+      "description": "Coverage type name printed in the coverage section.",
+      "required": true,
+      "qualifiers": {}
+    },
+    {
+      "name": "effectiveDate",
+      "predicate": "https://example.org/insurance/EffectiveDate",
+      "domain": "https://example.org/insurance/Policy",
+      "datatype": "date",
+      "description": "Policy inception date, ISO YYYY-MM-DD.",
+      "required": true,
+      "qualifiers": {}
+    },
+    {
+      "name": "expiryDate",
+      "predicate": "https://example.org/insurance/ExpiryDate",
+      "domain": "https://example.org/insurance/Policy",
+      "datatype": "date",
+      "description": "Policy expiry date, ISO YYYY-MM-DD.",
+      "required": true,
+      "qualifiers": {}
+    },
+    {
+      "name": "currency",
+      "predicate": "https://example.org/insurance/Currency",
+      "domain": "https://example.org/insurance/Coverage",
+      "datatype": "string",
+      "description": "Currency code of the limits.",
+      "required": true,
+      "qualifiers": {}
+    },
+    {
+      "name": "eachOccurrenceLimit",
+      "predicate": "https://example.org/insurance/EachOccurrenceLimit",
+      "domain": "https://example.org/insurance/Coverage",
+      "datatype": "decimal",
+      "description": "Initial each occurrence monetary limit before any later endorsement. Return plain decimal without currency symbol.",
+      "required": true,
+      "qualifiers": {
+        "basis": "each-occurrence",
+        "currency": "USD"
+      }
+    },
+    {
+      "name": "generalAggregateLimit",
+      "predicate": "https://example.org/insurance/GeneralAggregateLimit",
+      "domain": "https://example.org/insurance/Coverage",
+      "datatype": "decimal",
+      "description": "General aggregate monetary limit, plain decimal.",
+      "required": true,
+      "qualifiers": {
+        "basis": "general-aggregate",
+        "currency": "USD"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "predicate": "https://example.org/insurance/HasCoverage",
+      "domain": "https://example.org/insurance/Policy",
+      "range": "https://example.org/insurance/Coverage"
+    },
+    {
+      "predicate": "https://example.org/insurance/HasInsured",
+      "domain": "https://example.org/insurance/Policy",
+      "range": "https://example.org/insurance/Party"
+    }
+  ]
+}

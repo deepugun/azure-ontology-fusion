@@ -1,0 +1,78 @@
+{
+  "status": "passed",
+  "sample_count": 1,
+  "scope": {
+    "tenant_id": "demo-tenant",
+    "knowledge_base_id": "insurance",
+    "submission_id": "submission-001"
+  },
+  "mode": "postgresql_single_submission_regression",
+  "server_version": "16.2",
+  "live_cloud_services_called": false,
+  "extraction_mode": "deterministic_existing_sample_fixture",
+  "canonical_backend": "PostgreSQL",
+  "canonical_fact_versions": 28,
+  "projection_before": {
+    "generation_id": "1d9627555fc472a3464ccb1d8f998b6291daa8fb2945c3c8486a65240c42b9d4",
+    "canonical_sha256": "7dd1385e025ceb215e3cec44f40017fc27ebdbc408bdc25d8f90c00d446c17c1",
+    "ontology_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+    "projector_version": "postgres-asserted-graph-v1",
+    "source_fact_versions": 26,
+    "source_slot_revisions": {
+      "3afc158e30fcea3dc9d5e97ee17ea656b5c187591ea278a307c92befa02834ec": 2,
+      "577442ae42ea82f3cdbf225e71da97dccaf3a07df328e91b4cbc18fdedfd9fb2": 2,
+      "6a883eb0212bb4ada74f090817ea9bbdb55a72164451190aa70722b7576c08f6": 2,
+      "75dcaa5fccca2e4961368ba2ac3a35926c5b76de3650623c968054ac915ccd55": 2,
+      "967f2ba53f058b7773f300db3efd1b0ef58a2d8229a2796ef0d4902b2b22c482": 2,
+      "a1ad7e6d5dac18a87ef43f16ca1da983c61718dec0c0543148e96e7323f5de3d": 2,
+      "a5b3642358e17198752ceee6a40d303b4ec3ea28b4cf126f82d05d17b1a6325f": 2,
+      "bed1809ceaaf03e4315bcb44319fdca0ac889f08730f7b3379906d223fff94f1": 2,
+      "c2b1312b2f8a42e38a3b81ffafea12cbb9c0e1509d621bf02759f43371c97c04": 2,
+      "ca544a3cb7b72b258e0a247d657dd6f44d078993330abe7ffe74eb5b3fef53fa": 2,
+      "d6d9cfaf3f54d0a7c294b1ed529633be9b8511fd928e62848a5823b3f51f2bfe": 2,
+      "f32f4d7344a3bded1353892a804e7846d472ec584da2a8cde1a6535ef0ac2652": 2,
+      "f9bd1b0031f05d8a6c9f7a446013ff6abfa609781df3dd3eb3da58aee09db2e3": 2
+    },
+    "replayed": false
+  },
+  "projection_after": {
+    "generation_id": "fb98d55491ce64e085fe081d49fe5a287e4d7154e98212b827160ce827030b7d",
+    "canonical_sha256": "39d188b641ee8e17a869581453998ea84ed0ce319d6862c3a54d9fd84d4d1f93",
+    "ontology_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+    "projector_version": "postgres-asserted-graph-v1",
+    "source_fact_versions": 28,
+    "source_slot_revisions": {
+      "3afc158e30fcea3dc9d5e97ee17ea656b5c187591ea278a307c92befa02834ec": 2,
+      "577442ae42ea82f3cdbf225e71da97dccaf3a07df328e91b4cbc18fdedfd9fb2": 2,
+      "6a883eb0212bb4ada74f090817ea9bbdb55a72164451190aa70722b7576c08f6": 2,
+      "75dcaa5fccca2e4961368ba2ac3a35926c5b76de3650623c968054ac915ccd55": 2,
+      "967f2ba53f058b7773f300db3efd1b0ef58a2d8229a2796ef0d4902b2b22c482": 2,
+      "a1ad7e6d5dac18a87ef43f16ca1da983c61718dec0c0543148e96e7323f5de3d": 2,
+      "a5b3642358e17198752ceee6a40d303b4ec3ea28b4cf126f82d05d17b1a6325f": 2,
+      "bed1809ceaaf03e4315bcb44319fdca0ac889f08730f7b3379906d223fff94f1": 3,
+      "c2b1312b2f8a42e38a3b81ffafea12cbb9c0e1509d621bf02759f43371c97c04": 2,
+      "ca544a3cb7b72b258e0a247d657dd6f44d078993330abe7ffe74eb5b3fef53fa": 2,
+      "d6d9cfaf3f54d0a7c294b1ed529633be9b8511fd928e62848a5823b3f51f2bfe": 2,
+      "f32f4d7344a3bded1353892a804e7846d472ec584da2a8cde1a6535ef0ac2652": 2,
+      "f9bd1b0031f05d8a6c9f7a446013ff6abfa609781df3dd3eb3da58aee09db2e3": 2
+    },
+    "replayed": false
+  },
+  "stale_projection_rejected": true,
+  "duplicate_generation_reused": true,
+  "temporal_checks": {
+    "past_knowledge_august_limit": "2000000",
+    "current_knowledge_august_limit": "3000000",
+    "current_knowledge_march_limit": "2000000"
+  },
+  "business_graph": {
+    "nodes": 3,
+    "edges": 2
+  },
+  "rdf_history": {
+    "sha256": "0b49c6fba5bff47d395e1f44eab9816483ec027e0e809aef9a5098a6940e2435",
+    "round_trip_verified": true
+  },
+  "azure_tenant_validation": "not_run",
+  "temporary_schema_removed": true
+}

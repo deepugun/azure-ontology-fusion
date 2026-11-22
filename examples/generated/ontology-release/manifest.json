@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+  "reviewer": "synthetic-steward",
+  "tenant": "demo-tenant",
+  "knowledge_base": "insurance",
+  "review": {
+    "candidate_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+    "decision": "approve",
+    "rationale": "Synthetic fixture approval for local learning; not production domain stewardship."
+  }
+}

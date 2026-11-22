@@ -1,0 +1,111 @@
+running egg_info
+writing src/azure_ontology_fusion.egg-info/PKG-INFO
+writing dependency_links to src/azure_ontology_fusion.egg-info/dependency_links.txt
+writing entry points to src/azure_ontology_fusion.egg-info/entry_points.txt
+writing requirements to src/azure_ontology_fusion.egg-info/requires.txt
+writing top-level names to src/azure_ontology_fusion.egg-info/top_level.txt
+reading manifest file 'src/azure_ontology_fusion.egg-info/SOURCES.txt'
+writing manifest file 'src/azure_ontology_fusion.egg-info/SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+copying src/ontology_fusion/postgres_graph.py -> build/lib/ontology_fusion
+running egg_info
+writing src/azure_ontology_fusion.egg-info/PKG-INFO
+writing dependency_links to src/azure_ontology_fusion.egg-info/dependency_links.txt
+writing entry points to src/azure_ontology_fusion.egg-info/entry_points.txt
+writing requirements to src/azure_ontology_fusion.egg-info/requires.txt
+writing top-level names to src/azure_ontology_fusion.egg-info/top_level.txt
+reading manifest file 'src/azure_ontology_fusion.egg-info/SOURCES.txt'
+writing manifest file 'src/azure_ontology_fusion.egg-info/SOURCES.txt'
+installing to build/bdist.linux-x86_64/wheel
+running install
+running install_lib
+creating build/bdist.linux-x86_64/wheel
+creating build/bdist.linux-x86_64/wheel/ontology_fusion
+copying build/lib/ontology_fusion/runtime.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/auth.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/archive.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/postgres_graph.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/chat.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/fixtures.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/mcp_server.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/telemetry.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/evaluation.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/governance.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/ontology.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/contracts.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/pipeline.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/cli.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/api.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/entity_resolution.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+creating build/bdist.linux-x86_64/wheel/ontology_fusion/web
+copying build/lib/ontology_fusion/web/index.html -> build/bdist.linux-x86_64/wheel/./ontology_fusion/web
+copying build/lib/ontology_fusion/__init__.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/extraction.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/demo.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/temporal.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/graph.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/identity_registry.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/postgres_governance.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/discovery.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+copying build/lib/ontology_fusion/worker.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion
+creating build/bdist.linux-x86_64/wheel/ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/foundry.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/storage.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/foundry_iq.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/http.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/iq.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/web_iq.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/__init__.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/content_understanding.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+copying build/lib/ontology_fusion/integrations/fabric_sql.py -> build/bdist.linux-x86_64/wheel/./ontology_fusion/integrations
+running install_egg_info
+Copying src/azure_ontology_fusion.egg-info to build/bdist.linux-x86_64/wheel/./azure_ontology_fusion-0.2.0-py3.12.egg-info
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/azure_ontology_fusion-0.2.0.dist-info/WHEEL
+creating '/workspace/scratch/1e133dbb918a/graph-projection-work/azure-ontology-fusion/.local/verification-graph-final/dist/.tmp-_3qc5673/azure_ontology_fusion-0.2.0-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'ontology_fusion/__init__.py'
+adding 'ontology_fusion/api.py'
+adding 'ontology_fusion/archive.py'
+adding 'ontology_fusion/auth.py'
+adding 'ontology_fusion/chat.py'
+adding 'ontology_fusion/cli.py'
+adding 'ontology_fusion/contracts.py'
+adding 'ontology_fusion/demo.py'
+adding 'ontology_fusion/discovery.py'
+adding 'ontology_fusion/entity_resolution.py'
+adding 'ontology_fusion/evaluation.py'
+adding 'ontology_fusion/extraction.py'
+adding 'ontology_fusion/fixtures.py'
+adding 'ontology_fusion/governance.py'
+adding 'ontology_fusion/graph.py'
+adding 'ontology_fusion/identity_registry.py'
+adding 'ontology_fusion/mcp_server.py'
+adding 'ontology_fusion/ontology.py'
+adding 'ontology_fusion/pipeline.py'
+adding 'ontology_fusion/postgres_governance.py'
+adding 'ontology_fusion/postgres_graph.py'
+adding 'ontology_fusion/runtime.py'
+adding 'ontology_fusion/telemetry.py'
+adding 'ontology_fusion/temporal.py'
+adding 'ontology_fusion/worker.py'
+adding 'ontology_fusion/integrations/__init__.py'
+adding 'ontology_fusion/integrations/content_understanding.py'
+adding 'ontology_fusion/integrations/fabric_sql.py'
+adding 'ontology_fusion/integrations/foundry.py'
+adding 'ontology_fusion/integrations/foundry_iq.py'
+adding 'ontology_fusion/integrations/http.py'
+adding 'ontology_fusion/integrations/iq.py'
+adding 'ontology_fusion/integrations/storage.py'
+adding 'ontology_fusion/integrations/web_iq.py'
+adding 'ontology_fusion/web/index.html'
+adding 'azure_ontology_fusion-0.2.0.dist-info/METADATA'
+adding 'azure_ontology_fusion-0.2.0.dist-info/WHEEL'
+adding 'azure_ontology_fusion-0.2.0.dist-info/entry_points.txt'
+adding 'azure_ontology_fusion-0.2.0.dist-info/top_level.txt'
+adding 'azure_ontology_fusion-0.2.0.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built azure_ontology_fusion-0.2.0-py3-none-any.whl
+* Getting build dependencies for wheel...
+* Building wheel...

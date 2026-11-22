@@ -1,0 +1,10 @@
+{
+  "policyNumber": {"value": "GL-2026-001", "quote": "Policy Number: GL-2026-001"},
+  "legalName": {"value": "Cedar Bridge Manufacturing LLC", "quote": "Named Insured: Cedar Bridge Manufacturing LLC"},
+  "coverageType": {"value": "General Liability", "quote": "Coverage: General Liability"},
+  "effectiveDate": {"value": "2026-01-01", "quote": "Policy Effective Date: 2026-01-01"},
+  "expiryDate": {"value": "2027-01-01", "quote": "Policy Expiry Date: 2027-01-01"},
+  "currency": {"value": "USD", "quote": "Currency: USD"},
+  "eachOccurrenceLimit": {"value": "2000000", "quote": "Each Occurrence Limit: $2,000,000 USD"},
+  "generalAggregateLimit": {"value": "4000000", "quote": "General Aggregate Limit: $4,000,000 USD"}
+}

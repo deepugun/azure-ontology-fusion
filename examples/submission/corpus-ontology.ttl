@@ -1,0 +1,35 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/insurance/EachOccurrenceLimit> a owl:DatatypeProperty ;
+    rdfs:comment "Monetary limit applying to each occurrence." ;
+    rdfs:domain <https://example.org/insurance/Coverage> ;
+    rdfs:range xsd:decimal .
+
+<https://example.org/insurance/GeneralAggregateLimit> a owl:DatatypeProperty ;
+    rdfs:comment "General aggregate monetary limit." ;
+    rdfs:domain <https://example.org/insurance/Coverage> ;
+    rdfs:range xsd:decimal .
+
+<https://example.org/insurance/HasInsured> a owl:ObjectProperty ;
+    rdfs:comment "Relates a policy to its named insured." ;
+    rdfs:domain <https://example.org/insurance/Policy> ;
+    rdfs:range <https://example.org/insurance/Party> .
+
+<https://example.org/insurance/LegalName> a owl:DatatypeProperty ;
+    rdfs:comment "The named insured legal name." ;
+    rdfs:domain <https://example.org/insurance/Party> ;
+    rdfs:range xsd:string .
+
+<https://example.org/insurance/Policy> a owl:Class ;
+    rdfs:label "Policy" ;
+    rdfs:comment "An insurance contract identified by a policy number." .
+
+<https://example.org/insurance/Coverage> a owl:Class ;
+    rdfs:label "Coverage" ;
+    rdfs:comment "A coverage section of the insurance contract." .
+
+<https://example.org/insurance/Party> a owl:Class ;
+    rdfs:label "Party" ;
+    rdfs:comment "A legal person named in the contract." .

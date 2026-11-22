@@ -1,0 +1,98 @@
+{
+  "created_at": "2026-11-21T20:06:18.926385+00:00",
+  "sample_count": 1,
+  "live_cloud_tests": "not_run",
+  "checks": [
+    {
+      "command": [
+        "$REPO/.venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts",
+        "notebooks"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "$REPO/.venv/bin/python",
+        "-m",
+        "compileall",
+        "-q",
+        "src",
+        "tests",
+        "scripts",
+        "notebooks"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "$REPO/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=$REPO/.local/release-verification/tests.xml"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "$REPO/.venv/bin/python",
+        "-m",
+        "build",
+        "--wheel",
+        "--no-isolation",
+        "--outdir",
+        "$REPO/.local/release-verification/dist"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "$REPO/.venv/bin/python",
+        "-m",
+        "ontology_fusion.cli",
+        "demo",
+        "--output",
+        "$REPO/.local/release-verification/demo"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "status": "passed",
+  "tests": {
+    "tests": 129,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "python": "3.12.14",
+  "os": "Linux",
+  "dependency_lock_sha256": "7abf981dbb08021fccf25a09851e0d5e03a551ba07be968eb61b0f8577853d83",
+  "github_remote_ci": "not_run",
+  "ui_validation": "HTTP/API smoke and JavaScript syntax; no visual browser assertion",
+  "http_smoke": {
+    "http_server": {
+      "status": "ok",
+      "mode": "local_replay",
+      "version": "0.2.0"
+    },
+    "chat_mode": "local_evidence",
+    "sources": [
+      "document:available",
+      "fabric:available",
+      "work_iq:not_requested",
+      "fabric_iq:not_requested",
+      "web_iq:not_requested"
+    ],
+    "html_status": 200,
+    "current_limit_verified": "3000000"
+  },
+  "pytest_test_functions": 122,
+  "jwt_subtests": 7,
+  "junit_aggregate_cases": 129
+}

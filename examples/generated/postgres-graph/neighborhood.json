@@ -1,0 +1,137 @@
+{
+  "generation_id": "fb98d55491ce64e085fe081d49fe5a287e4d7154e98212b827160ce827030b7d",
+  "canonical_sha256": "39d188b641ee8e17a869581453998ea84ed0ce319d6862c3a54d9fd84d4d1f93",
+  "ontology_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+  "projector_version": "postgres-asserted-graph-v1",
+  "source_fact_versions": 28,
+  "source_slot_revisions": {
+    "3afc158e30fcea3dc9d5e97ee17ea656b5c187591ea278a307c92befa02834ec": 2,
+    "577442ae42ea82f3cdbf225e71da97dccaf3a07df328e91b4cbc18fdedfd9fb2": 2,
+    "6a883eb0212bb4ada74f090817ea9bbdb55a72164451190aa70722b7576c08f6": 2,
+    "75dcaa5fccca2e4961368ba2ac3a35926c5b76de3650623c968054ac915ccd55": 2,
+    "967f2ba53f058b7773f300db3efd1b0ef58a2d8229a2796ef0d4902b2b22c482": 2,
+    "a1ad7e6d5dac18a87ef43f16ca1da983c61718dec0c0543148e96e7323f5de3d": 2,
+    "a5b3642358e17198752ceee6a40d303b4ec3ea28b4cf126f82d05d17b1a6325f": 2,
+    "bed1809ceaaf03e4315bcb44319fdca0ac889f08730f7b3379906d223fff94f1": 3,
+    "c2b1312b2f8a42e38a3b81ffafea12cbb9c0e1509d621bf02759f43371c97c04": 2,
+    "ca544a3cb7b72b258e0a247d657dd6f44d078993330abe7ffe74eb5b3fef53fa": 2,
+    "d6d9cfaf3f54d0a7c294b1ed529633be9b8511fd928e62848a5823b3f51f2bfe": 2,
+    "f32f4d7344a3bded1353892a804e7846d472ec584da2a8cde1a6535ef0ac2652": 2,
+    "f9bd1b0031f05d8a6c9f7a446013ff6abfa609781df3dd3eb3da58aee09db2e3": 2
+  },
+  "stale": false,
+  "authority": "canonical-fact-projection",
+  "entailment": "asserted-only",
+  "identity_mode": "scope-local-no-merge",
+  "valid_at": "2026-08-01T00:00:00.000000Z",
+  "known_at": "2026-11-20T00:00:00.000000Z",
+  "start_iri": "urn:ontology-fusion:entity:8e6c56a936a6892f95edd0dda8011947e2be94d2acb35f1dee136c151e23e955",
+  "predicates": [
+    "https://example.org/insurance/HasCoverage",
+    "https://example.org/insurance/HasInsured"
+  ],
+  "max_depth": 2,
+  "direction": "outgoing",
+  "complete_within_depth": true,
+  "nodes": [
+    {
+      "iri": "urn:ontology-fusion:entity:678d2df2e9aa40daa322632d57307e394e01a90e83b18319c456ba62e842da7f",
+      "kind": "entity",
+      "supporting_version_ids": [
+        "a1d5e710-3717-504d-9a59-f0023ece9214"
+      ]
+    },
+    {
+      "iri": "urn:ontology-fusion:entity:8e6c56a936a6892f95edd0dda8011947e2be94d2acb35f1dee136c151e23e955",
+      "kind": "entity",
+      "supporting_version_ids": [
+        "191dcb20-54ce-5cf1-b55c-dc88cb2c0036",
+        "a1d5e710-3717-504d-9a59-f0023ece9214",
+        "c36888d4-4e90-5e22-b702-6f19d9ad33db"
+      ]
+    },
+    {
+      "iri": "urn:ontology-fusion:entity:ffa2a147b0b245102766444b12b708e9e6af36c3658f61cc76580a1c5794d315",
+      "kind": "entity",
+      "supporting_version_ids": [
+        "c36888d4-4e90-5e22-b702-6f19d9ad33db"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "version_id": "c36888d4-4e90-5e22-b702-6f19d9ad33db",
+      "assertion_id": "urn:ontology-fusion:scope:d23689b4955de296860a75ecf88ecaf798a60d0907ec80ec26e73dd1fc399708:assertion:c36888d4-4e90-5e22-b702-6f19d9ad33db",
+      "slot_key": "f32f4d7344a3bded1353892a804e7846d472ec584da2a8cde1a6535ef0ac2652",
+      "subject_iri": "urn:ontology-fusion:entity:8e6c56a936a6892f95edd0dda8011947e2be94d2acb35f1dee136c151e23e955",
+      "predicate_iri": "https://example.org/insurance/HasCoverage",
+      "object_iri": "urn:ontology-fusion:entity:ffa2a147b0b245102766444b12b708e9e6af36c3658f61cc76580a1c5794d315",
+      "kind": "relationship",
+      "literal_lexical": null,
+      "literal_datatype": null,
+      "literal_language": null,
+      "valid_from": "2026-01-01T00:00:00.000000Z",
+      "valid_to": "2027-01-01T00:00:00.000000Z",
+      "recorded_from": "2026-11-02T00:00:00.000000Z",
+      "recorded_to": null,
+      "ontology_version": "1.0.0",
+      "revision": 2,
+      "derived_from": null,
+      "value": "urn:ontology-fusion:entity:ffa2a147b0b245102766444b12b708e9e6af36c3658f61cc76580a1c5794d315",
+      "qualifiers": {},
+      "evidence": [
+        {
+          "quote": "Policy Number: GL-2026-001",
+          "sha256": "a3dc7c3df59d1678a64fb61ffb493fe88a5b974c6be08e47500274569a0f1173",
+          "locator": "markdown:char:83-109",
+          "source_id": "submission-001",
+          "source_kind": "document"
+        },
+        {
+          "quote": "\"policy_number\": \"GL-2026-001\"",
+          "sha256": "8d8ed5c110a6a1cb97ad1d1089dbb1e31bdeda442cd719febae2b12be0a568e7",
+          "locator": "fabric:row:0;markdown:char:252-282",
+          "source_id": "fabric:warehouse:curated_policy_coverage",
+          "source_kind": "fabric"
+        }
+      ]
+    },
+    {
+      "version_id": "a1d5e710-3717-504d-9a59-f0023ece9214",
+      "assertion_id": "urn:ontology-fusion:scope:d23689b4955de296860a75ecf88ecaf798a60d0907ec80ec26e73dd1fc399708:assertion:a1d5e710-3717-504d-9a59-f0023ece9214",
+      "slot_key": "75dcaa5fccca2e4961368ba2ac3a35926c5b76de3650623c968054ac915ccd55",
+      "subject_iri": "urn:ontology-fusion:entity:8e6c56a936a6892f95edd0dda8011947e2be94d2acb35f1dee136c151e23e955",
+      "predicate_iri": "https://example.org/insurance/HasInsured",
+      "object_iri": "urn:ontology-fusion:entity:678d2df2e9aa40daa322632d57307e394e01a90e83b18319c456ba62e842da7f",
+      "kind": "relationship",
+      "literal_lexical": null,
+      "literal_datatype": null,
+      "literal_language": null,
+      "valid_from": "2026-01-01T00:00:00.000000Z",
+      "valid_to": "2027-01-01T00:00:00.000000Z",
+      "recorded_from": "2026-11-02T00:00:00.000000Z",
+      "recorded_to": null,
+      "ontology_version": "1.0.0",
+      "revision": 2,
+      "derived_from": null,
+      "value": "urn:ontology-fusion:entity:678d2df2e9aa40daa322632d57307e394e01a90e83b18319c456ba62e842da7f",
+      "qualifiers": {},
+      "evidence": [
+        {
+          "quote": "Policy Number: GL-2026-001",
+          "sha256": "a3dc7c3df59d1678a64fb61ffb493fe88a5b974c6be08e47500274569a0f1173",
+          "locator": "markdown:char:83-109",
+          "source_id": "submission-001",
+          "source_kind": "document"
+        },
+        {
+          "quote": "\"policy_number\": \"GL-2026-001\"",
+          "sha256": "8d8ed5c110a6a1cb97ad1d1089dbb1e31bdeda442cd719febae2b12be0a568e7",
+          "locator": "fabric:row:0;markdown:char:252-282",
+          "source_id": "fabric:warehouse:curated_policy_coverage",
+          "source_kind": "fabric"
+        }
+      ]
+    }
+  ]
+}
