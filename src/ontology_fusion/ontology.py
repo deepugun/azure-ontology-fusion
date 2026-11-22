@@ -10,6 +10,7 @@ from rdflib import BNode, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef, XSD
 
 from .application_profile import validate_application_profile
 from .contracts import ConceptProposal, ExtractionProfile, Principal, ReviewRecord, digest
+from .rdf_limits import check_authoring_graph, parser_graph
 from .temporal import _iri
 
 SH = Namespace("http://www.w3.org/ns/shacl#")
@@ -19,7 +20,7 @@ DT = {name: XSD[name] for name in ("string", "decimal", "integer", "boolean", "d
 def parse_ttl(text: str) -> Graph:
     if len(text.encode()) > 5_000_000:
         raise ValueError("ontology exceeds configured 5 MB input budget")
-    graph = Graph().parse(data=text, format="turtle")
+    graph = parser_graph().parse(data=text, format="turtle")
     # Parsing never follows imports. Make unsupported external dependency explicit.
     if list(graph.triples((None, OWL.imports, None))):
         raise ValueError("external owl:imports must be vendored and reviewed before use")
@@ -28,6 +29,7 @@ def parse_ttl(text: str) -> Graph:
 
 def canonical_ttl(graph: Graph) -> str:
     from rdflib.compare import to_canonical_graph
+    check_authoring_graph(graph)
     return "\n".join(sorted(to_canonical_graph(graph).serialize(format="nt").strip().splitlines())) + "\n"
 
 

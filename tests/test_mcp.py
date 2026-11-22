@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+import httpx
+
 from mcp.shared.memory import create_connected_server_and_client_session
 
 from ontology_fusion.auth import demo_principal
@@ -89,6 +91,46 @@ class MCPProtocolTests(unittest.IsolatedAsyncioTestCase):
     def test_unauthenticated_local_server_cannot_bind_public_interfaces(self):
         with self.assertRaisesRegex(ValueError, "loopback"):
             build_server(self.runtime, host="0.0.0.0")
+
+    async def test_http_discovery_uses_the_gateway_resource_and_entra_issuer(self):
+        auth = application_tests.AuthenticationTests()
+        auth.setUpClass()
+        verifier = auth.verifier()
+        self.runtime.local = False
+        resource = "https://gateway.example.org/ontology-fusion/mcp"
+        metadata = "/.well-known/oauth-protected-resource/ontology-fusion/mcp"
+        with patch.dict(os.environ, {"FUSION_MCP_RESOURCE_URL": resource}):
+            app = build_server(self.runtime, host="0.0.0.0", verifier=verifier).streamable_http_app()
+
+        initialize = {
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": "2025-11-25", "capabilities": {},
+                       "clientInfo": {"name": "test-client", "version": "1"}},
+        }
+        async with app.router.lifespan_context(app), httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://backend.internal",
+            headers={"Accept": "application/json, text/event-stream"},
+        ) as client:
+            challenge = await client.post("/mcp", json=initialize)
+            self.assertEqual(challenge.status_code, 401)
+            self.assertIn('resource_metadata="https://gateway.example.org' + metadata + '"',
+                          challenge.headers["www-authenticate"])
+            response = await client.get(metadata)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["resource"], resource)
+            self.assertEqual(response.json()["authorization_servers"], [verifier.issuer])
+            authorized = await client.post("/mcp", json=initialize,
+                                           headers={"Authorization": "Bearer " + auth.token()})
+            self.assertEqual(authorized.status_code, 200)
+            self.assertEqual(authorized.json()["result"]["serverInfo"]["name"], "Azure Ontology Fusion")
+
+    def test_public_resource_url_rejects_ambiguous_discovery_locations(self):
+        self.runtime.local = False
+        for url in ("http://gateway.example/mcp", "https:///mcp", "https://user@gateway.example/mcp",
+                    "https://gateway.example/mcp?key=value", "https://gateway.example/mcp#discovery"):
+            with self.subTest(url=url), patch.dict(os.environ, {"FUSION_MCP_RESOURCE_URL": url}):
+                with self.assertRaisesRegex(ValueError, "FUSION_MCP_RESOURCE_URL"):
+                    build_server(self.runtime, verifier=Mock())
 
     async def test_live_tools_reject_missing_authenticated_context(self):
         auth = application_tests.AuthenticationTests()

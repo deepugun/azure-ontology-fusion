@@ -1,0 +1,3900 @@
+{
+  "components": {
+    "schemas": {
+      "ActiveBundle": {
+        "additionalProperties": false,
+        "properties": {
+          "ontology_ttl": {
+            "title": "Ontology Ttl",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ExtractionProfile"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha256",
+          "ontology_ttl",
+          "profile"
+        ],
+        "title": "ActiveBundle",
+        "type": "object"
+      },
+      "ApprovedChange": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "change_review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Change Review Sha256",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_sha256",
+          "decision",
+          "rationale",
+          "change_review_sha256"
+        ],
+        "title": "ApprovedChange",
+        "type": "object"
+      },
+      "ApprovedFact": {
+        "additionalProperties": true,
+        "properties": {
+          "derived_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derived From"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecord"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "ontology_version": {
+            "title": "Ontology Version",
+            "type": "string"
+          },
+          "recorded_from": {
+            "title": "Recorded From",
+            "type": "string"
+          },
+          "recorded_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded To"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FactScope"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotRecord"
+          },
+          "valid_from": {
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "value",
+          "valid_from",
+          "evidence",
+          "ontology_version",
+          "version_id",
+          "scope",
+          "recorded_from",
+          "recorded_to",
+          "revision",
+          "derived_from"
+        ],
+        "title": "ApprovedFact",
+        "type": "object"
+      },
+      "ArchivedChange": {
+        "additionalProperties": false,
+        "properties": {
+          "base_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Base Sha256",
+            "type": "string"
+          },
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "change_review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Change Review Sha256",
+            "type": "string"
+          },
+          "draft_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Draft Sha256",
+            "type": "string"
+          },
+          "files": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "object"
+          }
+        },
+        "required": [
+          "draft_sha256",
+          "change_review_sha256",
+          "base_sha256",
+          "candidate_sha256",
+          "files"
+        ],
+        "title": "ArchivedChange",
+        "type": "object"
+      },
+      "CandidateFact": {
+        "additionalProperties": true,
+        "properties": {
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecord"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "ontology_version": {
+            "title": "Ontology Version",
+            "type": "string"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotRecord"
+          },
+          "valid_from": {
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "slot",
+          "value",
+          "valid_from",
+          "evidence",
+          "ontology_version"
+        ],
+        "title": "CandidateFact",
+        "type": "object"
+      },
+      "CandidateResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "candidate_sha256": {
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "expected_revisions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Expected Revisions",
+            "type": "array"
+          },
+          "fabric_snapshot_key": {
+            "title": "Fabric Snapshot Key",
+            "type": "string"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateFact"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "feedback_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback Id"
+          },
+          "fields_key": {
+            "title": "Fields Key",
+            "type": "string"
+          },
+          "markdown_key": {
+            "title": "Markdown Key",
+            "type": "string"
+          },
+          "markdown_sha256": {
+            "title": "Markdown Sha256",
+            "type": "string"
+          },
+          "ontology_sha256": {
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "ontology_version": {
+            "title": "Ontology Version",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FactScope"
+          },
+          "source_sha256": {
+            "title": "Source Sha256",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "blocked",
+              "review_required"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "scope",
+          "document_id",
+          "ontology_sha256",
+          "ontology_version",
+          "source_sha256",
+          "markdown_sha256",
+          "fields_key",
+          "markdown_key",
+          "facts",
+          "expected_revisions",
+          "errors",
+          "status",
+          "candidate_sha256"
+        ],
+        "title": "CandidateResponse",
+        "type": "object"
+      },
+      "ChangeReview": {
+        "additionalProperties": false,
+        "properties": {
+          "base_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Base Sha256",
+            "type": "string"
+          },
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "change_review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Change Review Sha256",
+            "type": "string"
+          },
+          "draft_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Draft Sha256",
+            "type": "string"
+          },
+          "review": {
+            "additionalProperties": true,
+            "title": "Review",
+            "type": "object"
+          }
+        },
+        "required": [
+          "draft_sha256",
+          "change_review_sha256",
+          "base_sha256",
+          "candidate_sha256",
+          "review"
+        ],
+        "title": "ChangeReview",
+        "type": "object"
+      },
+      "ChatAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "local_evidence",
+              "azure_openai"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "ontology_sha256": {
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "ontology_version": {
+            "title": "Ontology Version",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceStatus"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "text",
+          "ontology_version",
+          "ontology_sha256",
+          "valid_at",
+          "known_at",
+          "citations",
+          "sources",
+          "mode"
+        ],
+        "title": "ChatAnswer",
+        "type": "object"
+      },
+      "ChatRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "fabric_snapshot_keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Fabric Snapshot Keys",
+            "type": "array"
+          },
+          "graph_query": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GraphQuery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "include_fabric_iq": {
+            "default": false,
+            "title": "Include Fabric Iq",
+            "type": "boolean"
+          },
+          "include_foundry_iq": {
+            "default": false,
+            "title": "Include Foundry Iq",
+            "type": "boolean"
+          },
+          "include_work_iq": {
+            "default": false,
+            "title": "Include Work Iq",
+            "type": "boolean"
+          },
+          "knowledge_base": {
+            "title": "Knowledge Base",
+            "type": "string"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "public_web_query": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Web Query"
+          },
+          "question": {
+            "maxLength": 6000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "submission_id": {
+            "title": "Submission Id",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "knowledge_base",
+          "submission_id",
+          "question",
+          "valid_at",
+          "known_at"
+        ],
+        "title": "ChatRequest",
+        "type": "object"
+      },
+      "Citation": {
+        "additionalProperties": false,
+        "properties": {
+          "external_live": {
+            "default": false,
+            "title": "External Live",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "locator": {
+            "title": "Locator",
+            "type": "string"
+          },
+          "ontology_predicates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ontology Predicates",
+            "type": "array"
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At"
+          },
+          "source": {
+            "enum": [
+              "document",
+              "fabric",
+              "fabric_iq",
+              "foundry_iq",
+              "work_iq",
+              "web_iq",
+              "ontology",
+              "postgres_graph"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "title",
+          "text",
+          "locator"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "ColumnEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "datatype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datatype"
+          },
+          "header": {
+            "title": "Header",
+            "type": "string"
+          },
+          "iri": {
+            "title": "Iri",
+            "type": "string"
+          },
+          "observed_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Observed Counts",
+            "type": "object"
+          },
+          "position": {
+            "maximum": 128.0,
+            "minimum": 1.0,
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "header",
+          "iri",
+          "datatype",
+          "observed_counts"
+        ],
+        "title": "ColumnEvidence",
+        "type": "object"
+      },
+      "ColumnReport": {
+        "additionalProperties": false,
+        "properties": {
+          "blank_policy": {
+            "title": "Blank Policy",
+            "type": "string"
+          },
+          "class_iri": {
+            "title": "Class Iri",
+            "type": "string"
+          },
+          "class_label": {
+            "title": "Class Label",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnEvidence"
+            },
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "ontology_sha256": {
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "row_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "source_sha256": {
+            "title": "Source Sha256",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "source_sha256",
+          "ontology_sha256",
+          "class_iri",
+          "class_label",
+          "row_count",
+          "columns",
+          "blank_policy"
+        ],
+        "title": "ColumnReport",
+        "type": "object"
+      },
+      "ConceptProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "title": "Definition",
+            "type": "string"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/SourceEvidence"
+            },
+            "minItems": 1,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "iri": {
+            "title": "Iri",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "Class",
+              "DatatypeProperty",
+              "ObjectProperty"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range"
+          }
+        },
+        "required": [
+          "iri",
+          "kind",
+          "label",
+          "definition",
+          "evidence"
+        ],
+        "title": "ConceptProposal",
+        "type": "object"
+      },
+      "ContextResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "demo": {
+            "$ref": "#/components/schemas/DemoContext"
+          },
+          "knowledge_bases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Knowledge Bases",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "local_replay",
+              "azure"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "ontology": {
+            "$ref": "#/components/schemas/OntologyDescription"
+          },
+          "postgres_graph": {
+            "title": "Postgres Graph",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode",
+          "knowledge_bases",
+          "postgres_graph",
+          "ontology"
+        ],
+        "title": "ContextResponse",
+        "type": "object"
+      },
+      "CorpusReport": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_ontology_mutated": {
+            "title": "Approved Ontology Mutated",
+            "type": "boolean"
+          },
+          "approved_ttl_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Ttl Sha256"
+          },
+          "conflicts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "coverage": {
+            "additionalProperties": true,
+            "title": "Coverage",
+            "type": "object"
+          },
+          "existing_matches": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Existing Matches",
+            "type": "array"
+          },
+          "extensions": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptProposal"
+            },
+            "maxItems": 50000,
+            "title": "Extensions",
+            "type": "array"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptProposal"
+            },
+            "maxItems": 50000,
+            "title": "Proposals",
+            "type": "array"
+          },
+          "proposed_ttl": {
+            "maxLength": 5000000,
+            "title": "Proposed Ttl",
+            "type": "string"
+          },
+          "review_required": {
+            "title": "Review Required",
+            "type": "boolean"
+          },
+          "unsupported": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Unsupported",
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposals",
+          "extensions",
+          "existing_matches",
+          "conflicts",
+          "unsupported",
+          "coverage",
+          "proposed_ttl",
+          "approved_ttl_sha256",
+          "review_required",
+          "approved_ontology_mutated"
+        ],
+        "title": "CorpusReport",
+        "type": "object"
+      },
+      "CorrectionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "feedback_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback Id"
+          },
+          "field_name": {
+            "title": "Field Name",
+            "type": "string"
+          },
+          "original_run": {
+            "title": "Original Run",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "valid_from": {
+            "title": "Valid From",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "original_run",
+          "field_name",
+          "value",
+          "quote",
+          "valid_from"
+        ],
+        "title": "CorrectionRequest",
+        "type": "object"
+      },
+      "DemoContext": {
+        "additionalProperties": true,
+        "properties": {
+          "fabric_snapshot_key": {
+            "title": "Fabric Snapshot Key",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "submission_id": {
+            "title": "Submission Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "submission_id",
+          "run_id",
+          "fabric_snapshot_key"
+        ],
+        "title": "DemoContext",
+        "type": "object"
+      },
+      "DiscoverRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "min_distinct_sources": {
+            "default": 1,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Min Distinct Sources",
+            "type": "integer"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Namespace"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/MarkdownSource"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "title": "DiscoverRequest",
+        "type": "object"
+      },
+      "DraftReference": {
+        "additionalProperties": false,
+        "properties": {
+          "draft_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Draft Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft_sha256"
+        ],
+        "title": "DraftReference",
+        "type": "object"
+      },
+      "EvidenceRecord": {
+        "additionalProperties": true,
+        "properties": {
+          "locator": {
+            "title": "Locator",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "title": "Source Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "locator",
+          "quote",
+          "sha256"
+        ],
+        "title": "EvidenceRecord",
+        "type": "object"
+      },
+      "ExtractionProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldBinding"
+            },
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "identity_field": {
+            "title": "Identity Field",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "relationships": {
+            "items": {
+              "$ref": "#/components/schemas/RelationBinding"
+            },
+            "title": "Relationships",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "namespace",
+          "identity_field",
+          "fields"
+        ],
+        "title": "ExtractionProfile",
+        "type": "object"
+      },
+      "FabricAttachRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bindings": {
+            "additionalProperties": true,
+            "title": "Bindings",
+            "type": "object"
+          },
+          "snapshot": {
+            "additionalProperties": true,
+            "title": "Snapshot",
+            "type": "object"
+          }
+        },
+        "required": [
+          "snapshot",
+          "bindings"
+        ],
+        "title": "FabricAttachRequest",
+        "type": "object"
+      },
+      "FabricPolicyRead": {
+        "additionalProperties": false,
+        "properties": {
+          "policy_number": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Policy Number",
+            "type": "string"
+          },
+          "valid_at": {
+            "description": "Business time at which the policy identity belongs to this submission.",
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_number",
+          "valid_at"
+        ],
+        "title": "FabricPolicyRead",
+        "type": "object"
+      },
+      "FactQueryResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovedFact"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "ontology": {
+            "$ref": "#/components/schemas/OntologyDescription"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ontology",
+          "valid_at",
+          "known_at",
+          "facts"
+        ],
+        "title": "FactQueryResponse",
+        "type": "object"
+      },
+      "FactScope": {
+        "additionalProperties": true,
+        "properties": {
+          "knowledge_base_id": {
+            "title": "Knowledge Base Id",
+            "type": "string"
+          },
+          "submission_id": {
+            "title": "Submission Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "knowledge_base_id",
+          "submission_id"
+        ],
+        "title": "FactScope",
+        "type": "object"
+      },
+      "FactTimes": {
+        "additionalProperties": false,
+        "properties": {
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at"
+        ],
+        "title": "FactTimes",
+        "type": "object"
+      },
+      "FeedbackReceipt": {
+        "additionalProperties": true,
+        "properties": {
+          "feedback_id": {
+            "title": "Feedback Id",
+            "type": "string"
+          },
+          "queue": {
+            "enum": [
+              "ontology_review",
+              "knowledge_review"
+            ],
+            "title": "Queue",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "received",
+              "review_required"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feedback_id",
+          "status",
+          "queue"
+        ],
+        "title": "FeedbackReceipt",
+        "type": "object"
+      },
+      "FeedbackRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "wrong_fact",
+              "missing_fact",
+              "ontology_gap",
+              "retrieval_gap",
+              "helpful"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "command_id": {
+            "title": "Command Id",
+            "type": "string"
+          },
+          "comment": {
+            "maxLength": 4000,
+            "minLength": 3,
+            "title": "Comment",
+            "type": "string"
+          },
+          "knowledge_base": {
+            "title": "Knowledge Base",
+            "type": "string"
+          },
+          "proposed_value": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Value"
+          },
+          "submission_id": {
+            "title": "Submission Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "knowledge_base",
+          "submission_id",
+          "answer_id",
+          "category",
+          "comment",
+          "command_id"
+        ],
+        "title": "FeedbackRequest",
+        "type": "object"
+      },
+      "FieldBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "datatype": {
+            "enum": [
+              "string",
+              "decimal",
+              "integer",
+              "boolean",
+              "date"
+            ],
+            "title": "Datatype",
+            "type": "string"
+          },
+          "description": {
+            "minLength": 5,
+            "title": "Description",
+            "type": "string"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^[a-z][A-Za-z0-9_]*$",
+            "title": "Name",
+            "type": "string"
+          },
+          "predicate": {
+            "title": "Predicate",
+            "type": "string"
+          },
+          "qualifiers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Qualifiers",
+            "type": "object"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "predicate",
+          "domain",
+          "datatype",
+          "description"
+        ],
+        "title": "FieldBinding",
+        "type": "object"
+      },
+      "GenerateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "discovery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableDraft"
+              },
+              {
+                "$ref": "#/components/schemas/CorpusReport"
+              },
+              {
+                "$ref": "#/components/schemas/Reconciliation"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ConceptProposal"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "maxLength": 5000000,
+                "type": "string"
+              }
+            ],
+            "title": "Discovery"
+          },
+          "fabric_ttl": {
+            "anyOf": [
+              {
+                "maxLength": 5000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fabric Ttl"
+          },
+          "include_active_base": {
+            "default": true,
+            "description": "Include the serving ontology and use its profile by default",
+            "title": "Include Active Base",
+            "type": "boolean"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtractionProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "discovery"
+        ],
+        "title": "GenerateRequest",
+        "type": "object"
+      },
+      "GeneratedDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "draft_sha256": {
+            "title": "Draft Sha256",
+            "type": "string"
+          },
+          "generation": {
+            "additionalProperties": true,
+            "description": "Provenance, conflicts, draft status and candidate digest",
+            "title": "Generation",
+            "type": "object"
+          },
+          "ontology_ttl": {
+            "title": "Ontology Ttl",
+            "type": "string"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtractionProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "draft_sha256",
+          "ontology_ttl",
+          "profile",
+          "generation"
+        ],
+        "title": "GeneratedDraft",
+        "type": "object"
+      },
+      "GraphExportReceipt": {
+        "additionalProperties": true,
+        "properties": {
+          "fact_versions": {
+            "title": "Fact Versions",
+            "type": "integer"
+          },
+          "history_key": {
+            "title": "History Key",
+            "type": "string"
+          },
+          "snapshot_key": {
+            "title": "Snapshot Key",
+            "type": "string"
+          },
+          "snapshot_triples": {
+            "title": "Snapshot Triples",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "history_key",
+          "snapshot_key",
+          "snapshot_triples",
+          "fact_versions"
+        ],
+        "title": "GraphExportReceipt",
+        "type": "object"
+      },
+      "GraphQuery": {
+        "additionalProperties": false,
+        "description": "An outgoing traversal of approved relationships at the clocks of the chat request.",
+        "properties": {
+          "max_depth": {
+            "default": 1,
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Max Depth",
+            "type": "integer"
+          },
+          "predicates": {
+            "items": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Predicates",
+            "type": "array"
+          },
+          "start_iri": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Start Iri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_iri",
+          "predicates"
+        ],
+        "title": "GraphQuery",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "mode": {
+            "enum": [
+              "local_replay",
+              "azure"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "mode",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "MarkdownSource": {
+        "additionalProperties": false,
+        "properties": {
+          "markdown": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Markdown",
+            "type": "string"
+          },
+          "source_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "markdown"
+        ],
+        "title": "MarkdownSource",
+        "type": "object"
+      },
+      "OntologyDescription": {
+        "additionalProperties": true,
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldBinding"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "relationships": {
+            "items": {
+              "$ref": "#/components/schemas/RelationBinding"
+            },
+            "title": "Relationships",
+            "type": "array"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "sha256",
+          "fields",
+          "relationships"
+        ],
+        "title": "OntologyDescription",
+        "type": "object"
+      },
+      "PublishedOntology": {
+        "additionalProperties": false,
+        "properties": {
+          "archive_key": {
+            "title": "Archive Key",
+            "type": "string"
+          },
+          "draft_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Draft Sha256",
+            "type": "string"
+          },
+          "files": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "object"
+          },
+          "manifest": {
+            "additionalProperties": true,
+            "title": "Manifest",
+            "type": "object"
+          }
+        },
+        "required": [
+          "draft_sha256",
+          "archive_key",
+          "manifest",
+          "files"
+        ],
+        "title": "PublishedOntology",
+        "type": "object"
+      },
+      "ReconcileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "corpus_ttl": {
+            "maxLength": 5000000,
+            "title": "Corpus Ttl",
+            "type": "string"
+          },
+          "fabric_ttl": {
+            "maxLength": 5000000,
+            "title": "Fabric Ttl",
+            "type": "string"
+          }
+        },
+        "required": [
+          "corpus_ttl",
+          "fabric_ttl"
+        ],
+        "title": "ReconcileRequest",
+        "type": "object"
+      },
+      "Reconciliation": {
+        "additionalProperties": false,
+        "properties": {
+          "conflicts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "fabric_projection_review": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Fabric Projection Review",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Sources",
+            "type": "array"
+          },
+          "ttl": {
+            "maxLength": 5000000,
+            "title": "Ttl",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ttl",
+          "conflicts",
+          "fabric_projection_review",
+          "sources"
+        ],
+        "title": "Reconciliation",
+        "type": "object"
+      },
+      "RelationBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "predicate": {
+            "title": "Predicate",
+            "type": "string"
+          },
+          "range": {
+            "title": "Range",
+            "type": "string"
+          }
+        },
+        "required": [
+          "predicate",
+          "domain",
+          "range"
+        ],
+        "title": "RelationBinding",
+        "type": "object"
+      },
+      "ReleaseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/ApprovedChange"
+          },
+          "draft_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Draft Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft_sha256",
+          "approval"
+        ],
+        "title": "ReleaseRequest",
+        "type": "object"
+      },
+      "ReviewReceipt": {
+        "additionalProperties": true,
+        "properties": {
+          "fact_count": {
+            "title": "Fact Count",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "committed",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "status"
+        ],
+        "title": "ReviewReceipt",
+        "type": "object"
+      },
+      "ReviewRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_sha256",
+          "decision",
+          "rationale"
+        ],
+        "title": "ReviewRecord",
+        "type": "object"
+      },
+      "SlotRecord": {
+        "additionalProperties": true,
+        "properties": {
+          "object_entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Entity"
+          },
+          "predicate": {
+            "title": "Predicate",
+            "type": "string"
+          },
+          "qualifiers": {
+            "additionalProperties": true,
+            "title": "Qualifiers",
+            "type": "object"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "predicate"
+        ],
+        "title": "SlotRecord",
+        "type": "object"
+      },
+      "SourceEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "locator": {
+            "title": "Locator",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "locator",
+          "quote",
+          "sha256"
+        ],
+        "title": "SourceEvidence",
+        "type": "object"
+      },
+      "SourceStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "not_configured",
+              "forbidden",
+              "failed",
+              "no_results",
+              "not_requested"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "status",
+          "detail"
+        ],
+        "title": "SourceStatus",
+        "type": "object"
+      },
+      "TableDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "$ref": "#/components/schemas/ColumnReport",
+            "description": "Column-level evidence report from CSV discovery"
+          },
+          "ontology_ttl": {
+            "maxLength": 5000000,
+            "title": "Ontology Ttl",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ontology_ttl",
+          "columns"
+        ],
+        "title": "TableDraft",
+        "type": "object"
+      },
+      "TableRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "class_name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Class Name",
+            "type": "string"
+          },
+          "csv": {
+            "maxLength": 5000000,
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
+          },
+          "namespace": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Namespace",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csv",
+          "namespace",
+          "class_name"
+        ],
+        "title": "TableRequest",
+        "type": "object"
+      },
+      "ValidateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ontology_ttl": {
+            "maxLength": 5000000,
+            "title": "Ontology Ttl",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ExtractionProfile"
+          }
+        },
+        "required": [
+          "ontology_ttl",
+          "profile"
+        ],
+        "title": "ValidateRequest",
+        "type": "object"
+      },
+      "ValidatedBundle": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "extraction_schema": {
+            "additionalProperties": true,
+            "title": "Extraction Schema",
+            "type": "object"
+          },
+          "quality": {
+            "additionalProperties": true,
+            "title": "Quality",
+            "type": "object"
+          },
+          "shapes_ttl": {
+            "title": "Shapes Ttl",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_sha256",
+          "extraction_schema",
+          "shapes_ttl",
+          "quality"
+        ],
+        "title": "ValidatedBundle",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VerifiedChange": {
+        "additionalProperties": false,
+        "properties": {
+          "base_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Base Sha256",
+            "type": "string"
+          },
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "change_review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Change Review Sha256",
+            "type": "string"
+          },
+          "draft_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Draft Sha256",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "draft_sha256",
+          "change_review_sha256",
+          "base_sha256",
+          "candidate_sha256",
+          "verified"
+        ],
+        "title": "VerifiedChange",
+        "type": "object"
+      },
+      "VerifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "change_review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Change Review Sha256",
+            "type": "string"
+          },
+          "draft_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Draft Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft_sha256",
+          "change_review_sha256"
+        ],
+        "title": "VerifyRequest",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "EntraBearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Governed ontology authoring, extraction and evidence-backed retrieval.",
+    "title": "Azure Ontology Fusion",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "index",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Index"
+      }
+    },
+    "/chat": {
+      "post": {
+        "operationId": "chat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Chat"
+      }
+    },
+    "/context": {
+      "get": {
+        "operationId": "context",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Context"
+      }
+    },
+    "/feedback": {
+      "post": {
+        "operationId": "feedback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Feedback"
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/corrections": {
+      "post": {
+        "operationId": "correction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Correction"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/documents/{document_id}": {
+      "put": {
+        "operationId": "ingest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "text/markdown": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Ingest"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/fabric": {
+      "post": {
+        "operationId": "fabric",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FabricAttachRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Fabric"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/fabric/read": {
+      "post": {
+        "description": "Stage a current Fabric snapshot for a policy already approved in this submission.",
+        "operationId": "read_fabric_policy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FabricPolicyRead"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Read Fabric Policy"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/facts": {
+      "get": {
+        "description": "Read approved fact versions and their evidence at both requested times.",
+        "operationId": "query_facts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "valid_at",
+            "required": true,
+            "schema": {
+              "title": "Valid At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_at",
+            "required": true,
+            "schema": {
+              "title": "Known At",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactQueryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Query Facts"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/feedback/{feedback_id}": {
+      "get": {
+        "operationId": "feedback_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "title": "Feedback Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Feedback Item"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/graph": {
+      "get": {
+        "operationId": "graph",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "valid_at",
+            "required": true,
+            "schema": {
+              "title": "Valid At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_at",
+            "required": true,
+            "schema": {
+              "title": "Known At",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/turtle": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Graph"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/graph/export": {
+      "post": {
+        "description": "Publish immutable RDF history and a time-sliced snapshot for this submission.",
+        "operationId": "export_rdf_graph",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FactTimes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphExportReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Export Rdf Graph"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/graph/neighbors": {
+      "get": {
+        "description": "Traverse approved outgoing relationships at both requested times.",
+        "operationId": "graph_neighbors",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "valid_at",
+            "required": true,
+            "schema": {
+              "title": "Valid At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_at",
+            "required": true,
+            "schema": {
+              "title": "Known At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_iri",
+            "required": true,
+            "schema": {
+              "title": "Start Iri",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "predicate",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Predicate",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_depth",
+            "required": false,
+            "schema": {
+              "default": 2,
+              "maximum": 3,
+              "minimum": 1,
+              "title": "Max Depth",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_nodes",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Max Nodes",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_edges",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Max Edges",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Graph Neighbors"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/graph/rebuild": {
+      "post": {
+        "description": "Rebuild and atomically activate a projection of this submission's canonical facts.",
+        "operationId": "rebuild_graph",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Rebuild Graph"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/graph/snapshot": {
+      "get": {
+        "description": "Read approved assertions and provenance at both requested times.",
+        "operationId": "graph_snapshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "valid_at",
+            "required": true,
+            "schema": {
+              "title": "Valid At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_at",
+            "required": true,
+            "schema": {
+              "title": "Known At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Graph Snapshot"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/reviews/{run_id}": {
+      "get": {
+        "operationId": "candidate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Candidate"
+      },
+      "post": {
+        "operationId": "review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Review"
+      }
+    },
+    "/ontology/{knowledge_base}": {
+      "get": {
+        "operationId": "ontology",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OntologyDescription"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Ontology"
+      }
+    },
+    "/ontology/{knowledge_base}/bundle": {
+      "get": {
+        "description": "Download the full vocabulary and extraction profile loaded by this revision.",
+        "operationId": "active_bundle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveBundle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Active Bundle"
+      }
+    },
+    "/ontology/{knowledge_base}/discover": {
+      "post": {
+        "description": "Propose evidence-grounded vocabulary from one or more Markdown sources.",
+        "operationId": "discover",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorpusReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "Discovery provider failed to return a usable proposal"
+          },
+          "503": {
+            "description": "Discovery model is unavailable in this runtime"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Discover",
+        "tags": [
+          "Ontology authoring"
+        ]
+      }
+    },
+    "/ontology/{knowledge_base}/discover-table": {
+      "post": {
+        "description": "Propose a vocabulary from CSV headers and observed column types.",
+        "operationId": "discover_table",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Discover Table",
+        "tags": [
+          "Ontology authoring"
+        ]
+      }
+    },
+    "/ontology/{knowledge_base}/drafts/{draft_sha256}/reviews/{change_review_sha256}": {
+      "get": {
+        "description": "Retrieve a saved review and its verified witness, including historical reviews.",
+        "operationId": "download_ontology_change_review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "draft_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Draft Sha256",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_review_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Change Review Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchivedChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Download Review"
+      }
+    },
+    "/ontology/{knowledge_base}/generate": {
+      "post": {
+        "description": "Generate and archive an immutable scoped draft for subsequent review.",
+        "operationId": "generate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneratedDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Generate",
+        "tags": [
+          "Ontology authoring"
+        ]
+      }
+    },
+    "/ontology/{knowledge_base}/reconcile": {
+      "post": {
+        "description": "Combine two Turtle vocabularies, retaining conflicts and projection review items.",
+        "operationId": "reconcile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reconciliation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Reconcile",
+        "tags": [
+          "Ontology authoring"
+        ]
+      }
+    },
+    "/ontology/{knowledge_base}/release": {
+      "post": {
+        "description": "Publish a verified, steward-approved release as one immutable archive object.",
+        "operationId": "publish_ontology_release",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedOntology"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Publish"
+      }
+    },
+    "/ontology/{knowledge_base}/releases/{candidate_sha256}": {
+      "get": {
+        "description": "Retrieve the exact files of an approved release within the reader's tenant and knowledge base.",
+        "operationId": "download_ontology_release",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "candidate_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Candidate Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedOntology"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Download Release"
+      }
+    },
+    "/ontology/{knowledge_base}/review-change": {
+      "post": {
+        "description": "Compare a generated draft against the current serving ontology and retain its witness.",
+        "operationId": "review_ontology_change",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftReference"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Review"
+      }
+    },
+    "/ontology/{knowledge_base}/validate": {
+      "post": {
+        "description": "Compile the submitted vocabulary/profile into extraction schema and SHACL shapes.",
+        "operationId": "validate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidatedBundle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Validate",
+        "tags": [
+          "Ontology authoring"
+        ]
+      }
+    },
+    "/ontology/{knowledge_base}/verify-change": {
+      "post": {
+        "description": "Replay the saved review and check the inference witness against this serving baseline.",
+        "operationId": "verify_ontology_change",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifiedChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Verify"
+      }
+    }
+  }
+}

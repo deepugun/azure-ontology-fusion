@@ -1,17 +1,17 @@
 """Check ordered RDF inference witnesses against the reviewed ontology and rule table."""
 from __future__ import annotations
 
-from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rdflib import BNode, Graph, RDF, RDFS, URIRef
+from rdflib import Graph, RDF, RDFS, URIRef
 from rdflib.compare import to_canonical_graph
 
 from .contracts import digest
 from .ontology import parse_ttl
+from .rdf_limits import check_canonicalization_budget
 from .rdfs_reasoning import MAX_MATCHES, MAX_TRIPLES, RULE_TABLE, Resource, derive, terms
 
 FILES = ("assertions.jsonl", "derivations.jsonl")
@@ -32,23 +32,7 @@ def _candidate(source: str) -> Graph:
     graph = parse_ttl(source)
     if not 0 < len(graph) <= MAX_TRIPLES:
         raise ValueError("Certificate requires 1 to 10000 asserted triples")
-    # RDFLib canonicalizes blank node labels across parses. Bound ambiguous
-    # blank-node permutations before running its canonical labeling search.
-    signatures = defaultdict(list)
-    for triple in graph:
-        for position, value in enumerate(triple):
-            if isinstance(value, BNode):
-                signature = tuple("_" if isinstance(term, BNode) else term.n3() for term in triple)
-                signatures[value].append((position, signature))
-    if not signatures:
-        return graph
-    partitions = Counter(tuple(sorted(rows)) for rows in signatures.values())
-    work = len(graph)
-    for size in partitions.values():
-        for factor in range(2, size + 1):
-            work *= factor
-            if work > MAX_MATCHES:
-                raise ValueError("RDFS blank-node canonicalization exceeds its symmetry budget")
+    check_canonicalization_budget(graph)
     return to_canonical_graph(graph)
 
 

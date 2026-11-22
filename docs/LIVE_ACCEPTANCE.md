@@ -17,7 +17,7 @@ The local demo uses explicit service substitutes. It should produce the sample's
 
 ## 2. Configure existing resources
 
-Use the supplied environment template and `ontology-fusion --help`. The exact environment variable names and CLI flags are defined by the code, not by copied snippets from older documentation.
+Use the supplied environment template. Run application acceptance through the [REST workflow](API_WORKFLOW.md) and the public [MCP resource](APIM_MCP.md). Check that the public client network cannot reach either backend origin. Use `ontology-fusion --help` for operator commands. The exact environment variable names and CLI flags are defined by the code, not by copied snippets from older documentation.
 
 Required dependencies vary by the path being tested: existing Content Understanding and model resources, object storage, PostgreSQL and psycopg, approved Fabric items/mappings, Service Bus, and optional IQ services. Delegated paths require a user identity and consent; an app-only token cannot stand in for the user.
 

@@ -4,6 +4,8 @@ This project implements a Microsoft-first application architecture over infrastr
 
 Use [the repository README](../README.md) for executable commands and [the skilling map](../skilling/README.md) for the shortest learning route. Read [capabilities and acceptance](CAPABILITIES.md) before treating a local successful run as evidence about an Azure tenant.
 
+Clients enter through Azure API Management. REST requests go to FastAPI and streamable MCP requests go to the MCP host. Both use the serving release and enforce Entra roles and knowledge-base grants. Blob Storage holds draft, review and release packages. PostgreSQL holds canonical fact versions and graph projections. Publishing a package and promoting a serving revision are separate operations. [API workflow](API_WORKFLOW.md)
+
 ## 1. The six objects to keep distinct
 
 | Object | Example | Authority and lifecycle |

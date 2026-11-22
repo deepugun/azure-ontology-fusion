@@ -1,0 +1,11 @@
+<policies>
+  <inbound>
+    <base />
+    <set-header name="Authorization" exists-action="delete" />
+    <set-backend-service backend-id="ontology-fusion-mcp-backend" />
+    <rewrite-uri template="/.well-known/oauth-protected-resource/ontology-fusion/mcp" copy-unmatched-params="false" />
+  </inbound>
+  <backend><forward-request fail-on-error-status-code="false" /></backend>
+  <outbound><base /></outbound>
+  <on-error><base /></on-error>
+</policies>
