@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .application_profile import validate_application_profile
 from .auth import demo_principal, restrict_to_release, verifier_from_env
-from .contracts import ChatRequest, FeedbackRequest, ReviewRecord
+from .contracts import ChatRequest, FeedbackRequest, OntologyReviewRecord, ReviewRecord
 from .demo import run_demo
 from .extraction import discover_corpus
 from .discovery import CorpusSource, DiscoveryConfig, discover_ontology_from_corpus
@@ -84,6 +84,21 @@ def parser():
     multi.add_argument("--approved-ttl", type=Path)
     multi.add_argument("--min-sources", type=int, default=1)
     multi.add_argument("--output", type=Path, required=True)
+    table = sub.add_parser("discover-table", help="Propose vocabulary from a CSV column schema")
+    table.add_argument("--csv", type=Path, required=True)
+    table.add_argument("--namespace", required=True)
+    table.add_argument("--class-name", required=True)
+    table.add_argument("--output", type=Path, required=True)
+    for name, help_text in (("review-change", "Plan a vocabulary change and certify its RDFS conclusions"),
+                            ("verify-change", "Check a saved review against both bundles and verify its certificate")):
+        change = sub.add_parser(name, help=help_text)
+        change.add_argument("--base", type=Path, required=True, help="Baseline ontology bundle directory")
+        change.add_argument("--candidate", type=Path, required=True, help="Candidate ontology bundle directory")
+        if name == "review-change":
+            change.add_argument("--output", type=Path, required=True, help="New review directory")
+        else:
+            change.add_argument("--review-dir", type=Path, required=True)
+            change.add_argument("--expected-sha256", help="Compare with a previously recorded review digest")
     generate = sub.add_parser("generate-ontology", help="Assemble a reviewable vocabulary and optional extraction bundle")
     generate.add_argument("--discovery", type=Path, required=True, help="Discovery proposals, discovery/reconciliation report or Turtle")
     generate.add_argument("--base-ttl", type=Path, help="Existing ontology to extend")
@@ -96,6 +111,8 @@ def parser():
     reconcile.add_argument("--output", type=Path, required=True)
     release = sub.add_parser("release", help="Publish a reviewed immutable ontology bundle directory")
     release.add_argument("--ontology", type=Path, required=True)
+    release.add_argument("--base", type=Path, help="Baseline bundle used for the optional change review")
+    release.add_argument("--change-review", type=Path, help="Review directory bound to the steward approval")
     release.add_argument("--review", type=Path, required=True)
     release.add_argument("--conflicts", type=Path, required=True)
     release.add_argument("--knowledge-base", required=True)
@@ -151,6 +168,20 @@ def main(argv=None):
         (args.output / "shapes.ttl").write_text(bundle.shapes().serialize(format="turtle"))
         emit(bundle.describe())
         return 0
+    if args.command == "discover-table":
+        from .tabular_ontology import scaffold_csv
+        emit(scaffold_csv(args.csv, args.namespace, args.class_name, args.output))
+        return 0
+    if args.command in {"review-change", "verify-change"}:
+        from .change_review import review_change, verify_change
+        base = OntologyBundle.load(args.base)
+        candidate = OntologyBundle.load(args.candidate)
+        if args.command == "review-change":
+            checksum = review_change(base, candidate, args.output)
+        else:
+            checksum = verify_change(base, candidate, args.review_dir, args.expected_sha256)
+        emit({"base_sha256": base.sha256, "candidate_sha256": candidate.sha256, "change_review_sha256": checksum})
+        return 0
     if args.command == "generate-ontology":
         report = generate_ontology(args.discovery, args.output, base_ttl=args.base_ttl,
                                    fabric_ttl=args.fabric_ttl, profile_path=args.profile)
@@ -204,8 +235,9 @@ def main(argv=None):
             if not isinstance(record, list):
                 raise ValueError("release requires a list of conflicts or a review report")
             conflicts.extend(record)
-        emit(release_bundle(bundle, ReviewRecord.model_validate_json(args.review.read_text()),
-                            principal, args.knowledge_base, args.output, conflicts))
+        emit(release_bundle(bundle, OntologyReviewRecord.model_validate_json(args.review.read_text()),
+                            principal, args.knowledge_base, args.output, conflicts,
+                            base=OntologyBundle.load(args.base) if args.base else None, change_review_dir=args.change_review))
         return 0
     if args.command in {"create-analyzer", "discover", "fabric-read", "dispatch", "worker-once",
                         "graph-rebuild", "graph-snapshot", "graph-neighbors"} and not args.live:

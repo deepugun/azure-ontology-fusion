@@ -158,6 +158,10 @@ def _discovery_input(source: Path, base: Graph) -> tuple[str, dict]:
     """Read the existing single-document, corpus, reconciliation and Turtle artifacts."""
     raw = source.read_text()
     if source.suffix.lower() == ".ttl":
+        columns = source.parent / "columns.json"
+        if source.name == "ontology.ttl" and columns.exists():
+            from .tabular_ontology import read_column_evidence
+            return raw, read_column_evidence(columns, raw)
         companion = {"extensions.ttl": "discovery.json", "corpus.ttl": "proposals.json",
                      "proposal.ttl": "reconciliation.json"}.get(source.name)
         if companion and (source.parent / companion).exists():
@@ -235,14 +239,23 @@ def generate_ontology(discovery: Path, destination: Path, *, base_ttl: Path | No
 
 
 def release_bundle(bundle: OntologyBundle, review: ReviewRecord, principal: Principal,
-                   knowledge_base: str, destination: Path, conflicts: list) -> dict:
+                   knowledge_base: str, destination: Path, conflicts: list, *,
+                   base: OntologyBundle | None = None, change_review_dir: Path | None = None) -> dict:
     principal.require("Ontology.Steward", knowledge_base)
     if conflicts or review.candidate_sha256 != bundle.sha256 or review.decision != "approve":
         raise ValueError("release requires conflict-free approval of the exact bundle digest")
     validate_application_profile(bundle.profile)
+    review_digest = getattr(review, "change_review_sha256", None)
+    if any(value is not None for value in (review_digest, base, change_review_dir)):
+        if review_digest is None or base is None or change_review_dir is None:
+            raise ValueError("A reviewed change requires the baseline, review directory and steward's change_review_sha256")
+        from .change_review import verify_change
+        verify_change(base, bundle, change_review_dir, expected_sha256=review_digest)
     manifest = {"version": bundle.profile.version, "sha256": bundle.sha256,
                 "reviewer": principal.subject_id, "tenant": principal.tenant_id,
-                "knowledge_base": knowledge_base, "review": review.model_dump()}
+                "knowledge_base": knowledge_base, "review": review.model_dump(exclude_none=True)}
+    if base is not None:
+        manifest["base_sha256"] = base.sha256
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Existing releases are immutable; writing into a unique temporary directory avoids partial release reads.
     import tempfile

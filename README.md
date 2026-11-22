@@ -43,6 +43,8 @@ ontology-fusion --live release --knowledge-base "$KNOWLEDGE_BASE" \
   --review "$STEWARD_REVIEW_FILE" --output "$RELEASE_DIR"
 ```
 
+For updates to an existing release, compare the proposed vocabulary and field mappings with the serving bundle before approval. The review records native Open Ontologies plan and lint findings, an independently checked RDFS certificate, and a digest the steward can include in the release decision. You can also start a draft from CSV column metadata. [Change review and tabular generation](docs/OPEN_ONTOLOGIES.md)
+
 ## 3. Deploy to Azure
 
 Package the approved release in the Linux image or mount it read-only. Configure managed identity and secrets, then run the preflight against your existing PostgreSQL database. Promote the revision after an authenticated ontology read succeeds. See the [Azure deployment guide](docs/AZURE_DEPLOYMENT.md) for commands, health probes and rollback. The [live acceptance guide](docs/LIVE_ACCEPTANCE.md) continues through ingestion, approval and retrieval.

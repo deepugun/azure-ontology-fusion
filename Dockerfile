@@ -1,5 +1,12 @@
 FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df AS base
 
+FROM base AS open-ontologies
+WORKDIR /build
+COPY scripts/install_open_ontologies.py scripts/
+COPY third_party/open-ontologies/ third_party/open-ontologies/
+RUN --mount=type=secret,id=pip_ca,target=/etc/ssl/certs/ca-certificates.crt \
+    python scripts/install_open_ontologies.py --prefix /opt/open-ontologies
+
 FROM base AS build
 WORKDIR /build
 COPY requirements.lock .
@@ -14,7 +21,7 @@ RUN python -m pip wheel --no-index --find-links=/wheels --no-deps --wheel-dir=/w
     && /opt/venv/bin/pip check
 
 FROM base AS runtime
-ENV PATH="/opt/venv/bin:$PATH" \
+ENV PATH="/opt/venv/bin:/opt/open-ontologies/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     FUSION_ONTOLOGY_DIR=/app/ontology/release
@@ -29,6 +36,7 @@ RUN --mount=type=secret,id=pip_ca,target=/etc/ssl/certs/ca-certificates.crt,mode
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin fusion \
     && mkdir -p /app/ontology/release /app/scripts
 COPY --from=build /opt/venv /opt/venv
+COPY --from=open-ontologies /opt/open-ontologies /opt/open-ontologies
 COPY --chmod=0444 scripts/check_azure_readiness.py /app/scripts/check_azure_readiness.py
 USER 10001:10001
 EXPOSE 8000

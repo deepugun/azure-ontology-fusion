@@ -3,14 +3,14 @@ import json
 from pathlib import Path
 
 from .application_profile import validate_application_profile
-from .contracts import ReviewRecord, identifier
+from .contracts import OntologyReviewRecord, identifier
 from .ontology import OntologyBundle, canonical_ttl, parse_ttl
 
 
 def verify_release(directory: Path, bundle: OntologyBundle, tenant: str,
                    knowledge_base: str | None = None) -> str:
     manifest = json.loads((directory / "manifest.json").read_text())
-    review = ReviewRecord.model_validate(manifest["review"])
+    review = OntologyReviewRecord.model_validate(manifest["review"])
     if (review.decision != "approve" or review.candidate_sha256 != bundle.sha256
             or manifest["sha256"] != bundle.sha256 or manifest["version"] != bundle.profile.version):
         raise ValueError("Release version, digest or approval differs from the configured bundle")

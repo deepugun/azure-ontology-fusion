@@ -113,6 +113,10 @@ class ReviewRecord(Contract):
     rationale: str = Field(min_length=10, max_length=4000)
 
 
+class OntologyReviewRecord(ReviewRecord):
+    change_review_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+
 class Citation(Contract):
     id: str
     source: Literal["document", "fabric", "fabric_iq", "foundry_iq", "work_iq", "web_iq", "ontology", "postgres_graph"]
