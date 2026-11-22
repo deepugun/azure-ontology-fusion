@@ -99,3 +99,9 @@ References: [Content Understanding](https://learn.microsoft.com/en-us/azure/ai-s
 **Reason:** The user already has infrastructure. Application setup remains necessary to make the code executable.
 
 **Consequence:** Capacity, networking, app registrations, role assignments, model deployments, data retention, and tenant preview enablement are environment prerequisites. The live acceptance record must identify which are actually verified.
+
+## ADR 014 — Verify ontology changes inside the application
+
+The release tooling uses the project's Python rules to compare two bundles and record the premises of each inferred RDFS statement. Verification checks each inference, reproduces the closure under the versioned rule table, and checks the evidence digest named by the steward. The Azure image and CI use this same implementation.
+
+The producer and verifier share an application trust boundary. Reproducibility and tamper checks apply to the supported rule table. A review package from the previous engine requires a fresh comparison and steward decision before use in a new release. [Ontology change review](ONTOLOGY_CHANGE_REVIEW.md)

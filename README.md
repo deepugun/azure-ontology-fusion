@@ -43,7 +43,7 @@ ontology-fusion --live release --knowledge-base "$KNOWLEDGE_BASE" \
   --review "$STEWARD_REVIEW_FILE" --output "$RELEASE_DIR"
 ```
 
-For updates to an existing release, compare the proposed vocabulary and field mappings with the serving bundle before approval. The review records native Open Ontologies plan and lint findings, an independently checked RDFS certificate, and a digest the steward can include in the release decision. You can also start a draft from CSV column metadata. [Change review and tabular generation](docs/OPEN_ONTOLOGIES.md)
+For updates to an existing release, compare the proposed vocabulary and field mappings with the serving bundle before approval. The application reports vocabulary changes, lint findings and their consequences under its supported rules. The steward can bind the review digest to the release decision. You can also start a draft from CSV column metadata. [Change review and tabular generation](docs/ONTOLOGY_CHANGE_REVIEW.md)
 
 ## 3. Deploy to Azure
 

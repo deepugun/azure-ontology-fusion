@@ -30,10 +30,6 @@ jobs:
           cache-dependency-path: requirements.lock
       - run: python -m pip install --require-hashes -r requirements.lock
       - run: python -m pip install --no-deps --no-build-isolation -e .
-      - name: Install pinned ontology review tools
-        run: |
-          python scripts/install_open_ontologies.py --prefix "$RUNNER_TEMP/open-ontologies"
-          echo "$RUNNER_TEMP/open-ontologies/bin" >> "$GITHUB_PATH"
       - name: Prepare canonical tables in the disposable database
         run: psql "$FUSION_TEST_POSTGRES_DSN" --set=ON_ERROR_STOP=1 --single-transaction --file=sql/002_postgresql_canonical_facts.sql
       - run: python scripts/verify.py --output .local/verification
@@ -47,8 +43,12 @@ jobs:
         run: |
           docker run --rm --network none --read-only --tmpfs /tmp:rw,mode=1777 \
             -v "$GITHUB_WORKSPACE/ontology/baseline:/input:ro" --entrypoint sh ontology-fusion:ci -ec '
-              ontology-fusion review-change --base /input --candidate /input --output /tmp/review
-              ontology-fusion verify-change --base /input --candidate /input --review-dir /tmp/review
+              cp -R /input /tmp/candidate
+              echo "ins:GroupPolicy a owl:Class ; rdfs:subClassOf ins:Policy ." >> /tmp/candidate/ontology.ttl
+              echo "ins:groupA a ins:GroupPolicy ." >> /tmp/candidate/ontology.ttl
+              ontology-fusion review-change --base /input --candidate /tmp/candidate --output /tmp/review
+              ontology-fusion verify-change --base /input --candidate /tmp/candidate --review-dir /tmp/review
+              test -s /tmp/review/certificate/derivations.jsonl
             '
       - uses: actions/upload-artifact@v4
         if: always()

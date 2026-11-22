@@ -89,7 +89,7 @@ def parser():
     table.add_argument("--namespace", required=True)
     table.add_argument("--class-name", required=True)
     table.add_argument("--output", type=Path, required=True)
-    for name, help_text in (("review-change", "Plan a vocabulary change and certify its RDFS conclusions"),
+    for name, help_text in (("review-change", "Plan a vocabulary change and record the rule steps for its RDFS conclusions"),
                             ("verify-change", "Check a saved review against both bundles and verify its certificate")):
         change = sub.add_parser(name, help=help_text)
         change.add_argument("--base", type=Path, required=True, help="Baseline ontology bundle directory")

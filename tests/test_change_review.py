@@ -1,7 +1,6 @@
-"""Exercise the real native tools through generation, steward review and release."""
+"""Exercise in-process ontology generation, change review, replay and release."""
 import json
 from pathlib import Path
-import shutil
 
 import pytest
 
@@ -20,9 +19,8 @@ def test_profile_only_change_is_visible():
     assert profile_changes(base, updated) == {"version": {"before": base.profile.version, "after": "2"}}
 
 
-@pytest.mark.skipif(not all(shutil.which(binary) for binary in ("open-ontologies", "oo-cert")),
-                    reason="requires the pinned Open Ontologies binaries")
-def test_table_to_change_review_and_release(tmp_path, capsys):
+def test_table_to_change_review_and_release(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("PATH", str(tmp_path / "empty-bin"))
     source = tmp_path / "source.csv"
     source.write_text("region,offices\nNorth,3\nSouth,8\n")
     table, candidate, review = (tmp_path / part for part in ("table", "candidate", "review"))
@@ -59,7 +57,7 @@ def test_table_to_change_review_and_release(tmp_path, capsys):
     report_path.write_text(json.dumps(report))
     with pytest.raises(ValueError, match="steward's reviewed digest"):
         cli.main(with_review)
-    with pytest.raises(ValueError, match="Replayed plan metrics"):
+    with pytest.raises(ValueError, match="Replayed change plan"):
         cli.main(["verify-change", *pair, "--review-dir", str(review)])
     assert not out.exists()
     report_path.write_text(original)
@@ -68,3 +66,12 @@ def test_table_to_change_review_and_release(tmp_path, capsys):
     assert manifest["base_sha256"] == summary["base_sha256"]
     assert manifest["review"]["change_review_sha256"] == checksum
     assert verify_release(out, OntologyBundle.load(out), demo_principal().tenant_id, "insurance") == "insurance"
+
+
+def test_retired_review_requires_a_new_steward_decision(tmp_path):
+    from ontology_fusion.change_review import verify_change
+
+    bundle = OntologyBundle.load(BASE)
+    (tmp_path / "change-review.json").write_text(json.dumps({"format": "ontology-fusion/change-review/v1"}))
+    with pytest.raises(ValueError, match="obtain approval"):
+        verify_change(bundle, bundle, tmp_path)
