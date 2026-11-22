@@ -2,6 +2,8 @@
 
 This runbook updates one **existing** Container App with HTTPS ingress, an existing Azure Container Registry (ACR), managed identity, Key Vault, Blob container, Azure Database for PostgreSQL, Content Understanding analyzer and Azure OpenAI deployment. It assumes Bash, Python 3, jq, Docker Buildx, Azure CLI with the Container Apps extension, and access to the existing deployment definition. Run commands from the repository root in your release environment.
 
+Azure API Management is the client entry point. Restrict both REST and MCP origins to the gateway network and approved operations sources. Use the private origin hostname for revision checks from that network. After promotion, repeat the authenticated release check through the gateway. [REST gateway deployment](APIM_DEPLOYMENT.md) · [MCP gateway deployment](APIM_MCP.md)
+
 ## 1. Identify the target and the rollback revision
 
 Set `RG`, `APP`, `ACR`, `IDENTITY_ID` (the existing user-assigned identity resource ID), `KB`, and `APPROVED_RELEASE` (the local directory produced by the authenticated steward release process). Select the intended Azure subscription in the CLI. Record the current ingress, revision mode and traffic weights.

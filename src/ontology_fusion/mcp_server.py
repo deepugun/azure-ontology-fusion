@@ -6,6 +6,7 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from mcp.types import ToolAnnotations
 from pydantic import Field
@@ -47,8 +48,11 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
     if not runtime.local:
         verifier = verifier or verifier_from_env()
         resource = os.environ["FUSION_MCP_RESOURCE_URL"]
-        if not resource.startswith("https://"):
-            raise ValueError("deployed MCP resource URL must use HTTPS")
+        url = urlsplit(resource)
+        if (url.scheme != "https" or not url.hostname or url.username is not None
+                or url.password is not None or "?" in resource or "#" in resource
+                or "\\" in resource or any(char.isspace() for char in resource)):
+            raise ValueError("FUSION_MCP_RESOURCE_URL must be an absolute HTTPS endpoint without credentials, query or fragment")
         kwargs = {"token_verifier": EntraMCPVerifier(verifier), "auth": AuthSettings(
             issuer_url=verifier.issuer, resource_server_url=resource, required_scopes=[])}
     elif host not in ("127.0.0.1", "localhost", "::1"):

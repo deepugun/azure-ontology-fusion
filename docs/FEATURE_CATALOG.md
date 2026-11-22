@@ -4,6 +4,8 @@ Use this map to find the entry point, follow the data, and select a regression t
 
 | Feature | Entry point and implementation | Regression coverage |
 | --- | --- | --- |
+| [Versioned REST and MCP gateways](APIM_DEPLOYMENT.md) | FastAPI supplies the [REST contract](../deploy/apim/openapi.json). APIM exposes the versioned REST API and the separate [MCP transport](APIM_MCP.md). | `test_public_http_contract.py`, `test_apim_rest.py`, `test_apim_mcp.py` |
+| [Ontology and submission operations over HTTP](API_WORKFLOW.md) | Scoped endpoints cover authoring, release evidence, fact reads, Fabric staging and graph operations. | `test_ontology_authoring_api.py`, `test_ontology_release_api.py`, `test_operational_api.py` |
 | [F001 Corpus ontology discovery](features/f001-corpus-ontology-discovery.md) | `discover` and `discover-corpus` use the model adapter and `discovery.py` to validate evidence-backed proposals and additive extensions. A steward reviews changes before release. | `test_discovery.py`, `test_cli.py` |
 | [F002 Fabric ontology and structured data](features/f002-fabric-ontology-import-and-mapping.md) | `reconcile` reads exported Fabric TTL. `fabric-ingest` stages captured rows. `fabric-read` obtains a bounded snapshot through `integrations/fabric_sql.py` before mapping it in `Pipeline.stage_fabric`. | `test_application.py`, `test_cli.py`, `test_integrations.py` |
 | [F003 Reconciliation and release](features/f003-semantic-reconciliation-and-release.md) | `generate-ontology`, `validate`, `reconcile` and `release` use `ontology.py` and the source-controlled baseline. Release approval binds the exact digest and checks conflicts. | `test_application.py`, `test_cli.py` |

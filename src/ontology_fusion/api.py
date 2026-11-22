@@ -7,18 +7,55 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from pydantic import Field
 
+from .ontology_authoring_api import register_authoring
+from .ontology_release_api import register_release
+from .operational_api import register_operations
+from .api_responses import CandidateResponse, ContextResponse, FeedbackReceipt, HealthResponse, OntologyDescription, ReviewReceipt
 from .archive import read_json
 from .auth import demo_principal, restrict_to_release, verifier_from_env
-from .contracts import ChatRequest, Contract, FeedbackRequest, ReviewRecord
+from .contracts import ChatAnswer, ChatRequest, ExtractionProfile, Contract, FeedbackRequest, ReviewRecord
 from .pipeline import scoped, scope_prefix, read_optional
 from .graph import snapshot_graph
 from .ontology import canonical_ttl
 from .postgres_graph import ProjectionError, ProjectionLimitExceeded, ProjectionMissing, StaleProjection
 from .temporal import TemporalConflict
+
+
+class RequestSizeLimit:
+    """Limit incoming bytes before JSON decoding, including chunked gateway requests."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] not in {"POST", "PUT", "PATCH"}:
+            return await self.app(scope, receive, send)
+        limit = (25 if scope["method"] == "PUT" else 16) * 1024 * 1024
+        length = dict(scope["headers"]).get(b"content-length", b"")
+        if length.isdigit() and (len(length) > 10 or int(length) > limit):
+            return await JSONResponse({"detail": "Request body exceeds the size limit"}, status_code=413)(scope, receive, send)
+        consumed = 0
+
+        async def bounded_receive():
+            nonlocal consumed
+            message = await receive()
+            consumed += len(message.get("body", b""))
+            if consumed > limit:
+                raise HTTPException(413, "Request body exceeds the size limit")
+            return message
+
+        await self.app(scope, bounded_receive, send)
+
+
+class ActiveBundle(Contract):
+    sha256: str
+    ontology_ttl: str
+    profile: ExtractionProfile
 
 
 class CorrectionRequest(Contract):
@@ -53,16 +90,19 @@ class GraphNeighborsQuery(Contract):
 
 
 def create_app(runtime, verifier=None) -> FastAPI:
-    app = FastAPI(title="Azure Ontology Fusion", version="0.2.0", docs_url="/docs")
+    app = FastAPI(title="Azure Ontology Fusion", version="1.0.0", docs_url="/docs",
+                  description="Governed ontology authoring, extraction and evidence-backed retrieval.",
+                  generate_unique_id_function=lambda route: route.name)
+    app.add_middleware(RequestSizeLimit)
+    bearer = HTTPBearer(scheme_name="EntraBearer", bearerFormat="JWT", auto_error=False)
     verifier = verifier or (None if runtime.local else verifier_from_env())
 
-    def principal(request: Request):
+    def principal(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
         if runtime.local:
             return demo_principal()
-        auth = request.headers.get("authorization", "")
-        if not auth.startswith("Bearer "):
-            raise HTTPException(401, "Bearer API token required")
-        return restrict_to_release(verifier.verify(auth[7:]), runtime.release_knowledge_base)
+        if credentials is None:
+            raise HTTPException(401, "Bearer API token required", headers={"WWW-Authenticate": "Bearer"})
+        return restrict_to_release(verifier.verify(credentials.credentials), runtime.release_knowledge_base)
 
     @app.exception_handler(PermissionError)
     async def forbidden(request, exc):
@@ -87,7 +127,7 @@ def create_app(runtime, verifier=None) -> FastAPI:
             return JSONResponse(status_code=422, content={"error": str(exc)})
         return JSONResponse(status_code=503, content={"error": "Graph generation requires operator review"})
 
-    @app.get("/healthz")
+    @app.get("/healthz", response_model=HealthResponse)
     def health():
         return {"status": "ok", "mode": "local_replay" if runtime.local else "azure", "version": "0.2.0"}
 
@@ -95,7 +135,7 @@ def create_app(runtime, verifier=None) -> FastAPI:
     def index():
         return (Path(__file__).parent / "web/index.html").read_text()
 
-    @app.get("/context")
+    @app.get("/context", response_model=ContextResponse)
     def context(p=Depends(principal)):
         if runtime.release_knowledge_base is not None:
             p.require("Knowledge.Read", runtime.release_knowledge_base)
@@ -106,12 +146,19 @@ def create_app(runtime, verifier=None) -> FastAPI:
             result["demo"] = {k: report[k] for k in ("submission_id", "run_id", "fabric_snapshot_key")}
         return result
 
-    @app.get("/ontology/{knowledge_base}")
+    @app.get("/ontology/{knowledge_base}", response_model=OntologyDescription)
     def ontology(knowledge_base: str, p=Depends(principal)):
         p.require("Knowledge.Read", knowledge_base)
         return runtime.pipeline.bundle.describe()
 
-    @app.post("/chat")
+    @app.get("/ontology/{knowledge_base}/bundle", response_model=ActiveBundle)
+    def active_bundle(knowledge_base: str, p=Depends(principal)):
+        """Download the full vocabulary and extraction profile loaded by this revision."""
+        p.require("Knowledge.Read", knowledge_base)
+        bundle = runtime.pipeline.bundle
+        return ActiveBundle(sha256=bundle.sha256, ontology_ttl=bundle.ttl, profile=bundle.profile)
+
+    @app.post("/chat", response_model=ChatAnswer)
     async def chat(body: ChatRequest, request: Request, p=Depends(principal)):
         p.require("Knowledge.Read", body.knowledge_base)
         clients = runtime.iq_clients(request.headers.get("authorization", "")[7:], body)
@@ -122,37 +169,34 @@ def create_app(runtime, verifier=None) -> FastAPI:
                 if clients.get(source):
                     clients[source].close()
 
-    @app.post("/feedback", status_code=201)
+    @app.post("/feedback", status_code=201, response_model=FeedbackReceipt)
     def feedback(body: FeedbackRequest, p=Depends(principal)):
         return runtime.chat.feedback(p, body)
 
-    @app.put("/knowledge/{knowledge_base}/submissions/{submission_id}/documents/{document_id}", status_code=202)
+    @app.put("/knowledge/{knowledge_base}/submissions/{submission_id}/documents/{document_id}", status_code=202, response_model=CandidateResponse,
+             openapi_extra={"requestBody": {"required": True, "content": {
+                 media: {"schema": {"type": "string", "format": "binary"}}
+                 for media in ("application/pdf", "text/markdown", "application/octet-stream")}}})
     async def ingest(knowledge_base: str, submission_id: str, document_id: str, request: Request, p=Depends(principal)):
         scoped(p, knowledge_base, submission_id, "Knowledge.Ingest")
-        # Stream-bounded read; do not trust client Content-Length alone.
-        chunks, size = [], 0
-        async for chunk in request.stream():
-            size += len(chunk)
-            if size > 25 * 1024 * 1024:
-                raise HTTPException(413, "Document exceeds 25 MiB")
-            chunks.append(chunk)
+        data = await request.body()
         return await asyncio.to_thread(runtime.pipeline.stage, p, knowledge_base, submission_id, document_id,
-            b"".join(chunks), request.headers.get("content-type", "application/octet-stream").split(";", 1)[0])
+            data, request.headers.get("content-type", "application/octet-stream").split(";", 1)[0])
 
-    @app.get("/knowledge/{knowledge_base}/submissions/{submission_id}/reviews/{run_id}")
+    @app.get("/knowledge/{knowledge_base}/submissions/{submission_id}/reviews/{run_id}", response_model=CandidateResponse)
     def candidate(knowledge_base: str, submission_id: str, run_id: str, p=Depends(principal)):
         scope = scoped(p, knowledge_base, submission_id, "Knowledge.Read")
         return runtime.pipeline.candidate(scope, run_id)
 
-    @app.post("/knowledge/{knowledge_base}/submissions/{submission_id}/reviews/{run_id}")
+    @app.post("/knowledge/{knowledge_base}/submissions/{submission_id}/reviews/{run_id}", response_model=ReviewReceipt)
     def review(knowledge_base: str, submission_id: str, run_id: str, body: ReviewRecord, p=Depends(principal)):
         return runtime.pipeline.approve(p, knowledge_base, submission_id, run_id, body)
 
-    @app.post("/knowledge/{knowledge_base}/submissions/{submission_id}/corrections", status_code=202)
+    @app.post("/knowledge/{knowledge_base}/submissions/{submission_id}/corrections", status_code=202, response_model=CandidateResponse)
     def correction(knowledge_base: str, submission_id: str, body: CorrectionRequest, p=Depends(principal)):
         return runtime.pipeline.stage_correction(p, knowledge_base, submission_id, **body.model_dump())
 
-    @app.post("/knowledge/{knowledge_base}/submissions/{submission_id}/fabric", status_code=202)
+    @app.post("/knowledge/{knowledge_base}/submissions/{submission_id}/fabric", status_code=202, response_model=CandidateResponse)
     def fabric(knowledge_base: str, submission_id: str, body: FabricAttachRequest, p=Depends(principal)):
         return runtime.pipeline.stage_fabric(p, knowledge_base, submission_id, body.snapshot, body.bindings)
 
@@ -164,7 +208,8 @@ def create_app(runtime, verifier=None) -> FastAPI:
         resolution = read_optional(runtime.pipeline.archive, f"{scope_prefix(scope)}/feedback/{feedback_id}/resolution.json")
         return {**result, "resolution": resolution}
 
-    @app.get("/knowledge/{knowledge_base}/submissions/{submission_id}/graph")
+    @app.get("/knowledge/{knowledge_base}/submissions/{submission_id}/graph", response_class=Response,
+             responses={200: {"content": {"text/turtle": {"schema": {"type": "string"}}}}})
     def graph(knowledge_base: str, submission_id: str, valid_at: str, known_at: str, p=Depends(principal)):
         scope = scoped(p, knowledge_base, submission_id, "Knowledge.Read")
         graph = snapshot_graph(scope, runtime.pipeline.store.history(scope), valid_at=valid_at, known_at=known_at,
@@ -192,4 +237,7 @@ def create_app(runtime, verifier=None) -> FastAPI:
                                    start_iri=query.start_iri, predicates=query.predicate,
                                    max_depth=query.max_depth, max_nodes=query.max_nodes, max_edges=query.max_edges)
 
+    register_authoring(app, runtime, principal)
+    register_release(app, runtime, principal)
+    register_operations(app, runtime, principal)
     return app

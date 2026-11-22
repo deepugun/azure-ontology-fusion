@@ -2,11 +2,22 @@
 
 Compare the proposed vocabulary and field mappings with the serving Azure revision before approving a change. The Python application generates the review, records the rules it used and checks the evidence again when the steward releases the candidate. Run the commands on the release build agent using the same application version throughout.
 
+For normal operation against a serving instance, follow the [HTTP discovery and release workflow](API_WORKFLOW.md). The commands below support release build agents and initial bootstrap.
+
+For the first serving revision, generate a candidate using a reviewed profile and the source-controlled vocabulary. Validate its digest, resolve all generation conflicts, then use `ontology-fusion --live release` with an authenticated steward decision and the generated conflicts report. Package the resulting five release files in the initial revision. Subsequent HTTP reviews compare against that serving release.
+
 ## 1. Prepare the inputs
 
 Set `BASE_DIR` to the serving release directory, `CANDIDATE_DIR` to the output of `generate-ontology`, and `REVIEW_DIR` and `RELEASE_DIR` to new output paths. Both input bundles need `ontology.ttl` and `profile.json`. Retain the candidate's `generation.json` for the conflicts check. Version 2 compares the canonical RDF graph parsed by the application. Turtle formatting and whitespace may vary without changing that graph. Use absolute IRIs or an explicit `@base` so names resolve consistently on each build agent.
 
-Install the application and its pinned Python dependencies as described in the [repository setup](../README.md#1-discover-concepts-from-your-corpus). The release image includes the same review code.
+On a build agent, install the application from the repository root with Python 3.12. The release image includes the same review code.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r requirements.lock
+python -m pip install --no-deps --no-build-isolation -e .
+```
 
 **Optional CSV input.** For a table export, infer a draft vocabulary before generating the candidate. Choose a namespace you own and a class name appropriate to the table.
 

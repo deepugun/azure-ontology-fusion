@@ -33,3 +33,7 @@ Structured output guarantees are about format. They do not guarantee that a mode
 - [HTTPX transports](https://www.python-httpx.org/advanced/transports/)
 - [JSON Schema learning](https://json-schema.org/learn/getting-started-step-by-step)
 - [Python virtual environments](https://docs.python.org/3/library/venv.html)
+
+## Publish the API contract
+
+Run `python scripts/export_openapi.py --check` after installing the project. Schema generation registers FastAPI routes without Azure credentials. A route or schema change requires regenerating the checked-in contract. APIM imports OpenAPI 3.1 with documented limitations. The backend validates requests and authorizes each operation. For MCP, use the SDK discovery endpoint and preserve its authentication challenge through the gateway. Microsoft Learn contracts checked November 22, 2026. [Import restrictions](https://learn.microsoft.com/en-us/azure/api-management/api-management-api-import-restrictions) · [Entra token policy](https://learn.microsoft.com/en-us/azure/api-management/validate-azure-ad-token-policy) · [Deployment procedure](../../docs/APIM_DEPLOYMENT.md)

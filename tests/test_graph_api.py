@@ -1,4 +1,5 @@
 """Read-only graph HTTP routes bind verified identity and preserve projector semantics."""
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -7,6 +8,7 @@ import pytest
 
 from ontology_fusion.api import create_app
 from ontology_fusion.auth import demo_principal
+from ontology_fusion.ontology import OntologyBundle
 from ontology_fusion.postgres_graph import ProjectionIntegrityError, ProjectionLimitExceeded, ProjectionMissing, StaleProjection
 from ontology_fusion.temporal import Scope
 
@@ -76,7 +78,7 @@ def test_graph_capability_reflects_configured_factory(graph_api, enabled):
     client, runtime, _ = graph_api
     runtime.postgres_connection_factory = Mock() if enabled else None
     runtime.pipeline = Mock()
-    runtime.pipeline.bundle.describe.return_value = {}
+    runtime.pipeline.bundle = OntologyBundle.load(Path(__file__).resolve().parents[1] / "ontology/baseline")
     assert client.get("/context").json()["postgres_graph"] is enabled
 
 

@@ -105,3 +105,9 @@ References: [Content Understanding](https://learn.microsoft.com/en-us/azure/ai-s
 The release tooling uses the project's Python rules to compare two bundles and record the premises of each inferred RDFS statement. Verification checks each inference, reproduces the closure under the versioned rule table, and checks the evidence digest named by the steward. The Azure image and CI use this same implementation.
 
 The producer and verifier share an application trust boundary. Reproducibility and tamper checks apply to the supported rule table. A review package from the previous engine requires a fresh comparison and steward decision before use in a new release. [Ontology change review](ONTOLOGY_CHANGE_REVIEW.md)
+
+## ADR 015 — Publish the application through Azure API Management
+
+REST is the primary contract for application operations. Generate the versioned gateway contract from FastAPI and check it in CI. Agent clients use a separate MCP transport and OAuth resource metadata route. APIM validates the incoming token and preserves it for the backend, which enforces the knowledge-base grant, roles and delegated retrieval. Private origin ingress and gateway routing are deployment prerequisites.
+
+Workers, migrations and traffic promotion use operator identities. Ontology publication writes an immutable package, allowing a steward to approve a release independently of the operator promoting its revision. [API workflow](API_WORKFLOW.md) · [Gateway deployment](APIM_DEPLOYMENT.md)

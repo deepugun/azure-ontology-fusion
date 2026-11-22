@@ -6,6 +6,7 @@ Read this alongside the root README's executed test results. “Implemented” d
 
 | Requirement | Implementation boundary | What a local run establishes | What still needs tenant evidence |
 | --- | --- | --- | --- |
+| Versioned REST and MCP gateways | OpenAPI import, Entra bearer validation, public MCP discovery and original token forwarding | Contract checks, scoped HTTP workflow, simulated APIM management calls and MCP protocol tests | Live policy import, gateway routing, backend isolation and downstream delegated retrieval |
 | Corpus ontology discovery | Evidence-backed proposal generation and review | Proposal/IRI/evidence validation | Live model quality and document coverage |
 | Fabric ontology baseline | Exported TTL import and reconciliation | Parsing, conflicts, supported semantics | Actual agent output, binding accuracy, preview access |
 | Content Understanding | Analyzer create, binary analysis, bounded polling | Request/response and failure contracts with mocks | Analyzer creation and analysis on configured resource |

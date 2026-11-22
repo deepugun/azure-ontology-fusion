@@ -1,0 +1,48 @@
+<policies>
+  <inbound>
+    <set-variable name="fusionPublic" value="@(context.Request.Method == &quot;GET&quot; &amp;&amp; (context.Request.OriginalUrl.Path.TrimEnd('/') == &quot;/ontology-fusion/v1&quot; || context.Request.OriginalUrl.Path == &quot;/ontology-fusion/v1/healthz&quot;))" />
+    <choose>
+      <when condition="@(!(bool)context.Variables[&quot;fusionPublic&quot;])">
+        <validate-azure-ad-token tenant-id="TENANT_ID" header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="A valid bearer access token is required.">
+          <audiences><audience>API_AUDIENCE</audience></audiences>
+          <required-claims>
+            <claim name="iss" match="all"><value>https://login.microsoftonline.com/TENANT_ID/v2.0</value></claim>
+            <claim name="tid" match="all"><value>TENANT_ID</value></claim>
+          </required-claims>
+        </validate-azure-ad-token>
+        <set-variable name="fusionCallerAuthorization" value="@(context.Request.Headers.GetValueOrDefault(&quot;Authorization&quot;, &quot;&quot;))" />
+      </when>
+    </choose>
+    <!-- Reject oversized declared bodies early. FastAPI also counts bytes as they arrive. -->
+    <set-variable name="fusionBodyStatus" value="@{
+        var headers = context.Request.Headers;
+        var writes = context.Request.Method == &quot;POST&quot; || context.Request.Method == &quot;PUT&quot; || context.Request.Method == &quot;PATCH&quot;;
+        if (headers.ContainsKey(&quot;Transfer-Encoding&quot;) &amp;&amp; (!writes || headers.ContainsKey(&quot;Content-Length&quot;))) { return 400; }
+        if (headers.GetValueOrDefault(&quot;Content-Encoding&quot;, &quot;identity&quot;) != &quot;identity&quot;) { return 415; }
+        if (!headers.ContainsKey(&quot;Content-Length&quot;)) { return 0; }
+        long size;
+        if (!long.TryParse(headers.GetValueOrDefault(&quot;Content-Length&quot;, &quot;&quot;), out size) || size &lt; 0) { return 400; }
+        long limit = !writes ? 0 : context.Request.Method == &quot;PUT&quot; ? 26214400 : 16777216;
+        return size &gt; limit ? 413 : 0;
+    }" />
+    <choose>
+      <when condition="@((int)context.Variables[&quot;fusionBodyStatus&quot;] != 0)">
+        <return-response>
+          <set-status code="@((int)context.Variables[&quot;fusionBodyStatus&quot;])" reason="Invalid request body framing, encoding or size" />
+        </return-response>
+      </when>
+    </choose>
+    <base />
+    <set-backend-service backend-id="BACKEND_ID" />
+    <choose>
+      <when condition="@(!(bool)context.Variables[&quot;fusionPublic&quot;])">
+        <set-header name="Authorization" exists-action="override">
+          <value>@((string)context.Variables["fusionCallerAuthorization"])</value>
+        </set-header>
+      </when>
+    </choose>
+  </inbound>
+  <backend><base /></backend>
+  <outbound><base /></outbound>
+  <on-error><base /></on-error>
+</policies>
