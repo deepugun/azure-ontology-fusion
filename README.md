@@ -17,6 +17,10 @@ Generate an ontology from source documents, review it against your existing voca
 
 The CLI also supports first-release bootstrap, build-time checks and trusted operator jobs. [CLI release procedure](docs/ONTOLOGY_CHANGE_REVIEW.md)
 
+## How agents use the release
+
+The Azure runtime loads `ontology.ttl` and `profile.json` from `FUSION_ONTOLOGY_DIR` and verifies the approved manifest and generated contracts at startup. Extraction uses the field descriptions and JSON Schema. Chat combines the profile with evidence from scoped reads. An authorized agent can inspect the active version, SHA-256 digest, fields and relationships through the MCP tool `get_ontology` or HTTP `GET /ontology/{knowledge_base}`. Both return the application profile summary. The complete RDF vocabulary is in the release’s Turtle file.
+
 ## Application and operations
 
 - [Implemented feature map](docs/FEATURE_CATALOG.md) links each entry point to code and tests.
