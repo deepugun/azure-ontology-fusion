@@ -29,7 +29,7 @@ Fact corrections preserve historical versions. Do not rewrite sample expectation
 | Work IQ | `retrieve` version and structured vendor payload, supported sources, access requirements |
 | Web IQ | Request/response fields, authentication, query/retention terms, attribution |
 | MCP SDK | Pinned major-version APIs and transport/authentication changes |
-| Azure SQL/Service Bus | Driver/runtime support, transaction/retry behavior, idempotency assumptions |
+| Azure Database for PostgreSQL / Service Bus | Driver/runtime support, transaction/retry behavior, idempotency assumptions |
 | OpenTelemetry | Distro initialization, instrumentation defaults, content capture |
 
 ## Boundaries

@@ -24,7 +24,7 @@ Fact commit permission independent of review; preserve old versions. Reviewer de
 Overlapping intervals, duplicate commit, concurrent corrections. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
 
 ## Acceptance and verification
-Local temporal tests; live Azure SQL concurrency pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
+The temporal and PostgreSQL integration suites cover fact history and transactional writes. Concurrency and recovery under the target Azure Database for PostgreSQL workload require tenant acceptance.
 
 ## Architectural rationale
 Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
