@@ -169,6 +169,9 @@ def main():
     args = parser.parse_args()
     if args.live and args.transport == "stdio":
         parser.error("Azure mode requires authenticated streamable-http transport")
+    if args.live:
+        from .telemetry import configure_telemetry
+        configure_telemetry()
     server = build_server(create_runtime(args.project, args.data, live=args.live), host=args.host, port=args.port)
     server.run(transport=args.transport)
 

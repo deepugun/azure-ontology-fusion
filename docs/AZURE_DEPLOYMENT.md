@@ -93,6 +93,7 @@ Set the following revision environment variables in your existing Container App 
 | `ENTRA_TENANT_ID`, `ENTRA_API_AUDIENCE`, `KNOWLEDGE_ACCESS_JSON` | Tenant UUID, expected access token audience, JSON object mapping Entra caller object IDs to lists of knowledge bases |
 | `FUSION_ONTOLOGY_DIR`, `FUSION_CANONICAL_BACKEND` | `/app/ontology/release`, `postgres` |
 | `FUSION_POSTGRES_DSN` | Set `secretRef` to the version-specific Container App secret name. Use `sslmode=verify-full` and a CA file path readable in the container (for example `sslrootcert=/etc/ssl/certs/ca-certificates.crt` when it contains your issuing CA). |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | Optional Application Insights destination for instrumented stages. Set it on the API, MCP host and worker processes. |
 | `AZURE_STORAGE_ACCOUNT_URL`, `AZURE_STORAGE_CONTAINER` | Blob account endpoint and existing archive container |
 | `CONTENT_UNDERSTANDING_ENDPOINT`, `CONTENT_UNDERSTANDING_ANALYZER_ID` | Resource endpoint and ID of the already configured analyzer |
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT` | Resource endpoint and existing structured-output deployment |

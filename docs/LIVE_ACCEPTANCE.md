@@ -100,3 +100,15 @@ Evidence artifact references:
 ```
 
 Passing this run is an integration acceptance milestone. Corpus accuracy, stress testing, failover, restore, and enterprise security review require their own evidence and are not inferred from one submission.
+
+## Verify retrieval and audit destinations
+
+Use a synthetic submission and a caller authorized for the selected sources. Request Work IQ, Fabric IQ and Foundry IQ together, and supply a separate public query for Web IQ. Inspect each source status and cited evidence. Repeat with a restricted caller to check permission trimming. External results reflect retrieval time.
+
+| Destination | Evidence to check |
+| --- | --- |
+| Application Insights | After an authenticated chat request, search transaction traces for `chat.answer` and application logs for `stage_completed`. For a queue poll, check `worker.poll`. Allow for exporter delay and sampling. Stage records carry operation names and error classes. Inspect the deployed configuration and redaction using synthetic input. |
+| Azure Blob Storage | Locate the scoped run, review and commit artifacts and the answer record. The answer record contains identifiers and hashes. Check storage access and retention in the target account. |
+| PostgreSQL | Verify the approved fact versions and corresponding transactional outbox entry. The separate governance ledger covers only callers that explicitly write to it. |
+
+Container console log routing and retention depend on the Container Apps environment. Verify its Log Analytics or diagnostic settings separately. Microsoft Purview lineage export and independent immutable audit anchoring require separate integration.

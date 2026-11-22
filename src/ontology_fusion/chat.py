@@ -106,6 +106,7 @@ class ChatService:
                 # Do not disclose raw response bodies, secrets, SQL, or workplace snippets through errors.
                 return [], SourceStatus(source=source, status="failed", detail="Source retrieval failed; the answer excludes this source.")
 
+        # Each selected source contributes citations and a status. Only the separate public query goes to Web IQ.
         results = await asyncio.gather(
             retrieve("work_iq", request.include_work_iq, work_iq, request.question),
             retrieve("fabric_iq", request.include_fabric_iq, fabric_iq, request.question),

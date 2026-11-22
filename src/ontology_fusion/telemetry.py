@@ -52,5 +52,9 @@ def configure_telemetry():
         return False
     os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "false"
     from microsoft.opentelemetry import use_microsoft_opentelemetry
+    # Python inherits WARNING by default. Enable stage lifecycle records only for this app.
+    logger = logging.getLogger("ontology_fusion")
+    if logger.level == logging.NOTSET:
+        logger.setLevel(logging.INFO)
     use_microsoft_opentelemetry(enable_azure_monitor=True, logger_name="ontology_fusion")
     return True

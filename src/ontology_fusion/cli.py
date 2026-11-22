@@ -242,6 +242,9 @@ def main(argv=None):
     if args.command in {"create-analyzer", "discover", "fabric-read", "dispatch", "worker-once",
                         "graph-rebuild", "graph-snapshot", "graph-neighbors"} and not args.live:
         p.error(f"{args.command} requires --live and configured existing Azure services")
+    if args.live or args.command == "serve":
+        from .telemetry import configure_telemetry
+        configure_telemetry()
     runtime = create_runtime(args.project, args.data, live=args.live)
     if args.live and args.command not in {"serve", "discover"}:
         principal = restrict_to_release(principal, runtime.release_knowledge_base)
@@ -250,9 +253,7 @@ def main(argv=None):
         if not args.live and args.host not in ("127.0.0.1", "localhost", "::1"):
             p.error("local replay must bind to loopback")
         from .api import create_app
-        from .telemetry import configure_telemetry
         import uvicorn
-        configure_telemetry()
         uvicorn.run(create_app(runtime), host=args.host, port=args.port)
     elif args.command == "create-analyzer":
         principal.require("Knowledge.Ingest", next(iter(principal.knowledge_bases), ""))

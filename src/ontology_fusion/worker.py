@@ -19,6 +19,7 @@ from rdflib import Graph
 from rdflib.compare import to_canonical_graph
 
 from .graph import build_dataset
+from .telemetry import traced
 from .temporal import Scope, canonical_json, iso
 
 
@@ -42,6 +43,7 @@ class OutboxDispatcher:
         self.store, self.sender = store, sender
         self.message_factory, self.send_timeout = message_factory, send_timeout
 
+    @traced("outbox.dispatch")
     def dispatch(self, scope: Scope, *, limit: int = 100) -> int:
         published = 0
         for item in self.store.pending_outbox(scope, limit=limit):
@@ -186,6 +188,7 @@ class ProjectionWorker:
             chunks.append(part)
         return b"".join(chunks)
 
+    @traced("worker.poll")
     def run_once(self, *, max_messages: int = 10, max_wait_time: float = 5) -> WorkerResult:
         if not 1 <= max_messages <= 100 or not 0 < max_wait_time <= 60:
             raise ValueError("Invalid receive bounds")
