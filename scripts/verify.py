@@ -21,10 +21,11 @@ def main():
     commands = [
         [sys.executable, "-m", "ruff", "check", "src", "tests", "scripts", "notebooks"],
         [sys.executable, "-m", "compileall", "-q", "src", "tests", "scripts", "notebooks"],
+        # Write case evidence before pytest can stop the gate for the same regression.
+        [sys.executable, "scripts/evaluate_api.py", "--output", str(output / "api-evaluation.json")],
         [sys.executable, "-m", "pytest", "-q", "--junitxml=" + str(output / "tests.xml")],
         [sys.executable, "-m", "build", "--wheel", "--no-isolation", "--outdir", str(output / "dist")],
         [sys.executable, "-m", "ontology_fusion.cli", "demo", "--output", str(demo_output)],
-        [sys.executable, "scripts/evaluate_api.py", "--output", str(output / "api-evaluation.json")],
     ]
     report = {"created_at": datetime.now(timezone.utc).isoformat(), "sample_count": 1, "live_cloud_tests": "not_run", "checks": []}
     for i, command in enumerate(commands):
