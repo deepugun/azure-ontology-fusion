@@ -40,6 +40,8 @@ The transport policy validates signature, expiration, tenant issuer and audience
 
 ## 3. Verify the public contract
 
+For a change shared with REST, run the OpenAPI compatibility gate and the relevant tool tests (`python -m pytest -q tests/test_mcp.py tests/test_apim_mcp.py`). REST operations are published from OpenAPI. MCP clients discover the tool names and input schemas at runtime. Compare the affected tool in `tools/list` and invoke it with the same caller scope after deployment. [API design and release checks](API_DESIGN.md)
+
 Run from the client network. These checks use `curl` and `jq`.
 
 ```bash

@@ -1,18 +1,15 @@
 # Skilling: learn the system by following one submission
 
-The fastest route is to understand one record all the way through the system, then learn the service boundaries. You do not need to master every Azure product before running the local demonstration.
+Start with a reader's question about one submission. Read the active ontology, query the approved facts at two dates and compare the answer's citations to its evidence. For a local synthetic run, use the [walkthrough](../docs/WALKTHROUGH.md). For an existing authorized gateway, use the [API workflow](../docs/API_WORKFLOW.md).
 
 ## A practical learning route
 
-| Time budget | Read and do | What you should be able to explain |
+| Stage | Exercise | Checkpoint |
 | --- | --- | --- |
-| First 30 minutes | Run the README's local demo, inspect its artifacts, read modules 00 and 02 | Where the ontology is, what a field extraction is, where the graph comes from |
-| Next 45 minutes | Modules 03, 04, 07, 08 | Why Markdown is preserved, how schema grounding works, what bitemporal means |
-| Next 45 minutes | Modules 06, 10, 11, 12, 13 | How the chatbot uses Fabric, Work IQ, and Web IQ without confusing their authority |
-| Next 60 minutes | Modules 01, 05, 09, 14, 15, 16 | How to change, secure, operate, and test the code |
-| Tenant-backed lab | [Live acceptance](../docs/LIVE_ACCEPTANCE.md) | Which cloud paths work in your actual tenant |
-
-The times are suggested study blocks, not promises of mastery. Stop after each exercise and explain the result in your own words. Understanding why a failed test matters is more useful than memorizing every SDK method.
+| Read | Follow [one submission](00-one-submission/README.md) and [the HTTP contract](01-python-api/README.md). | Match a cited coverage limit to the fact's source, valid time and recorded time. |
+| Author | Use [ontology standards](02-ontology/README.md) and [discovery](18-competitive-ontology-discovery/README.md) to follow one draft to its review. | Explain how source evidence, candidate digest and steward decision relate. |
+| Evaluate | Run the [API evaluation](../docs/evals/API_EVALUATION.md) against the local fixture, then study [testing and delivery](16-testing-github/README.md). | Identify an observed authorization decision and a temporal result. Distinguish what the fixture exercised from what needs a tenant. |
+| Operate | Use [live acceptance](../docs/LIVE_ACCEPTANCE.md) with an authorized test deployment. | Record the environment, release digest and dated evidence for each service exercised. |
 
 ## Technology map
 
@@ -36,9 +33,12 @@ The times are suggested study blocks, not promises of mastery. Stop after each e
 | [15 — Observability](15-observability/README.md) | OpenTelemetry, Azure Monitor, structured diagnostics |
 | [16 — Testing and delivery](16-testing-github/README.md) | pytest, contract tests, GitHub Actions, maintenance PRs |
 | [17 — Spark and Delta](17-spark-delta/README.md) | Fabric notebook transformation, scoped tables, idempotent Delta MERGE |
+| [18 — Ontology discovery](18-competitive-ontology-discovery/README.md) | Source-grounded proposals, evidence checks and steward review |
+| [19 — Foundry IQ](19-foundry-iq-knowledge-graphs/README.md) | Knowledge-base retrieval and source permissions |
+| [20 — Iterative extraction](20-iterative-extraction-and-entity-resolution/README.md) | Recovery of missing fields and reviewable entity matches |
 | [21 — PostgreSQL graph projections](21-postgresql-graph-projections/README.md) | Canonical foreign keys, generations, temporal queries, graph traversal, locks, RLS, recovery and a focused lab |
 
-Each folder explains the mechanism, the design choice and its alternative, the code to inspect, an exercise, and primary references. Code paths below are relative to the repository root. The root README is authoritative for commands and enabled modes. [Capabilities](../docs/CAPABILITIES.md) separates executable code from tenant-dependent integration.
+Each folder explains the mechanism, the design choice and its alternative, the code to inspect, an exercise, and primary references. Code paths below are relative to the repository root. The [API workflow](../docs/API_WORKFLOW.md) lists the serving routes and roles. [Capabilities](../docs/CAPABILITIES.md) separates executable code from tenant-dependent integration.
 
 ## Five questions to keep asking
 

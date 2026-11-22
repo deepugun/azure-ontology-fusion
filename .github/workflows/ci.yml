@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -34,6 +35,13 @@ jobs:
         run: |
           python scripts/export_openapi.py --check
           python -m ruff check deploy
+      - name: Compare the v1 contract with the pull request base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git show "$BASE_SHA:deploy/apim/openapi.json" > "$RUNNER_TEMP/base-openapi.json"
+          python scripts/export_openapi.py --check --against "$RUNNER_TEMP/base-openapi.json"
       - name: Compile the MCP gateway configuration
         run: az bicep build --file deploy/apim/mcp.bicep --outfile "$RUNNER_TEMP/ontology-fusion-mcp.json"
       - name: Prepare canonical tables in the disposable database

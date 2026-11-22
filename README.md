@@ -2,6 +2,13 @@
 
 Generate an ontology from source documents, review it against your existing vocabulary and Fabric definitions, and deploy the approved release with an authenticated API on Azure Container Apps. The service uses the release to ground extraction and stores approved, time-versioned facts in PostgreSQL.
 
+## Change, evaluate and release the API
+
+1. **Design the client operation.** Define its route, authorization, request, response, failure behavior and compatibility with existing clients. Review the contract diff before publishing it to APIM. [API design procedure](docs/API_DESIGN.md)
+2. **Run the offline gates.** In the project's Python 3.12 environment, run `python scripts/export_openapi.py --check` and `python scripts/evaluate_api.py --output .local/evals/report.json`. Inspect each failed case and rerun after the fix. The full verification command also runs the evaluation. [Environment setup](docs/ONTOLOGY_CHANGE_REVIEW.md#1-prepare-the-inputs) · [Evaluation guide](docs/evals/API_EVALUATION.md)
+3. **Evaluate the candidate through APIM.** Use a scoped reader, a synthetic submission and independently reviewed answers. Check the release digest, both time coordinates, expected values and cited evidence from the deployed model. [Gateway quality procedure](docs/evals/GATEWAY_QUALITY.md)
+4. **Complete the human red-team review before promotion.** Assign a security reviewer and a domain steward. Exercise the agreed controls in the authorized tenant, record findings and retest failures. The release owner records the disposition alongside the automated reports. [Human review and stop criteria](docs/evals/RED_TEAM_CASES.md)
+
 ## Use the application through API Management
 
 1. **Publish the gateway.** Deploy a private Azure Container Apps backend with an initial steward-approved ontology. Publish the REST contract into your existing Azure API Management instance. The browser and REST clients share `https://<gateway>/ontology-fusion/v1`. Configure the separate MCP transport at `https://<gateway>/ontology-fusion/mcp` for agent clients. [Backend deployment](docs/AZURE_DEPLOYMENT.md) · [REST gateway](docs/APIM_DEPLOYMENT.md) · [MCP gateway](docs/APIM_MCP.md)

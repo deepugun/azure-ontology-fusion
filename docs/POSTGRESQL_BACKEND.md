@@ -6,7 +6,7 @@ A transactional, managed PostgreSQL service holds the authoritative FactSlots, b
 ## Setup
 1. Use the existing PostgreSQL 15+ instance with TLS, backups, private networking, monitoring, and a restricted application role.
 2. With a separate migration identity, apply `sql/002_postgresql_canonical_facts.sql` once.
-3. Install `pip install -e '.[postgres]'`.
+3. Use the project’s locked Python installation or the released image, which includes the PostgreSQL driver. [Setup](../README.md)
 4. For live Azure runtime, set `FUSION_CANONICAL_BACKEND=postgres` and `FUSION_POSTGRES_DSN` from approved secret management; all other Azure configuration and approved ontology manifest requirements remain.
 5. Run optional integration tests with `FUSION_TEST_POSTGRES_DSN` pointing at a **disposable migrated database**: `python -m pytest tests/test_postgres_backend.py -q`.
 
@@ -15,7 +15,7 @@ A transactional, managed PostgreSQL service holds the authoritative FactSlots, b
 - Uses existing UTC ISO-8601 text representation for compatibility with the original implementation. A future migration may use native `timestamptz` and range constraints after cross-backend contract tests.
 - Application scope checks are not a substitute for a database RLS policy. Add tenant-specific roles/RLS before multi-tenant production use; review SQL privileges and schema ownership.
 - Runtime currently expects a configured DSN; passwordless Azure PostgreSQL Entra token rotation and pooling are not implemented. Use approved secrets; do not put credentials in source control.
-- Local PostgreSQL transaction, concurrency, rollback and graph RLS tests are included and executed; see the current verification record. No Azure deployment, general migration runner, production load benchmark or tenant recovery validation is implied. Verify backup/restore, PITR, TLS, observability and failure recovery in the target tenant.
+- Local PostgreSQL transaction, concurrency, rollback and graph RLS tests are included and executed; see the [recorded graph verification](../verification/GRAPH_PROJECTION_RESULTS.md). No Azure deployment, general migration runner, production load benchmark or tenant recovery validation is implied. Verify backup/restore, PITR, TLS, observability and failure recovery in the target tenant.
 - This is **canonical relational storage**, not a deployed native RDF graph database or a full migration of the identity/audit/lineage registries.
 
 ## Decision

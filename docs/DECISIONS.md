@@ -111,3 +111,11 @@ The producer and verifier share an application trust boundary. Reproducibility a
 REST is the primary contract for application operations. Generate the versioned gateway contract from FastAPI and check it in CI. Agent clients use a separate MCP transport and OAuth resource metadata route. APIM validates the incoming token and preserves it for the backend, which enforces the knowledge-base grant, roles and delegated retrieval. Private origin ingress and gateway routing are deployment prerequisites.
 
 Workers, migrations and traffic promotion use operator identities. Ontology publication writes an immutable package, allowing a steward to approve a release independently of the operator promoting its revision. [API workflow](API_WORKFLOW.md) · [Gateway deployment](APIM_DEPLOYMENT.md)
+
+## ADR 016 — Gate application changes through the client contract
+
+1. Compare proposed REST operations with the accepted v1 contract and test the documented authorization boundary.
+2. Exercise one labeled submission through the application HTTP interface and retain case-level evidence in CI.
+3. Score a candidate deployment separately through APIM using approved synthetic cases and the release digest. An authorized human team reviews broader model behavior and tenant controls before rollout.
+
+The evaluation runner is an operator tool. It calls the existing public operations, and its offline and tenant reports identify which environment was exercised. [Design procedure](API_DESIGN.md) · [Evaluation procedure](evals/API_EVALUATION.md)

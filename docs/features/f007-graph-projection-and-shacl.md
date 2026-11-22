@@ -1,30 +1,9 @@
 # F007 — Graph projection and SHACL
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+Validate extracted claims against the serving bundle's SHACL shapes, then derive a time-specific RDF view after fact approval.
 
-## Business outcome
-Create rebuildable RDF graph from approved facts.
+1. Inspect `status` and `errors` on the staged document candidate. SHACL validation checks the extracted graph against the profile. Inspect the shapes returned by `POST /ontology/{kb}/validate` when changing that profile.
+2. As an authorized reader, call `GET /knowledge/{kb}/submissions/{id}/graph` with `valid_at` and `known_at`. Expect Turtle and inspect its subject, predicate and object for one approved fact. Change one timestamp to see the effect of a correction.
+3. To persist an export, send the same timestamps as JSON to the sibling `POST …/graph/export` route. Inspect `snapshot_key`, `history_key`, `snapshot_triples` and `fact_versions`. The snapshot is time-filtered and the history includes superseded assertions. Persistent PostgreSQL traversal has a separate freshness check. [Graph traversal](f013-postgresql-graph-projection.md)
 
-## Inputs and outputs
-- **Input:** Ontology release, canonical versions, provenance.
-- **Output:** RDF triples and validation report.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-Graph is a projection; no direct graph writes to canonical state. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Projection retries, missing mappings, incompatible ontology. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Local RDF snapshot and shape checks; live graph backend pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** Compare the Turtle with canonical facts at the same clocks. RDF tests cover provenance and snapshot boundaries. Check archive reads and writes separately using the deployed storage identity. [Graph tests](../../tests/test_graph.py) · [HTTP operation tests](../../tests/test_operational_api.py)

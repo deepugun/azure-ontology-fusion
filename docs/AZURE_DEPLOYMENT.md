@@ -136,6 +136,7 @@ From a host that can reach the revision-specific hostname, set `READ_HEADER` to 
 
 ```bash
 URL="https://$(az containerapp revision show -g "$RG" -n "$APP" --revision "$NEW" --query properties.fqdn -o tsv)"
+curl --fail --silent --show-error "$URL/openapi.json" | jq -es '.[0] == .[1]' deploy/apim/openapi.json -
 curl --fail --silent --show-error "$URL/healthz" | jq -e '.mode == "azure"'
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$URL/ontology/$KB")" = 401
 curl --fail --silent --show-error -H "@$READ_HEADER" "$URL/ontology/$KB" \
@@ -147,6 +148,8 @@ curl --fail --silent --show-error -H "@$INGEST_HEADER" -H 'Content-Type: applica
 jq -e --arg digest "$DIGEST" \
   '.ontology_sha256 == $digest and .status == "review_required" and (.errors | length == 0)' "$RESULT"
 ```
+
+The first check compares the candidate revision’s runtime contract with the accepted repository artifact. Keep its digest alongside the image digest. [API contract change process](API_DESIGN.md)
 
 Verify the reader receives 403 for an ungranted KB. Have a separate authorized reviewer inspect the archived Markdown, source spans and staged facts before approving the exact candidate digest. Use the [live acceptance procedure](LIVE_ACCEPTANCE.md) to verify canonical commit and replay, projection freshness, and any tenant integrations enabled for this deployment. Record the revision, digest, outcome and authorized artifact references. Use a dedicated MCP service or job if deploying MCP or the queue worker. The API process exposes the HTTP service.
 

@@ -22,3 +22,11 @@ Future scheduled research belongs in reviewable pull requests, as described in d
 ## Engineering delivery contract
 
 Before substantial changes, inspect relevant code and tests, write a short plan, and favor the smallest cohesive implementation. Record architectural decisions when changing a trust boundary, data authority, or operational topology. Do not introduce a new dependency without a compatibility, security, and maintenance rationale. Every final delivery report must distinguish implemented behavior, key files, design choices, end-to-end flow, build/run/debug commands, checks actually executed, and known limitations. Never claim local mocks establish live cloud readiness. See `docs/ENGINEERING_REVIEW.md` for the latest focused audit.
+
+## Step-by-step delivery
+
+1. Start a client-facing change with the REST or MCP contract, caller role, scope, expected success and failure behavior.
+2. Implement the smallest compatible change. Update the versioned contract and test the public entry point.
+3. Run the relevant quality and defensive cases, then the repository verification gate. Record live tenant checks separately.
+4. Update affected feature guides, operator procedures and skilling pages in the same PR. Write procedures in execution order, with prerequisites, an observable result and where to investigate a failure. Preserve dated verification records.
+5. Report what passed, what failed and which deployment or human review steps remain open. [API design](docs/API_DESIGN.md) · [Evaluation workflow](docs/evals/API_EVALUATION.md)

@@ -4,11 +4,16 @@ This runbook validates the configured environment. It does not provision infrast
 
 Record the code commit, UTC run time, ontology digest, model deployment, configured endpoints without credentials, and result of each stage. Keep actual source content out of the public test report. Report **not run** where access or configuration is missing.
 
+## Assign the release owners
+
+The application owner records the candidate image, gateway and backend revisions, ontology digest and target KB. The data owner approves the synthetic dataset and retention window. The domain steward records expected values and citations. The security reviewer identifies the permitted and ungranted identities for the staged human review. Keep required cases open when a dependency or principal is unavailable. [Repeatable API evaluation](evals/API_EVALUATION.md)
+
 ## 1. Establish the local baseline
 
 Run the installation and verification commands in the root README, then:
 
 ```bash
+python scripts/evaluate_api.py --output .local/evals/report.json
 ontology-fusion demo --output .local/demo
 ontology-fusion --data .local/demo serve --port 8000
 ```
@@ -31,7 +36,7 @@ Reference: [Analyzer reference](https://learn.microsoft.com/en-us/azure/ai-servi
 
 ## 4. Ingest the sample through the live path
 
-Run the documented `ingest` command against the supplied sample PDF. Preserve raw bytes, complete analysis response, and Markdown. Check the named insured, policy number, dates, initial each-occurrence limit, aggregate limit, currency, and endorsement text.
+Stage the supplied PDF through the public REST API using the ingestion identity and a dedicated acceptance submission ID. Check that the gateway and backend traces identify this revision. The [deployment smoke test](AZURE_DEPLOYMENT.md) includes the request shape. Preserve raw bytes, complete analysis response, and Markdown. Check the named insured, policy number, dates, initial each-occurrence limit, aggregate limit, currency, and endorsement text.
 
 Verify that the LLM request uses the approved ontology/profile digest. Check the extraction's evidence spans against the actual returned Markdown. Service output can differ from the local fixture; exact quote validation must use the live Markdown, not fixture offsets.
 
@@ -43,7 +48,7 @@ Use an authorized reviewer to approve the exact candidate digest. Check that the
 
 Query the sample's coverage at explicit business and knowledge times. Stage a correction supported by the existing endorsement, approve it separately, and compare before/after knowledge views. Confirm that the old answer remains retrievable historically and that the business interval is split correctly.
 
-Repeat a scoped query as a principal without access. Verify denial rather than an empty success that conceals an authorization defect.
+Record the actual knowledge timestamps from this run and reuse them in the reviewed gateway-quality cases. The offline fixture uses its own fixed review clock. Repeat a scoped query as a principal without access. Verify denial rather than an empty success that conceals an authorization defect.
 
 ## 6. Verify object storage and Fabric
 
@@ -57,6 +62,7 @@ Compare the sample's structured value with its extracted value. If they disagree
 | --- | --- |
 | Local canonical facts | Correct selected business/knowledge time, release digest, traceable evidence |
 | Fabric snapshot or live query | Correct mapping, source identity, explicit observation time/current status |
+| Foundry IQ (if enabled) | Correct application-to-Search KB mapping, delegated source permissions and source-labeled results |
 | Work IQ | Delegated user access; genuine structured results or visible unavailable status |
 | Web IQ | Explicit sanitized public query; real citations; no permanent content dataset |
 | LLM endpoint | Configured live deployment; evidence-only answer and valid citation IDs |
@@ -77,11 +83,20 @@ Dispatch a committed event to the existing Service Bus queue and process it with
 
 Find the run in Azure Monitor. Confirm that diagnostics contain identifiers and status rather than tokens, raw prompts, source documents, or unrestricted result passages. Observe outbox/projection progress independently from ingestion success.
 
+## 10. Run the tenant gates and record a decision
+
+Run the [gateway quality checks](evals/GATEWAY_QUALITY.md) with the independently reviewed expectations and a scoped reader. Each live question can incur model charges and produce normal scoped answer records and telemetry. The evaluated calls use existing approved facts and the serving release. The security reviewer then executes the [human tenant review](evals/RED_TEAM_CASES.md) with the operator. Hold promotion for an unexpected disclosure or write, incorrect historical result, unsupported citation or a blocked required case. Record the failure, owner and inspected evidence before repeating the affected checks on a new candidate.
+
+**Dated evidence.** The November 22, 2026 follow-along verification used disposable PostgreSQL and a local HTTP server. Use this record for historical comparison. Fill out the record below only for stages observed in the actual tenant. [Local verification](../verification/FOLLOW_ALONG_RESULTS.md)
+
 ## Acceptance record template
 
 ```text
 Commit:
 Run UTC:
+Gateway/backend revision and image digest:
+Case set and reviewed expected-results digest:
+Application owner / data owner / domain steward / security reviewer:
 Single submission ID/hash:
 Ontology release/digest:
 Content Understanding live: PASS / FAIL / NOT RUN
@@ -95,6 +110,10 @@ Chat citations/time/source status: PASS / FAIL / NOT RUN
 MCP auth/tools/feedback: PASS / FAIL / NOT RUN
 Service Bus replay/DLQ: PASS / FAIL / NOT RUN
 Telemetry/redaction: PASS / FAIL / NOT RUN
+Offline regression report and outcome:
+Gateway quality report and outcome:
+Human tenant review, case outcomes and reviewer decision:
+Release disposition and UTC decision time:
 Observed limitations:
 Evidence artifact references:
 ```

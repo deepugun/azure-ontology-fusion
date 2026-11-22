@@ -18,7 +18,15 @@ Read `tests/`, `.github/workflows/`, `pyproject.toml`, and the root README comma
 
 ## Fifteen-minute exercise
 
-Run the documented tests. Select one temporal, one grounding, and one adapter test. Explain the real defect each would detect. Change the mock Work IQ response so `content` is empty but structured results exist; ensure the adapter still works. Inspect CI triggers and verify they do not deploy infrastructure.
+1. Run the local API evaluation from the repository root in the installed project environment. Follow the [evaluation guide](../../docs/evals/API_EVALUATION.md).
+
+   ```bash
+   python scripts/evaluate_api.py --output .local/evals/report.json
+   ```
+2. Choose one evidence or time case. Record the expected value, its source and the observation. For the coverage endorsement, keep the business date fixed and compare answers before and after its recorded approval.
+3. Choose one access-control case. Identify the role and scope supplied by the synthetic fixture, then check the actual HTTP decision. Inspect the stored state when the case protects a write. See [release authorization tests](../../tests/test_ontology_release_api.py).
+4. After one code or mapping change, repeat the same cases and save the report to another path. Document the first differing observation. Preserve fixture, mode and time coordinates when comparing results.
+5. Match each conclusion to its environment. A local route test exercises FastAPI and its injected identity. For a gateway or provider claim, retain observations from the authorized tenant-backed acceptance run. [Live acceptance](../../docs/LIVE_ACCEPTANCE.md)
 
 ## Continuous improvement
 

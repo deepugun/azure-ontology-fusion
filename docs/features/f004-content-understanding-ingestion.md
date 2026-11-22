@@ -1,30 +1,9 @@
 # F004 — Content Understanding ingestion
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+Parse a source document with the configured Azure Content Understanding analyzer and preserve the original bytes, analyzer response and Markdown in the submission's archive.
 
-## Business outcome
-Parse one PDF and preserve source content.
+1. Use an identity with `Knowledge.Ingest` and a grant for the target knowledge base. Send the PDF bytes with `Content-Type: application/pdf` to `PUT /knowledge/{kb}/submissions/{id}/documents/{document_id}`. The upload limit is 25 MiB.
+2. On HTTP 202, record `run_id`, `source_sha256`, `markdown_sha256` and `markdown_key`. Ingestion has already attempted extraction. Inspect `status` and `errors` to see whether the candidate is ready for review.
+3. A reader retrieves the staged record from `GET /knowledge/{kb}/submissions/{id}/reviews/{run_id}`. Repeating the same staged input with the same processing configuration reuses its candidate. Correct the source or configuration when a candidate is blocked. [Ingestion and review](../API_WORKFLOW.md)
 
-## Inputs and outputs
-- **Input:** PDF, analyzer config, tenant-scoped request.
-- **Output:** Markdown, analyzer JSON, source references.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-Managed identity, content minimization, immutable source hashes. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Timeout, polling, malformed results, unsupported PDF. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Mocked adapter tests; live service acceptance pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** Check the archived source digest against the original file. Adapter tests exercise polling and malformed responses. Only a tenant run with a configured analyzer establishes actual PDF parsing, storage writes and service identity access. [Adapter tests](../../tests/test_integrations.py) · [Live acceptance](../LIVE_ACCEPTANCE.md)

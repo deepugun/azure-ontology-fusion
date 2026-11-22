@@ -1,30 +1,10 @@
 # F010 — MCP API and feedback
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+MCP clients can read the same ontology and facts as REST clients, ask cited questions and submit feedback on their own answers.
 
-## Business outcome
-Expose approved tools and accept reviewable corrections.
+1. Connect to the gateway’s `/ontology-fusion/mcp` endpoint using Streamable HTTP. An unauthenticated request returns a bearer challenge with a public resource metadata URL. Use the configured Entra authorization flow, then initialize the MCP session and list its tools. [Gateway and discovery](../APIM_MCP.md)
+2. Call `get_ontology`, `query_facts` or `ask_knowledge` with an authorized knowledge base and the required scope. A configured PostgreSQL runtime adds `graph_snapshot` and `graph_neighbors`. Compare the returned ontology digest with the REST response.
+3. Submit feedback through MCP `submit_feedback` or REST `POST /feedback`. Supply the answer ID, knowledge base, submission, category, comment and command ID. Reuse the same payload and command ID to retry. Inspect the feedback ID, queue and status.
+4. A `Fact.Approver` can read `GET /knowledge/{kb}/submissions/{id}/feedback/{feedback_id}` to inspect resolution. A fact correction requires a separate evidence-backed candidate and approval. [Fact review](f006-canonical-bitemporal-facts.md)
 
-## Inputs and outputs
-- **Input:** Authenticated request, tool args, feedback.
-- **Output:** Read-only results, review items, authorized corrections.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-Read tools cannot commit; separate roles and tenant scoping. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Malformed claims, replay, stale review, unauthorized writes. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Local MCP and JWT tests; external host validation pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** Protocol and feedback tests cover tool calls, answer ownership, idempotency and resolution. Exercise discovery through the deployed gateway with the configured public resource URL before accepting the live transport. [MCP tests](../../tests/test_mcp.py) · [Feedback tests](../../tests/test_feedback_resolution.py)

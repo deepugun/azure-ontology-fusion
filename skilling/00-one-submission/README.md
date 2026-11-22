@@ -14,15 +14,15 @@ The price is extra storage, versioning, and coordination. Keep that cost control
 
 ## Read the code
 
-Start in `src/ontology_fusion/cli.py`, follow the pipeline entry point, then inspect extraction, governance, temporal storage, graph, and chat modules. Use the test files as small executable examples. `src/ontology_fusion/integrations/` holds external-service boundaries; they should not hide business approval rules.
+Start at the HTTP facts route in `src/ontology_fusion/operational_api.py`. Follow its scope and time parameters into `temporal.py`, then find how `pipeline.py` uses a reviewed candidate to commit those facts. Use the test files as small executable examples. `src/ontology_fusion/integrations/` holds external-service boundaries; they should not hide business approval rules.
 
 ## Fifteen-minute exercise
 
-1. Run the local demo from the root README.
-2. Find the raw submission, normalized Markdown, extracted fields, ontology release, graph output, and chatbot result.
-3. Choose the each-occurrence limit. Trace it back to its evidence and forward to its slot/version.
-4. Identify which outputs are synthetic fixture responses and which were computed by real application code.
-5. Explain what you would rerun if the OCR text were wrong, then explain what you would rerun if only the graph export failed.
+1. Start the synthetic serving API as shown in the [walkthrough](../../docs/WALKTHROUGH.md). Open its API explorer and read `GET /ontology/insurance`.
+2. Query the facts route for August 1, 2026, as known on November 10. Find the each-occurrence limit and its supporting quote.
+3. Keep the business date fixed and move knowledge time to November 20. The reviewed limit changes from USD 2 million to USD 3 million. Find the endorsement in the source.
+4. Submit the same date pair to `POST /chat`. Match the cited predicate and value to the approved fact. Describe the effect of changing the business date to March.
+5. Compare your observation with the [API evaluation](../../docs/evals/API_EVALUATION.md). Record which dates, source evidence and release you used.
 
 ## Check your understanding
 

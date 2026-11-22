@@ -1,9 +1,12 @@
 # F013 - PostgreSQL graph projection and traceable traversal
 
-**Status:** implemented bounded foundation; live Azure acceptance outstanding.  
-**Owner boundary:** canonical knowledge application, not an independent graph authority.  
-**Design:** [deep architecture](../graph/GRAPH_PROJECTION_DESIGN.md).  
-**Operations:** [runbook](../graph/OPERATIONS.md).
+The live graph is a derived projection in the same PostgreSQL database as the canonical facts. The scoped API supports rebuilds and time-filtered reads. [Architecture](../graph/GRAPH_PROJECTION_DESIGN.md) · [Operations](../graph/OPERATIONS.md)
+
+## Follow a relationship through the API
+
+1. After schema 004 is applied and the submission has approved facts, an ingester calls `POST /knowledge/{kb}/submissions/{id}/graph/rebuild`. Keep the returned generation ID. Repeating the rebuild for identical input can reuse the generation.
+2. A reader calls the sibling `GET …/graph/snapshot` route with `valid_at` and `known_at`. Inspect `assertions` for a relationship and copy its complete subject and predicate IRIs. Keep its canonical version ID to check the traversal result.
+3. Call `GET …/graph/neighbors` with those same clocks, the subject as `start_iri`, and the approved relationship in the repeated `predicate` query parameter. Begin at depth 1. Verify the edge's supporting version and scope. A missing active generation returns 404, a stale one returns 409, and exceeding the response budget returns 422. Rebuild after a canonical change, or narrow the traversal when the budget is exceeded. [REST contract](../../deploy/apim/openapi.json)
 
 ## Problem and value
 
@@ -52,5 +55,5 @@ Arbitrary OWL entailment, cross-submission identity merges, automatic semantic m
 
 ## Verification
 
-Use the dated [actual results](../../verification/GRAPH_PROJECTION_RESULTS.md). New tests and demo use the same synthetic submission and its temporal/failure variants. Local PostgreSQL tests do not establish Azure authentication, broker behavior, live extraction accuracy or scale.
+The PostgreSQL and HTTP tests cover freshness, traversal limits and time boundaries with the synthetic submission. Check the deployed nonowner role, managed network and worker separately during tenant acceptance. [PostgreSQL tests](../../tests/test_postgres_graph.py) · [HTTP tests](../../tests/test_graph_api.py) · [Recorded database verification](../../verification/GRAPH_PROJECTION_RESULTS.md) · [API evaluation](../evals/API_EVALUATION.md)
 

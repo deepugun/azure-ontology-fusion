@@ -1,30 +1,9 @@
 # F006 — Canonical bitemporal facts
 
-**Status:** Implemented to varying degrees; consult `../CAPABILITIES.md` and live acceptance evidence. This specification does not imply live deployment.
+A fact version has a business-valid interval and a recorded interval. A later review can change the answer for an earlier business date while preserving what was known before that review.
 
-## Business outcome
-Record approved facts by valid and recorded time.
+1. Retrieve the staged candidate at `GET /knowledge/{kb}/submissions/{id}/reviews/{run_id}`. A `Fact.Approver` sends `decision`, `rationale` and the exact `candidate_sha256` to the same route with POST. Check for `committed`, `fact_count` and `version_ids` or a `rejected` receipt. An approved commit writes the batch and its projection events transactionally.
+2. Call `GET /knowledge/{kb}/submissions/{id}/facts` with timezone-aware `valid_at` and `known_at`. Keep the business date fixed and change the knowledge date across a recorded correction. Inspect the returned value, source evidence and version IDs.
+3. To correct a committed value, an ingester posts the original run ID, field name, value, verbatim quote and effective date to the sibling `…/corrections` route. Review and approve this new candidate. Earlier time coordinates can still retrieve the prior version. [Request shapes](../../deploy/apim/openapi.json)
 
-## Inputs and outputs
-- **Input:** Authorized decisions, source evidence, normalized FactSlot.
-- **Output:** Versioned facts and outbox.
-- **Contract:** All records must carry tenant/source identifiers, ontology release identity where relevant, and explicit processing status. Never infer unsupported external API fields.
-
-## Processing behavior
-1. Validate authorization, request shape, scope and resource limits.
-2. Read only approved source material and pinned schema versions.
-3. Produce traceable intermediate artifacts and record the relevant correlation identifier.
-4. Apply domain validation and route ambiguity to review rather than silently accepting it.
-5. Commit or publish only through the designated authority; preserve replayability.
-
-## Governance and security
-Fact commit permission independent of review; preserve old versions. Reviewer decisions must be attributable and auditable. Denied access fails closed.
-
-## Failure and recovery
-Overlapping intervals, duplicate commit, concurrent corrections. Distinguish retryable transport failures from invalid data or authorization failures. Avoid partial canonical commits.
-
-## Acceptance and verification
-Local temporal tests; live Azure SQL concurrency pending. Add negative tests for access denial, missing evidence, duplicates, stale versions, and invalid data before claiming enterprise readiness.
-
-## Architectural rationale
-Keep this responsibility behind the existing module boundary rather than creating a new service or dependency. Refer to `../DECISIONS.md`, `../ARCHITECTURE.md`, and `../GOVERNANCE.md` for alternatives and ownership.
+**Validation.** In the existing single-submission fixture, the August limit changes from USD 2 million to USD 3 million after review, and March stays at USD 2 million. For a live run, use its actual recorded timestamps. Test stale revisions, replay and PostgreSQL permissions separately. [Temporal tests](../../tests/test_temporal.py) · [PostgreSQL tests](../../tests/test_postgres_backend.py) · [Evaluation workflow](../evals/API_EVALUATION.md)
