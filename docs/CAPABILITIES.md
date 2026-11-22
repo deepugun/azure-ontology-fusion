@@ -12,7 +12,7 @@ Read this alongside the root README's executed test results. “Implemented” d
 | Markdown field extraction | Approved profile → strict JSON Schema → validated observations | Source hashes, exact evidence, field/type validation | Actual deployment support, accuracy, latency, cost |
 | Raw and extracted artifacts | Local/Blob/OneLake archive interfaces | Immutable identity and pipeline replay | Azure writes, role assignments, network and retention |
 | Canonical facts | PostgreSQL scoped bitemporal store and reviewed commit | Interval splitting, historical reads, idempotency, local PostgreSQL behavior | Azure PostgreSQL identity, operations and workload acceptance |
-| Knowledge graph | RDF export plus persistent PostgreSQL graph generations | Canonical foreign keys, strict freshness, atomic activation, bounded traversal, local RLS tests | Azure roles/scale; Fabric table load/binding/materialization; graph-specific API/MCP/chat routing |
+| Knowledge graph | RDF export and PostgreSQL generations with scoped HTTP/MCP reads and opt-in chat traversal | Canonical version provenance, freshness checks, atomic activation, bounded traversal and local RLS | Hosted authentication and workload scale, Fabric loading, binding and materialization |
 | Fabric structured data | Approved mappings/snapshots, reviewed fact candidates, and read adapters | Same ontology/SHACL, corroborating evidence, scope and source status | Tenant SQL/MCP permissions and real query results |
 | Work IQ | Delegated MCP retrieval adapter | Current structured-result parsing and error paths | User consent, billing/policy, permission trimming |
 | Web IQ | Public search adapter, transient evidence | Request contract and citation mapping | AppID access, permitted query flow, live results |

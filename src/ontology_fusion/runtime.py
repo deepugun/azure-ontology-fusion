@@ -35,11 +35,16 @@ class Runtime:
     data: Path
     project: Path
     postgres_connection_factory: Callable[[], Any] | None = None
+    release_knowledge_base: str | None = None
+
+    def __post_init__(self):
+        if self.postgres_connection_factory is not None:
+            self.chat.graph_projector_factory = self.graph_projector
 
     def graph_projector(self, authorized_scope: Scope):
         """Bind a PostgreSQL graph service to the scope already authorized by the caller."""
-        if self.local or self.postgres_connection_factory is None:
-            raise ValueError("PostgreSQL graph operations require the configured live PostgreSQL runtime")
+        if self.postgres_connection_factory is None:
+            raise ValueError("PostgreSQL graph operations require a configured PostgreSQL connection")
         from .postgres_graph import PostgreSQLGraphProjector
         return PostgreSQLGraphProjector(self.postgres_connection_factory, self.pipeline.bundle,
                                         authorize_scope=lambda candidate: candidate == authorized_scope)
@@ -48,20 +53,35 @@ class Runtime:
         clients = {}
         if self.local:
             return clients
-        if request.include_work_iq or request.include_fabric_iq:
-            if os.getenv("ENTRA_OBO_CLIENT_SECRET"):
-                from .auth import obo_provider
-                from .integrations.iq import FabricOntologyClient, RemoteMCPClient, WorkIQClient, FABRIC_ONTOLOGY_SCOPE
-                delegated = obo_provider(api_token)
-                if request.include_work_iq:
-                    clients["work_iq"] = WorkIQClient.for_user(delegated)
-                if request.include_fabric_iq and os.getenv("FABRIC_ONTOLOGY_MCP_ENDPOINT"):
-                    tool = os.environ["FABRIC_ONTOLOGY_READ_TOOL"]
-                    remote = RemoteMCPClient(os.environ["FABRIC_ONTOLOGY_MCP_ENDPOINT"], delegated,
-                        os.getenv("FABRIC_ONTOLOGY_SCOPE", FABRIC_ONTOLOGY_SCOPE), allowed_tools=frozenset({tool}))
-                    clients["fabric_iq"] = FabricOntologyClient(remote, read_only_tool=tool,
-                        query_argument=os.environ["FABRIC_ONTOLOGY_QUERY_ARGUMENT"],
-                        fixed_arguments=json.loads(os.getenv("FABRIC_ONTOLOGY_FIXED_ARGUMENTS", "{}")))
+        foundry_kb = None
+        if request.include_foundry_iq and os.getenv("FOUNDRY_IQ_ENDPOINT"):
+            bindings = json.loads(os.getenv("FOUNDRY_IQ_KNOWLEDGE_BASES_JSON", "{}"))
+            if not isinstance(bindings, dict) or not all(isinstance(kb, str) for kb in bindings.values()):
+                raise ValueError("FOUNDRY_IQ_KNOWLEDGE_BASES_JSON must map application KB names to Search KB names")
+            foundry_kb = bindings.get(request.knowledge_base)
+        wants_delegated = request.include_work_iq or request.include_fabric_iq or foundry_kb
+        if wants_delegated and api_token and os.getenv("ENTRA_OBO_CLIENT_SECRET"):
+            from .auth import obo_provider
+            from .integrations.iq import FabricOntologyClient, RemoteMCPClient, WorkIQClient, FABRIC_ONTOLOGY_SCOPE
+            delegated = obo_provider(api_token)
+            if request.include_work_iq:
+                clients["work_iq"] = WorkIQClient.for_user(delegated)
+            if request.include_fabric_iq and os.getenv("FABRIC_ONTOLOGY_MCP_ENDPOINT"):
+                tool = os.environ["FABRIC_ONTOLOGY_READ_TOOL"]
+                remote = RemoteMCPClient(os.environ["FABRIC_ONTOLOGY_MCP_ENDPOINT"], delegated,
+                    os.getenv("FABRIC_ONTOLOGY_SCOPE", FABRIC_ONTOLOGY_SCOPE), allowed_tools=frozenset({tool}))
+                clients["fabric_iq"] = FabricOntologyClient(remote, read_only_tool=tool,
+                    query_argument=os.environ["FABRIC_ONTOLOGY_QUERY_ARGUMENT"],
+                    fixed_arguments=json.loads(os.getenv("FABRIC_ONTOLOGY_FIXED_ARGUMENTS", "{}")))
+            if foundry_kb:
+                from .integrations.foundry_iq import FoundryIQClient, GA_API, PREVIEW_API
+                from .integrations.http import azure_token_provider
+                version = os.getenv("FOUNDRY_IQ_API_VERSION", GA_API)
+                if version not in (GA_API, PREVIEW_API):
+                    raise ValueError("Unsupported FOUNDRY_IQ_API_VERSION")
+                clients["foundry_iq"] = FoundryIQClient(
+                    os.environ["FOUNDRY_IQ_ENDPOINT"], foundry_kb, azure_token_provider(azure_credential()),
+                    preview=version == PREVIEW_API, user_token_provider=delegated)
         if request.public_web_query and os.getenv("WEB_IQ_APP_ID"):
             from .integrations.http import azure_token_provider
             from .integrations.web_iq import WebIQClient
@@ -72,13 +92,17 @@ class Runtime:
 def create_runtime(project: Path, data: Path, *, live: bool = False) -> Runtime:
     project, data = project.resolve(), data.resolve()
     ontology_dir = Path(os.getenv("FUSION_ONTOLOGY_DIR", str(project / "ontology/baseline")))
+    recovery_setting = os.getenv("FUSION_RECOVERY_PASSES", "0")
+    if recovery_setting not in {"0", "1", "2", "3"}:
+        raise ValueError("FUSION_RECOVERY_PASSES must be 0, 1, 2 or 3")
+    recovery_passes = int(recovery_setting)
     bundle = OntologyBundle.load(ontology_dir)
     data.mkdir(parents=True, exist_ok=True)
     if not live:
         archive = LocalArchive(data / "artifacts")
         store = SQLiteFactStore(data / "facts.db")
         model = FixtureModel(json.loads((project / "examples/submission/expected-fields.json").read_text()))
-        pipeline = Pipeline(bundle, archive, store, LocalMarkdownParser(), model)
+        pipeline = Pipeline(bundle, archive, store, LocalMarkdownParser(), model, recovery_passes=recovery_passes)
         return Runtime(pipeline, ChatService(bundle, store, archive), True, data, project)
     from .integrations.content_understanding import ContentUnderstandingClient
     from .integrations.foundry import FoundryClient
@@ -86,10 +110,9 @@ def create_runtime(project: Path, data: Path, *, live: bool = False) -> Runtime:
     from .integrations.storage import AzureBlobStore, OneLakeFiles
     from .auth import verifier_from_env
     # Fail startup before processing any data if authentication/release configuration is incomplete.
-    verifier_from_env()
-    manifest = json.loads((ontology_dir / "manifest.json").read_text())
-    if manifest["sha256"] != bundle.sha256:
-        raise ValueError("configured ontology does not match its approved release manifest")
+    from .release_integrity import verify_release
+    verifier = verifier_from_env()
+    approved_kb = verify_release(ontology_dir, bundle, verifier.tenant)
     credential = azure_credential()
     token = azure_token_provider(credential)
     archive = AzureBlobStore.from_account_url(os.environ["AZURE_STORAGE_ACCOUNT_URL"], os.environ["AZURE_STORAGE_CONTAINER"], credential)
@@ -111,5 +134,6 @@ def create_runtime(project: Path, data: Path, *, live: bool = False) -> Runtime:
         service = DataLakeServiceClient("https://onelake.dfs.fabric.microsoft.com", credential=credential)
         replica = OneLakeFiles(service.get_file_system_client(os.environ["ONELAKE_WORKSPACE_ID"]), os.environ["ONELAKE_LAKEHOUSE_ID"])
     pipeline = Pipeline(bundle, archive, store, parser, model,
-        analyzer_id=os.getenv("CONTENT_UNDERSTANDING_ANALYZER_ID", "ontology-fusion-layout-v1"), replica=replica)
-    return Runtime(pipeline, ChatService(bundle, store, archive, model), False, data, project, postgres_connection)
+        recovery_passes=recovery_passes, analyzer_id=os.getenv("CONTENT_UNDERSTANDING_ANALYZER_ID", "ontology-fusion-layout-v1"), replica=replica)
+    return Runtime(pipeline, ChatService(bundle, store, archive, model), False, data, project, postgres_connection,
+                   release_knowledge_base=approved_kb)

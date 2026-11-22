@@ -19,7 +19,7 @@ The local demo uses explicit service substitutes. It should produce the sample's
 
 Use the supplied environment template and `ontology-fusion --help`. The exact environment variable names and CLI flags are defined by the code, not by copied snippets from older documentation.
 
-Required dependencies vary by the path being tested: existing Content Understanding and model resources, object storage, Azure SQL and its driver, approved Fabric items/mappings, Service Bus, and optional IQ services. Delegated paths require a user identity and consent; an app-only token cannot stand in for the user.
+Required dependencies vary by the path being tested: existing Content Understanding and model resources, object storage, PostgreSQL and psycopg, approved Fabric items/mappings, Service Bus, and optional IQ services. Delegated paths require a user identity and consent; an app-only token cannot stand in for the user.
 
 Run each setup command with `--help` before use. Analyzer configuration and application SQL schema setup are application changes; they are not resource deployment. Record the target database/schema and analyzer identity in the acceptance record.
 
@@ -87,7 +87,7 @@ Ontology release/digest:
 Content Understanding live: PASS / FAIL / NOT RUN
 Azure OpenAI live: PASS / FAIL / NOT RUN
 Blob/OneLake persistence: PASS / FAIL / NOT RUN
-Azure SQL temporal/concurrency: PASS / FAIL / NOT RUN
+PostgreSQL temporal/concurrency: PASS / FAIL / NOT RUN
 Fabric table/binding/graph: PASS / FAIL / NOT RUN
 Work IQ delegated retrieval: PASS / FAIL / NOT RUN
 Web IQ retrieval: PASS / FAIL / NOT RUN

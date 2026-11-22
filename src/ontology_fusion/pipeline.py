@@ -7,6 +7,7 @@ import json
 
 from rdflib import Graph, Literal, RDF, URIRef, XSD
 
+from .application_profile import validate_application_profile
 from .archive import Archive, put_json, read_json
 from .contracts import Extraction, FieldObservation, Principal, ReviewRecord, digest, identifier
 from .extraction import grounded_extract, recover_missing_fields, validate_lexical
@@ -93,6 +94,7 @@ class Pipeline:
     def __init__(self, bundle: OntologyBundle, archive: Archive, fact_store, parser, model,
                  *, analyzer_id: str = "ontology-fusion-layout-v1", replica: Archive | None = None,
                  clock=None, recovery_passes: int = 0):
+        validate_application_profile(bundle.profile)
         self.bundle, self.archive, self.store, self.parser, self.model = bundle, archive, fact_store, parser, model
         self.analyzer_id, self.replica = analyzer_id, replica
         self.clock = clock or (lambda: datetime.now(timezone.utc))

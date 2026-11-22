@@ -34,7 +34,7 @@ flowchart TD
 
 `FoundryIQClient(endpoint, knowledge_base, token_provider, preview=False, user_token_provider=None)` requires an existing `https://<name>.search.windows.net` endpoint and a knowledge base configured by your Azure team. Pass the client to `ChatService.answer(..., foundry_iq=client)` and set `ChatRequest.include_foundry_iq=True` explicitly. The existing source federation treats this client as synchronous and limits results to ten.
 
-The deployment must inject Search-scoped service tokens using managed identity and, where applicable, an on-behalf-of user token provider. Do not place tokens or document text in logs. The existing HTTP client caps responses at 2 MiB, disables redirects and does not retry POST.
+The live runtime binds each application knowledge base to a configured Search knowledge base through `FOUNDRY_IQ_KNOWLEDGE_BASES_JSON`. Set `FOUNDRY_IQ_ENDPOINT` and configure delegated token exchange. On each opted-in request it uses a Search-scoped service token and a separate delegated user token. Do not place tokens or document text in logs. The existing HTTP client caps responses at 2 MiB, disables redirects and does not retry POST.
 
 ## Live acceptance plan (not executed)
 

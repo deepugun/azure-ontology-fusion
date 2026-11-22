@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -113,9 +113,13 @@ class ReviewRecord(Contract):
     rationale: str = Field(min_length=10, max_length=4000)
 
 
+class OntologyReviewRecord(ReviewRecord):
+    change_review_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+
 class Citation(Contract):
     id: str
-    source: Literal["document", "fabric", "fabric_iq", "foundry_iq", "work_iq", "web_iq", "ontology"]
+    source: Literal["document", "fabric", "fabric_iq", "foundry_iq", "work_iq", "web_iq", "ontology", "postgres_graph"]
     title: str
     text: str
     locator: str
@@ -130,6 +134,14 @@ class SourceStatus(Contract):
     detail: str
 
 
+class GraphQuery(Contract):
+    """An outgoing traversal of approved relationships at the clocks of the chat request."""
+
+    start_iri: str = Field(min_length=1, max_length=2048)
+    predicates: list[Annotated[str, Field(min_length=1, max_length=2048)]] = Field(min_length=1, max_length=32)
+    max_depth: int = Field(default=1, strict=True, ge=1, le=3)
+
+
 class ChatRequest(Contract):
     knowledge_base: str
     submission_id: str
@@ -140,6 +152,7 @@ class ChatRequest(Contract):
     include_work_iq: bool = False
     include_fabric_iq: bool = False
     include_foundry_iq: bool = False
+    graph_query: GraphQuery | None = None
     # Separate public query prevents silently sending internal user questions to the web.
     public_web_query: str | None = Field(default=None, max_length=1000)
 

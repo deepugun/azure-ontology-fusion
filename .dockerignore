@@ -1,0 +1,15 @@
+**
+!pyproject.toml
+!requirements.lock
+!src/
+!src/ontology_fusion/
+!src/ontology_fusion/**/*.py
+!src/ontology_fusion/web/
+!src/ontology_fusion/web/index.html
+!scripts/
+!scripts/check_azure_readiness.py
+!scripts/install_open_ontologies.py
+!third_party/
+!third_party/open-ontologies/
+!third_party/open-ontologies/LICENSE
+!third_party/open-ontologies/NOTICE

@@ -1,0 +1,9 @@
+Open Ontologies v2.1.0
+Copyright (c) 2026 Fabio Rovai
+License: MIT (see LICENSE)
+Source: https://github.com/fabio-rovai/open-ontologies/tree/ef6e781c71aaccaa35c2a1cd06169f0c862d5769
+Release: https://github.com/fabio-rovai/open-ontologies/releases/tag/v2.1.0
+
+The application image includes the upstream x86_64 GNU/Linux open-ontologies
+and oo-cert executables. scripts/install_open_ontologies.py verifies the SHA-256
+digest of each executable against a pin from this release.

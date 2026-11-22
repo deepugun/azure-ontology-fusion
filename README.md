@@ -1,8 +1,10 @@
 # Azure Ontology Fusion
 
-Follow one insurance submission from source evidence through ontology-guided extraction, human review, historical facts, and cited answers. The local demo uses synthetic data and requires Python 3.12 or later. Allow network access for the initial dependency install.
+Generate an ontology from source documents, review it against your existing vocabulary and Fabric definitions, and deploy the approved release with an authenticated API on Azure Container Apps. The service uses the release to ground extraction and stores approved, time-versioned facts in PostgreSQL.
 
-## 1. Install from the repository root
+## 1. Discover concepts from your corpus
+
+Use Python 3.12 and a structured-output-capable Azure OpenAI deployment. Install the project from the repository root.
 
 ```bash
 python -m venv .venv
@@ -11,39 +13,46 @@ python -m pip install --require-hashes -r requirements.lock
 python -m pip install --no-deps --no-build-isolation -e .
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
-
-## 2. Replay one submission
+Point `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_DEPLOYMENT` at your deployment. Use managed identity on Azure or set `FUSION_CREDENTIAL_MODE=developer` and `ENTRA_TENANT_ID` for an authorized Azure CLI login. Put the Markdown you want to analyze in a directory and choose a namespace you control.
 
 ```bash
-ontology-fusion demo --output .local/demo
-ontology-fusion --data .local/demo serve --port 8000
+ontology-fusion --live discover-corpus \
+  --corpus "$CORPUS_DIR" --namespace "$ONTOLOGY_NAMESPACE" \
+  --approved-ttl ontology/baseline/ontology.ttl --output build/discovery
 ```
 
-Open the [chatbot](http://127.0.0.1:8000) or [API explorer](http://127.0.0.1:8000/docs). Ask “What is the each occurrence limit?” for `insurance` / `submission-001`. The dates in the next table are UTC. Use the exact times shown in the [walkthrough](docs/WALKTHROUGH.md) for API requests.
+Inspect `discovery.json` for proposed concepts, source quotes, offsets and conflicts. The command returns a nonzero status when it finds a conflict. Resolve it and repeat discovery before preparing the release.
 
-| Business date | Knowledge date | Approved limit |
-| --- | --- | --- |
-| August 1, 2026 | November 10, 2026 | USD 2 million |
-| August 1, 2026 | November 20, 2026 | USD 3 million |
-| March 1, 2026 | November 20, 2026 | USD 2 million |
+## 2. Generate and approve a release
 
-The E-01 endorsement took effect on July 1 and the reviewed correction was recorded November 15. Compare the source quote in [the example submission](examples/submission/submission.md) with the citations in `.local/demo/chat-before.json` and `.local/demo/chat-after.json`. The local server binds to loopback and uses a synthetic principal. Choose a fresh output directory to replay the demo after an edit.
-
-## 3. Change one thing and verify
-
-Follow [the walkthrough](docs/WALKTHROUGH.md) to inspect the staged candidate, review digest, approved facts, feedback and graph. Start with a change to the question or query dates. Move on to a profile, mapping or extraction change once you can explain the output.
+The supplied application profile models one policy and one coverage per submission. To extend it, start with that vocabulary and a reviewed field mapping. Include `--fabric-ttl PATH` when you also have an exported Fabric ontology.
 
 ```bash
-python scripts/verify.py --output .local/verification
+ontology-fusion generate-ontology \
+  --discovery build/discovery/discovery.json \
+  --base-ttl ontology/baseline/ontology.ttl \
+  --profile ontology/baseline/profile.json --output build/candidate
+ontology-fusion validate --ontology build/candidate --output build/validated
 ```
 
-The gate runs lint, compilation, pytest, wheel build and a fresh replay. Look in `.local/verification/report.json` for the result and the path to the replay.
+Review the Turtle, field definitions, JSON Schema, SHACL shapes and generation report. Keep the draft report with the release record so reviewers can trace each proposal back to its source. Capture the exact candidate digest shown by `validate`. An authorized steward supplies a review JSON with `candidate_sha256`, `decision` and `rationale`. The release command verifies the steward’s API token and writes the immutable bundle to a new directory.
 
-## Go deeper
+```bash
+ontology-fusion --live release --knowledge-base "$KNOWLEDGE_BASE" \
+  --ontology build/candidate --conflicts build/candidate/generation.json \
+  --review "$STEWARD_REVIEW_FILE" --output "$RELEASE_DIR"
+```
 
-- [Implemented features and code map](docs/FEATURE_CATALOG.md) links runtime entry points to implementation and tests.
-- [Architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), and [skilling modules](skilling/README.md) explain the design.
-- [Local PostgreSQL rehearsal](docs/WALKTHROUGH.md#4-move-the-same-submission-to-postgresql) exercises the live backend's canonical storage and graph on a disposable database.
-- [Live acceptance](docs/LIVE_ACCEPTANCE.md), [PostgreSQL setup](docs/POSTGRESQL_ONLY.md), [environment variables](.env.example), and [Fabric handoff](docs/FABRIC_HANDOFF.md) cover integration with existing resources. The application reads the process environment. The supplied extraction profile handles one policy and one coverage per submission.
-- [Capability boundaries](docs/CAPABILITIES.md) and [verification results](verification/FOLLOW_ALONG_RESULTS.md) describe the observed test coverage and tenant checks still needed.
+For updates to an existing release, compare the proposed vocabulary and field mappings with the serving bundle before approval. The review records native Open Ontologies plan and lint findings, an independently checked RDFS certificate, and a digest the steward can include in the release decision. You can also start a draft from CSV column metadata. [Change review and tabular generation](docs/OPEN_ONTOLOGIES.md)
+
+## 3. Deploy to Azure
+
+Package the approved release in the Linux image or mount it read-only. Configure managed identity and secrets, then run the preflight against your existing PostgreSQL database. Promote the revision after an authenticated ontology read succeeds. See the [Azure deployment guide](docs/AZURE_DEPLOYMENT.md) for commands, health probes and rollback. The [live acceptance guide](docs/LIVE_ACCEPTANCE.md) continues through ingestion, approval and retrieval.
+
+## Application and operations
+
+- [Implemented feature map](docs/FEATURE_CATALOG.md) links each entry point to code and tests.
+- [Architecture](docs/ARCHITECTURE.md) describes extraction, review, bitemporal facts and evidence-backed chat.
+- [Graph operations](docs/graph/OPERATIONS.md) covers PostgreSQL generations, snapshots and bounded traversal.
+- [Configuration](.env.example) lists the environment variables read by the application. [Fabric handoff](docs/FABRIC_HANDOFF.md) covers staging and table promotion.
+- [Contributor walkthrough](docs/WALKTHROUGH.md) and [verification](verification/FOLLOW_ALONG_RESULTS.md) cover the regression workflow.
