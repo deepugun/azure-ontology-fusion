@@ -4,6 +4,11 @@ import inspect
 import logging
 from functools import wraps
 from contextlib import contextmanager
+from threading import Lock
+
+
+_configure_lock = Lock()
+_initialized = False
 
 
 @contextmanager
@@ -48,9 +53,18 @@ def traced(name):
 
 
 def configure_telemetry():
-    if not os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"):
-        return False
-    os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "false"
-    from microsoft.opentelemetry import use_microsoft_opentelemetry
-    use_microsoft_opentelemetry(enable_azure_monitor=True, logger_name="ontology_fusion")
-    return True
+    """Enable the exporter once per process when an Application Insights destination is supplied."""
+    global _initialized
+    with _configure_lock:
+        if _initialized:
+            return True
+        if not os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"):
+            return False
+        os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "false"
+        from microsoft.opentelemetry import use_microsoft_opentelemetry
+        use_microsoft_opentelemetry(enable_azure_monitor=True, logger_name="ontology_fusion")
+        logger = logging.getLogger("ontology_fusion")
+        if logger.level == logging.NOTSET:
+            logger.setLevel(logging.INFO)
+        _initialized = True
+        return True

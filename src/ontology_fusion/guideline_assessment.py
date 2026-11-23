@@ -10,9 +10,9 @@ from pydantic import Field
 from rdflib import XSD
 
 from .api_responses import ApprovedFact
-from .contracts import Contract, digest
+from .contracts import Contract, ExtractionProfile, digest
 from .pipeline import scoped
-from .temporal import FactVersion, iso
+from .temporal import FactVersion, Scope, iso
 
 
 class MinimumLimitRequest(Contract):
@@ -40,6 +40,11 @@ class MinimumLimitRule(Contract):
     minimum_usd: str
 
 
+class CatalogMinimumLimitRule(MinimumLimitRule):
+    authority: Literal["steward_catalog"] = "steward_catalog"
+    guideline_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 Outcome = Literal["meets_minimum", "below_minimum", "abstained"]
 
 
@@ -54,6 +59,10 @@ class MinimumLimitAssessment(Contract):
     serving_ontology_sha256: str
     observed_usd: str | None
     inputs: list[ApprovedFact]
+
+
+class CatalogMinimumLimitAssessment(MinimumLimitAssessment):
+    rule: CatalogMinimumLimitRule
 
 
 def _compare(inputs: dict[str, FactVersion], rule: MinimumLimitRule, release: str) -> tuple[Outcome, str, str | None]:
@@ -93,6 +102,77 @@ def _compare(inputs: dict[str, FactVersion], rule: MinimumLimitRule, release: st
     return "below_minimum", "approved_limit_below_threshold", format(amount, ".2f")
 
 
+def minimum_rule(minimum_usd: str, guideline_sha256: str | None = None) -> MinimumLimitRule:
+    amount = format(Decimal(minimum_usd), ".2f")
+    if guideline_sha256 is not None:
+        return CatalogMinimumLimitRule(minimum_usd=amount, guideline_sha256=guideline_sha256)
+    return MinimumLimitRule(minimum_usd=amount)
+
+
+def assessment_basis(scope: Scope, valid: str, known: str, rule_sha256: str,
+                     ontology_sha256: str, version_ids: list[str]) -> str:
+    return digest({"scope_key": scope.key, "valid_at": valid, "known_at": known,
+                   "rule_sha256": rule_sha256, "serving_ontology_sha256": ontology_sha256,
+                   "fact_version_ids": sorted(version_ids)})
+
+
+def _supports_gl_rule(profile: ExtractionProfile, rule: MinimumLimitRule) -> bool:
+    policy, coverage = "https://example.org/insurance/Policy", "https://example.org/insurance/Coverage"
+    expected = {
+        rule.policy_predicate: (policy, "string", {}),
+        rule.coverage_predicate: (coverage, "string", {}),
+        rule.currency_predicate: (coverage, "string", {}),
+        rule.limit_predicate: (coverage, "decimal", {"currency": rule.currency, "basis": rule.basis}),
+    }
+    actual = {f.predicate: (f.domain, f.datatype, f.qualifiers) for f in profile.fields}
+    return (all(actual.get(predicate) == binding for predicate, binding in expected.items())
+            and any(f.name == profile.identity_field and f.predicate == rule.policy_predicate for f in profile.fields)
+            and any((r.domain, r.predicate, r.range) == (policy, rule.relationship_predicate, coverage)
+                    for r in profile.relationships))
+
+
+def _evaluate(store, scope, valid, known, rule, ontology_version, ontology_sha256, profile_supported):
+    predicates = (rule.policy_predicate, rule.relationship_predicate, rule.coverage_predicate,
+                  rule.currency_predicate, rule.limit_predicate)
+    matches = (store.as_of_predicates(scope, valid_at=valid, known_at=known, predicates=predicates)
+               if profile_supported else [])
+    selected = {fact.slot.predicate: fact for fact in matches}
+    amount = None
+    if not profile_supported:
+        outcome, reason, shown = "abstained", "incompatible_serving_profile", []
+    elif len(matches) != len(selected):
+        outcome, reason = "abstained", "ambiguous_approved_facts"
+        # A bounded receipt can identify the full ambiguous set by digest.
+        shown = []
+    elif len(selected) != len(predicates):
+        outcome, reason = "abstained", "missing_approved_facts"
+        shown = matches
+    else:
+        outcome, reason, amount = _compare(selected, rule, ontology_version)
+        shown = [selected[key] for key in predicates]
+    rule_sha = digest(rule.model_dump())
+    basis_sha = assessment_basis(scope, valid, known, rule_sha, ontology_sha256,
+                                 [fact.version_id for fact in matches])
+    report_type = CatalogMinimumLimitAssessment if isinstance(rule, CatalogMinimumLimitRule) else MinimumLimitAssessment
+    return report_type(outcome=outcome, reason=reason, valid_at=valid, known_at=known,
+                       rule=rule, rule_sha256=rule_sha, basis_sha256=basis_sha,
+                       serving_ontology_sha256=ontology_sha256, observed_usd=amount,
+                       inputs=[fact.to_dict() for fact in shown])
+
+
+def assess_minimum_limit(pipeline, scope: Scope, valid: str, known: str, rule: MinimumLimitRule) -> MinimumLimitAssessment:
+    """Check the active release implements the v2 rule's field, identity and relationship semantics."""
+    bundle = pipeline.bundle
+    return _evaluate(pipeline.store, scope, valid, known, rule, bundle.profile.version,
+                     bundle.sha256, _supports_gl_rule(bundle.profile, rule))
+
+
+def replay_minimum_limit(store, scope: Scope, original: MinimumLimitAssessment, ontology_version: str) -> MinimumLimitAssessment:
+    """Reapply the evaluator recorded in a verified receipt, independent of today's serving profile."""
+    return _evaluate(store, scope, original.valid_at, original.known_at, original.rule,
+                     ontology_version, original.serving_ontology_sha256, True)
+
+
 def register_guideline_assessment(app: FastAPI, runtime, principal) -> None:
     @app.post("/knowledge/{knowledge_base}/submissions/{submission_id}/assessments/gl-minimum-limit",
               operation_id="assess_gl_minimum_limit", response_model=MinimumLimitAssessment)
@@ -100,30 +180,4 @@ def register_guideline_assessment(app: FastAPI, runtime, principal) -> None:
         """Compare the approved GL occurrence limit with a hypothetical minimum at both requested times."""
         scope = scoped(p, knowledge_base, submission_id, "Knowledge.Read")
         valid, known = iso(body.valid_at), iso(body.known_at)
-        rule = MinimumLimitRule(minimum_usd=format(Decimal(body.minimum_usd), ".2f"))
-        predicates = (rule.policy_predicate, rule.relationship_predicate, rule.coverage_predicate,
-                      rule.currency_predicate, rule.limit_predicate)
-        matches = runtime.pipeline.store.as_of_predicates(
-            scope, valid_at=valid, known_at=known, predicates=predicates,
-        )
-        selected = {fact.slot.predicate: fact for fact in matches}
-        bundle = runtime.pipeline.bundle
-        amount = None
-        if len(matches) != len(selected):
-            outcome, reason = "abstained", "ambiguous_approved_facts"
-            # A bounded receipt can identify the full ambiguous set by digest.
-            shown = []
-        elif len(selected) != len(predicates):
-            outcome, reason = "abstained", "missing_approved_facts"
-            shown = matches
-        else:
-            outcome, reason, amount = _compare(selected, rule, bundle.profile.version)
-            shown = [selected[key] for key in predicates]
-        rule_sha = digest(rule.model_dump())
-        basis_sha = digest({"scope_key": scope.key, "valid_at": valid, "known_at": known,
-                            "rule_sha256": rule_sha, "serving_ontology_sha256": bundle.sha256,
-                            "fact_version_ids": sorted(fact.version_id for fact in matches)})
-        return {"outcome": outcome, "reason": reason, "valid_at": valid, "known_at": known,
-                "rule": rule, "rule_sha256": rule_sha, "basis_sha256": basis_sha,
-                "serving_ontology_sha256": bundle.sha256, "observed_usd": amount,
-                "inputs": [fact.to_dict() for fact in shown]}
+        return assess_minimum_limit(runtime.pipeline, scope, valid, known, minimum_rule(body.minimum_usd))

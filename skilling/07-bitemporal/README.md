@@ -38,3 +38,7 @@ Recorded time should be assigned by the trusted commit path, not freely supplied
 - [SQL temporal tables](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal-tables)
 - [Temporal queries](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal/query-data)
 - [SQL transaction locking and row versioning](https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide)
+
+## Reproduce a withdrawal
+
+Choose a reviewed fact and record its version ID, current business interval and evidence. Propose a withdrawal for part of that interval, then have a fact approver inspect and approve the exact digest. Read the same business instant at recorded times on either side of the approval. The earlier read retains the original evidence. The later read has a gap inside the withdrawn interval and preserves any flanking slices. Check the outbox event and replay a previously recorded assessment. [API procedure](../../docs/API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision) · [Regression tests](../../tests/test_retractions.py)

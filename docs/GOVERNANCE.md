@@ -16,6 +16,10 @@ The table pairs the application boundary with the human owner responsible for th
 | Feedback correction | Chatbot user/agent | Authorized human reviewer | Review queue then canonical commit | Stale-version and source review |
 | Code or dependency update | Codex/Dot/developer | Code owner + security review | Git repository | CI, threat review, dependency checks |
 
+## Document access
+
+The data owner reviews named Entra subjects for each source and explicitly authorizes principals who may see combined submission results. The platform owner distributes the approved grant file to every API, MCP and worker replica and verifies a revocation with existing credentials. [Operator procedure](DOCUMENT_VISIBILITY.md)
+
 ## Change paths
 
 ### Ontology change

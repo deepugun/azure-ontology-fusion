@@ -15,6 +15,8 @@ Generate an ontology from source documents, review it against your existing voca
 2. **Generate and review a change.** Send Markdown or CSV to the discovery API, generate a draft against the active release, validate the extraction contract, and inspect the change report and witness. The steward publishes the exact verified candidate. Promote a Container Apps revision to serve it. [Follow the API workflow](docs/API_WORKFLOW.md)
 3. **Use the approved vocabulary.** Ingest documents, review candidate facts, read approved facts at both requested dates, traverse the graph, and chat with source citations through the same gateway. The API authorizes the caller against the requested knowledge base and role. [OpenAPI contract](deploy/apim/openapi.json) · [Tenant acceptance](docs/LIVE_ACCEPTANCE.md)
 
+4. **Review the submission and its decision.** Check the document package, compare competing claims, track the review, assess a steward-approved threshold and replay the original decision after a correction or withdrawal. [Step-by-step review workflow](docs/API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision) · [Document visibility](docs/DOCUMENT_VISIBILITY.md)
+
 The CLI also supports first-release bootstrap, build-time checks and trusted operator jobs. [CLI release procedure](docs/ONTOLOGY_CHANGE_REVIEW.md)
 
 ## How agents use the release

@@ -6,11 +6,10 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import Field
-from rdflib import XSD
 
 from .api_responses import EvidenceRecord, FactScope, SlotRecord
 from .contracts import Contract, FieldBinding
-from .extraction import validate_lexical
+from .extraction import matches_field
 from .operational_api import FactTimes
 from .pipeline import scoped
 from .temporal import EntityHistoryLimit, FactVersion, iso
@@ -104,20 +103,6 @@ def _question_key(text: str) -> str:
     return words
 
 
-def _typed(fact: FactVersion, binding: FieldBinding) -> bool:
-    if (fact.slot.object_entity is not None or fact.slot.qualifiers != binding.qualifiers
-            or not isinstance(fact.value, dict) or fact.value.get("datatype") != str(XSD[binding.datatype])):
-        return False
-    value = fact.value.get("value")
-    if not isinstance(value, str) or not value.strip():
-        return False
-    try:
-        validate_lexical(value, binding.datatype)
-    except ValueError:
-        return False
-    return True
-
-
 def _cite(role: str, fact: FactVersion) -> PolicyCitation:
     # Each canonical version has at least one verified source. Report the first
     # supporting span, including its original locator and immutable source hash.
@@ -169,7 +154,7 @@ def register_policy_questions(app: FastAPI, runtime, principal):
                                                             predicates=sorted(predicates))
         except EntityHistoryLimit:
             raise HTTPException(422, "This policy question exceeds the canonical lookup limit.") from None
-        roots = [f for f in facts if f.slot.predicate == identity.predicate and _typed(f, identity)
+        roots = [f for f in facts if f.slot.predicate == identity.predicate and matches_field(f, identity)
                  and (body.policy_number is None or f.value["value"] == body.policy_number)]
         if not roots:
             return result("missing_evidence", "No matching approved policy identity was present at these times.")
@@ -202,7 +187,7 @@ def register_policy_questions(app: FastAPI, runtime, principal):
             return result("ambiguous", "Multiple approved fact slots match this field at these times.")
         if matches and matches[0].ontology_version != bundle.profile.version:
             return result("unsupported", incompatible)
-        if not matches or not _typed(matches[0], binding):
+        if not matches or not matches_field(matches[0], binding):
             return result("missing_evidence", "No approved value matches this field's datatype and qualifiers at these times.")
 
         fact = matches[0]

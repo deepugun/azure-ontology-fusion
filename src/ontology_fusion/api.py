@@ -3,21 +3,32 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from pathlib import Path
+from time import monotonic
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.responses import HTMLResponse, JSONResponse, Response
+from starlette.datastructures import MutableHeaders
 
 from pydantic import Field
 
 from .ontology_authoring_api import register_authoring
 from .ontology_release_api import register_release
 from .operational_api import register_operations
+from .guideline_decisions import register_guideline_decisions
+from .package_completeness import register_package_completeness
+from .submission_workflow import register_submission_workflow
+from .guideline_catalog import register_guideline_catalog
+from .retraction_api import register_retractions
+from .claim_comparison import register_claim_comparison
+from .evidence_search import register_evidence_search
 from .entity_history import register_entity_history
 from .evidence_api import register_evidence
 from .guideline_assessment import register_guideline_assessment
+from .policy_scenario import register_policy_scenario
 from .policy_questions import register_policy_questions
 from .api_responses import CandidateResponse, ContextResponse, FeedbackReceipt, HealthResponse, OntologyDescription, ReviewReceipt
 from .archive import read_json
@@ -28,6 +39,39 @@ from .graph import snapshot_graph
 from .ontology import canonical_ttl
 from .postgres_graph import ProjectionError, ProjectionLimitExceeded, ProjectionMissing, StaleProjection
 from .temporal import TemporalConflict
+
+
+class ResponseMetadata:
+    """Keep authenticated responses private and emit content-free operation telemetry."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        authenticated = bool(dict(scope["headers"]).get(b"authorization"))
+        started = monotonic()
+        status = 500
+
+        async def response_start(message):
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                if authenticated:
+                    MutableHeaders(scope=message)["Cache-Control"] = "private, no-store"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, response_start)
+        finally:
+            # A registered operation name is static. URLs and query strings may identify sources.
+            route = scope.get("route")
+            if route is not None:
+                logging.getLogger("ontology_fusion").info("api_request", extra={
+                    "operation": route.name, "status_code": status,
+                    "duration_ms": round((monotonic() - started) * 1000, 2),
+                })
 
 
 class RequestSizeLimit:
@@ -98,6 +142,7 @@ def create_app(runtime, verifier=None) -> FastAPI:
                   description="Governed ontology authoring, extraction and evidence-backed retrieval.",
                   generate_unique_id_function=lambda route: route.name)
     app.add_middleware(RequestSizeLimit)
+    app.add_middleware(ResponseMetadata)
     bearer = HTTPBearer(scheme_name="EntraBearer", bearerFormat="JWT", auto_error=False)
     verifier = verifier or (None if runtime.local else verifier_from_env())
 
@@ -147,6 +192,10 @@ def create_app(runtime, verifier=None) -> FastAPI:
                   "postgres_graph": runtime.postgres_connection_factory is not None, "ontology": runtime.pipeline.bundle.describe()}
         if runtime.local and (runtime.data / "demo-report.json").exists():
             report = json.loads((runtime.data / "demo-report.json").read_text())
+            try:
+                scoped(p, "insurance", report["submission_id"], "Knowledge.Read")
+            except PermissionError:
+                return result
             result["demo"] = {k: report[k] for k in ("submission_id", "run_id", "fabric_snapshot_key")}
         return result
 
@@ -164,7 +213,7 @@ def create_app(runtime, verifier=None) -> FastAPI:
 
     @app.post("/chat", response_model=ChatAnswer)
     async def chat(body: ChatRequest, request: Request, p=Depends(principal)):
-        p.require("Knowledge.Read", body.knowledge_base)
+        scoped(p, body.knowledge_base, body.submission_id, "Knowledge.Read")
         clients = runtime.iq_clients(request.headers.get("authorization", "")[7:], body)
         try:
             return await runtime.chat.answer(p, body, **clients)
@@ -182,7 +231,7 @@ def create_app(runtime, verifier=None) -> FastAPI:
                  media: {"schema": {"type": "string", "format": "binary"}}
                  for media in ("application/pdf", "text/markdown", "application/octet-stream")}}})
     async def ingest(knowledge_base: str, submission_id: str, document_id: str, request: Request, p=Depends(principal)):
-        scoped(p, knowledge_base, submission_id, "Knowledge.Ingest")
+        scoped(p, knowledge_base, submission_id, "Knowledge.Ingest", document_id=document_id)
         data = await request.body()
         return await asyncio.to_thread(runtime.pipeline.stage, p, knowledge_base, submission_id, document_id,
             data, request.headers.get("content-type", "application/octet-stream").split(";", 1)[0])
@@ -216,7 +265,8 @@ def create_app(runtime, verifier=None) -> FastAPI:
              responses={200: {"content": {"text/turtle": {"schema": {"type": "string"}}}}})
     def graph(knowledge_base: str, submission_id: str, valid_at: str, known_at: str, p=Depends(principal)):
         scope = scoped(p, knowledge_base, submission_id, "Knowledge.Read")
-        graph = snapshot_graph(scope, runtime.pipeline.store.history(scope), valid_at=valid_at, known_at=known_at,
+        graph = snapshot_graph(scope, runtime.pipeline.store.as_of(scope, valid_at=valid_at, known_at=known_at),
+                               valid_at=valid_at, known_at=known_at,
                                ontology=runtime.pipeline.bundle.graph)
         return Response(canonical_ttl(graph), media_type="text/turtle")
 
@@ -244,8 +294,16 @@ def create_app(runtime, verifier=None) -> FastAPI:
     register_authoring(app, runtime, principal)
     register_release(app, runtime, principal)
     register_operations(app, runtime, principal)
+    register_guideline_decisions(app, runtime, principal)
+    register_package_completeness(app, runtime, principal)
+    register_submission_workflow(app, runtime, principal)
+    register_guideline_catalog(app, runtime, principal)
+    register_retractions(app, runtime, principal)
+    register_claim_comparison(app, runtime, principal)
+    register_evidence_search(app, runtime, principal)
     register_entity_history(app, runtime, principal)
     register_evidence(app, runtime, principal)
     register_guideline_assessment(app, runtime, principal)
+    register_policy_scenario(app, runtime, principal)
     register_policy_questions(app, runtime, principal)
     return app

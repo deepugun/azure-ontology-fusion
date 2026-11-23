@@ -19,7 +19,8 @@ from rdflib import Graph
 from rdflib.compare import to_canonical_graph
 
 from .graph import build_dataset
-from .temporal import Scope, canonical_json, iso
+from .telemetry import stage_span, traced
+from .temporal import Scope, canonical_json, iso, slot_change_times
 
 
 def _message_factory(body: str, **kwargs):
@@ -42,6 +43,7 @@ class OutboxDispatcher:
         self.store, self.sender = store, sender
         self.message_factory, self.send_timeout = message_factory, send_timeout
 
+    @traced("outbox.dispatch")
     def dispatch(self, scope: Scope, *, limit: int = 100) -> int:
         published = 0
         for item in self.store.pending_outbox(scope, limit=limit):
@@ -49,8 +51,8 @@ class OutboxDispatcher:
             body = canonical_json(event)
             # Publisher validation catches corrupt state before contacting a broker.
             validate_event(body.encode(), item["event_id"], lambda candidate: candidate == scope)
-            message = self.message_factory(body, message_id=item["event_id"], content_type="application/json",
-                                           subject="ontology-fusion.fact-committed.v1")
+            subject = "ontology-fusion.fact-retracted.v1" if event["type"] == "FactRetracted" else "ontology-fusion.fact-committed.v1"
+            message = self.message_factory(body, message_id=item["event_id"], content_type="application/json", subject=subject)
             self.sender.send_messages(message, timeout=self.send_timeout)
             self.store.mark_delivered(scope, item["event_id"])
             published += 1
@@ -65,7 +67,7 @@ def validate_event(raw: bytes, message_id: Any, authorize_scope: Callable[[Scope
                      "created_version_ids", "closed_version_ids"}
     if not isinstance(event, dict) or set(event) != expected_keys or type(event["schema_version"]) is not int or event["schema_version"] != 1:
         raise ValueError("Unsupported event schema")
-    if event["type"] != "FactCommitted" or not isinstance(event["event_id"], str):
+    if event["type"] not in ("FactCommitted", "FactRetracted") or not isinstance(event["event_id"], str):
         raise ValueError("Unsupported event type")
     if str(UUID(event["event_id"])) != event["event_id"] or str(message_id) != event["event_id"]:
         raise ValueError("Event ID does not match broker message ID")
@@ -84,6 +86,8 @@ def validate_event(raw: bytes, message_id: Any, authorize_scope: Callable[[Scope
         for value in event[field]:
             if not isinstance(value, str) or str(UUID(value)) != value:
                 raise ValueError("Invalid version ID")
+    if event["type"] == "FactRetracted" and (len(event["closed_version_ids"]) != 1 or len(event["created_version_ids"]) > 2):
+        raise ValueError("Retraction must close one version and retain at most two valid-time slices")
     return scope, event
 
 
@@ -124,13 +128,16 @@ class GraphProjector:
         digest = sha256(content).hexdigest()
         path = f"projections/{scope.key}/graphs/{digest}.nq"
         graph_artifact = self.artifacts.put_immutable(path, content, "application/n-quads")
+        by_slot = {}
+        for version in versions:
+            by_slot.setdefault(version.slot.key, []).append(version)
+        changes = {key: slot_change_times(members) for key, members in by_slot.items()}
         manifest = {
             "schema_version": 1, "scope": asdict(scope), "graph_sha256": digest,
             "graph_path": path, "fact_versions": len(versions),
             "ontology_versions": sorted({v.ontology_version for v in versions}),
-            "max_recorded_at": max((iso(v.recorded_from) for v in versions), default=None),
-            "slot_revisions": {key: max(v.revision for v in versions if v.slot.key == key)
-                               for key in sorted({v.slot.key for v in versions})},
+            "max_recorded_at": max((iso(times[-1]) for times in changes.values()), default=None),
+            "slot_revisions": {key: len(times) for key, times in changes.items()},
             "query_semantics": "Select a valid_at and known_at; never union all historical graphs as current truth.",
         }
         manifest_bytes = canonical_json(manifest).encode()
@@ -186,6 +193,7 @@ class ProjectionWorker:
             chunks.append(part)
         return b"".join(chunks)
 
+    @traced("worker.poll")
     def run_once(self, *, max_messages: int = 10, max_wait_time: float = 5) -> WorkerResult:
         if not 1 <= max_messages <= 100 or not 0 < max_wait_time <= 60:
             raise ValueError("Invalid receive bounds")
@@ -206,7 +214,8 @@ class ProjectionWorker:
                     result.settlement_failed += 1
                 continue
             try:
-                self.projector.rebuild(scope)
+                with stage_span("worker.project"):
+                    self.projector.rebuild(scope)
                 if getattr(message, "auto_renew_error", None):
                     raise RuntimeError("Message lock renewal failed")
                 self.receiver.complete_message(message)

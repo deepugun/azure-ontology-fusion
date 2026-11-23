@@ -25,7 +25,7 @@ from rdflib import Literal, OWL, RDF, URIRef
 
 from .graph import _object
 from .ontology import OntologyBundle, canonical_ttl
-from .temporal import FactInput, FactVersion, Scope, _FactStore, _iri, canonical_json, iso, utc
+from .temporal import FactInput, FactVersion, Scope, _FactStore, _iri, canonical_json, iso, slot_change_times, utc
 
 
 PROJECTOR_VERSION = "postgres-asserted-graph-v1"
@@ -156,6 +156,7 @@ class PostgreSQLGraphProjector:
         max_versions: int = 10_000,
         statement_timeout_ms: int = 15_000,
         lock_timeout_ms: int = 3_000,
+        include_future_closures: bool = True,
     ) -> None:
         if not callable(connection_factory) or not callable(authorize_scope):
             raise TypeError("A connection factory and independent scope authorizer are required")
@@ -166,6 +167,7 @@ class PostgreSQLGraphProjector:
         if self.bundle.sha256 != bundle.sha256:
             raise ValueError("Ontology bundle changed after its release digest was calculated")
         self.authorize_scope = authorize_scope
+        self.include_future_closures = include_future_closures
         self.max_versions = _integer_bound(max_versions, "max_versions", 1, 100_000)
         self.statement_timeout_ms = _integer_bound(statement_timeout_ms, "statement_timeout_ms", 1, 120_000)
         self.lock_timeout_ms = _integer_bound(lock_timeout_ms, "lock_timeout_ms", 1, 30_000)
@@ -290,8 +292,15 @@ class PostgreSQLGraphProjector:
             revisions = {slot["slot_key"]: int(slot["revision"]) for slot in slots}
             for slot in slots:
                 members = by_slot.get(slot["slot_key"], [])
-                if (not members or revisions[slot["slot_key"]] != max(item.revision for item in members)
-                        or utc(slot["latest_recorded"]) != max(item.recorded_from for item in members)):
+                # A full retraction closes the reviewed version without introducing an asserted replacement.
+                checkpoint = utc(slot["latest_recorded"])
+                # Older backends can have a later standalone closure without a slot checkpoint.
+                # It remains in the content digest and the projected historical intervals.
+                changes = [instant for instant in slot_change_times(members) if instant <= checkpoint]
+                revision_at = {instant: i for i, instant in enumerate(changes, 1)}
+                if (not changes or revisions[slot["slot_key"]] != len(changes)
+                        or checkpoint != changes[-1]
+                        or any(item.revision != revision_at.get(item.recorded_from) for item in members)):
                     raise ProjectionIntegrityError("Canonical slot checkpoint disagrees with its history")
             _assert_nonoverlap(versions)
             encoded = canonical_json({"scope": asdict(scope), "slots": slots,
@@ -424,13 +433,15 @@ class PostgreSQLGraphProjector:
         return {**manifest, "stale": stale, "authority": "canonical-fact-projection",
                 "entailment": "asserted-only", "identity_mode": "scope-local-no-merge"}
 
-    @staticmethod
-    def _assertion_result(row: dict[str, Any]) -> dict[str, Any]:
+    def _assertion_result(self, row: dict[str, Any]) -> dict[str, Any]:
         result = {key: value for key, value in row.items() if key not in {"scope_key", "generation_id"}}
         for old, new in (("value_json", "value"), ("qualifiers_json", "qualifiers"), ("evidence_json", "evidence")):
             result[new] = result.pop(old)
         for name in ("valid_from", "valid_to", "recorded_from", "recorded_to"):
             result[name] = iso(result[name]) if result[name] is not None else None
+        if not self.include_future_closures:
+            # Both graph queries select only rows still open at the requested known_at.
+            result["recorded_to"] = None
         return result
 
     def snapshot(

@@ -174,3 +174,11 @@ The offline runner exercises deterministic cases on the synthetic application pa
 One sample submission can prove the application flow, contract validation, graph projection, temporal correction, and feedback routing reproducibly. It cannot establish extraction accuracy across document families, tenant authorization, live API compatibility, or scale. Fault and time variations of that same submission are regression tests, not a representative insurance corpus.
 
 Accept a release in three stages: offline execution, adapter contract checks, and tenant-backed live acceptance. Keep the results separate. See [capabilities](CAPABILITIES.md), [live acceptance](LIVE_ACCEPTANCE.md), and [decisions](DECISIONS.md).
+
+## Submission review and assessment records
+
+Azure Blob Storage holds source candidates, steward-approved guideline editions, workflow events and reviewer attestations under tenant and knowledge-base keys. Submission artifacts add the submission ID. The workflow uses immutable numbered transitions and command bindings. Completion verifies a separate fact approval and its commit receipt. The canonical facts and their revisions remain in HorizonDB. [Review workflow](API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision)
+
+A partial document reader can verify a single original citation. Aggregate evidence products require an explicit submission grant and access to every listed source when the operator enables the document policy. The agent and REST API evaluate the caller's current grants before using retained artifacts. [Authorization and revocation](DOCUMENT_VISIBILITY.md)
+
+An approved withdrawal closes the targeted version on the recording clock. Any surviving business-time slices retain their lineage. The same database transaction writes the command receipt and the outbox event. The worker rebuilds the projection from the approved history. A previously attested assessment can still be verified against the facts and rule available at its recorded cutoff.

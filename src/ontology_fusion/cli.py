@@ -242,6 +242,9 @@ def main(argv=None):
     if args.command in {"create-analyzer", "discover", "fabric-read", "dispatch", "worker-once",
                         "graph-rebuild", "graph-snapshot", "graph-neighbors"} and not args.live:
         p.error(f"{args.command} requires --live and configured existing Azure services")
+    if args.live or args.command == "serve":
+        from .telemetry import configure_telemetry
+        configure_telemetry()
     runtime = create_runtime(args.project, args.data, live=args.live)
     if args.live and args.command not in {"serve", "discover"}:
         principal = restrict_to_release(principal, runtime.release_knowledge_base)
@@ -250,9 +253,7 @@ def main(argv=None):
         if not args.live and args.host not in ("127.0.0.1", "localhost", "::1"):
             p.error("local replay must bind to loopback")
         from .api import create_app
-        from .telemetry import configure_telemetry
         import uvicorn
-        configure_telemetry()
         uvicorn.run(create_app(runtime), host=args.host, port=args.port)
     elif args.command == "create-analyzer":
         principal.require("Knowledge.Ingest", next(iter(principal.knowledge_bases), ""))
@@ -264,7 +265,7 @@ def main(argv=None):
     elif args.command == "fabric-read":
         from .integrations.fabric_sql import FabricSQLReader, sql_connection_factory
         from .integrations.http import azure_token_provider
-        principal.require("Knowledge.Ingest", args.knowledge_base)
+        scoped(principal, args.knowledge_base, args.submission_id, "Knowledge.Ingest")
         reader = FabricSQLReader(sql_connection_factory(os.environ["FABRIC_SQL_SERVER"], os.environ["FABRIC_SQL_DATABASE"], azure_token_provider(azure_credential())))
         snapshot = reader.read_snapshot(principal.tenant_id, args.policy_number, knowledge_base=args.knowledge_base, submission_id=args.submission_id)
         emit(pipe.stage_fabric(principal, args.knowledge_base, args.submission_id, snapshot, json.loads(args.bindings.read_text())))
@@ -279,7 +280,7 @@ def main(argv=None):
         emit(pipe.project(scope, args.valid_at, args.known_at))
     elif args.command == "chat":
         request = ChatRequest.model_validate_json(args.request.read_text())
-        principal.require("Knowledge.Read", request.knowledge_base)
+        scoped(principal, request.knowledge_base, request.submission_id, "Knowledge.Read")
         clients = runtime.iq_clients(os.getenv("ENTRA_API_BEARER_TOKEN", ""), request)
         try:
             emit(asyncio.run(runtime.chat.answer(principal, request, **clients)).model_dump())
@@ -321,7 +322,13 @@ def main(argv=None):
                 with client.get_queue_receiver(queue_name=os.environ["SERVICE_BUS_QUEUE"], receive_mode=ServiceBusReceiveMode.PEEK_LOCK, prefetch_count=0) as receiver:
                     projector = (runtime.graph_projector(scope) if args.projection == "postgres" else
                                  GraphProjector(pipe.store, pipe.replica or pipe.archive, ontology=pipe.bundle.graph))
-                    worker = ProjectionWorker(receiver, projector, authorize_scope=lambda s: s == scope)
+                    def authorized_worker_scope(event_scope):
+                        if event_scope != scope:
+                            return False
+                        scoped(principal, args.knowledge_base, args.submission_id, "Knowledge.Ingest")
+                        return True
+
+                    worker = ProjectionWorker(receiver, projector, authorize_scope=authorized_worker_scope)
                     try:
                         emit(worker.run_once())
                     finally:

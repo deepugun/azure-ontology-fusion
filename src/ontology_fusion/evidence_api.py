@@ -8,7 +8,8 @@ from fastapi import Depends, HTTPException, Path, Query
 from pydantic import Field
 
 from .contracts import Contract, digest, identifier
-from .pipeline import scope_prefix, scoped
+from .document_visibility import evidence_scope
+from .pipeline import scope_prefix
 
 
 MAX_MARKDOWN_CHARS = 2_000_000  # Same code-point limit as grounded_extract.
@@ -75,13 +76,22 @@ def register_evidence(app, runtime, principal):
     def get_document_evidence(knowledge_base: str, submission_id: str, run_id: Sha256,
                               fact_index: Index, evidence_index: Index,
                               query: Annotated[EvidenceQuery, Query()], p=Depends(principal)):
-        scope = scoped(p, knowledge_base, submission_id, "Knowledge.Read")
+        scope, allowed = evidence_scope(p, knowledge_base, submission_id)
         try:
             candidate = runtime.pipeline.candidate(scope, run_id)
         except _missing_artifact_errors():
             raise HTTPException(404, "The extraction run was not found.") from None
         except (ValueError, TypeError, KeyError):
+            if allowed is not None:
+                raise HTTPException(404, "The extraction run was not found.") from None
             raise _mismatch() from None
+        # Verify the archived candidate's scope, integrity and source identity
+        # before exposing even a mismatched-digest or unsupported-kind result.
+        if allowed is not None and (
+            not isinstance(candidate.get("document_id"), str) or candidate["document_id"] not in allowed
+            or "fabric_snapshot_key" in candidate or "feedback_id" in candidate
+        ):
+            raise HTTPException(404, "The extraction run was not found.")
         if candidate.get("candidate_sha256") != query.candidate_sha256 or candidate.get("run_id") != run_id:
             raise _mismatch()
         if "fabric_snapshot_key" in candidate or "feedback_id" in candidate:

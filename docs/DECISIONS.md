@@ -119,3 +119,13 @@ Workers, migrations and traffic promotion use operator identities. Ontology publ
 3. Score a candidate deployment separately through APIM using approved synthetic cases and the release digest. An authorized human team reviews broader model behavior and tenant controls before rollout.
 
 The evaluation runner is an operator tool. It calls the existing public operations, and its offline and tenant reports identify which environment was exercised. [Design procedure](API_DESIGN.md) · [Evaluation procedure](evals/API_EVALUATION.md)
+
+## ADR 017 — Document grants for mixed submission results
+
+Many approved facts, archived answers and graph edges combine evidence from several sources. The application requires an explicit submission grant and access to every listed document before returning these results or changing the submission. Only the pinned original-document citation reader can provide an excerpt to a reader with partial access. This keeps document provenance checks at the application boundary, including the path to cached results. The operator owns the trusted access policy across serving instances. [Document visibility](DOCUMENT_VISIBILITY.md)
+
+## ADR 018 — Bind a review to an immutable candidate, rule and historical fact set
+
+A submission review event carries the actor, role, prior version and exact candidate digest. Review completion links the independent canonical commit. A guideline attestation carries a separate authority, both query times, the rule and basis hashes, and the evidence returned at approval. Immutable archive writes make a retry recover the original record. The fact withdrawal itself belongs in the canonical transaction so the reviewed decision, closing interval and projection event succeed together.
+
+The fixed stages and one GL rule keep the review path inspectable through APIM. Teams can supply a formally approved USD threshold and its applicability interval. Introducing another rule family requires a versioned evaluator and replay fixtures. [Review procedure](API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision)

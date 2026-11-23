@@ -8,7 +8,7 @@ mix old and new assertions, so ``default_union`` is intentionally false.
 
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 from hashlib import sha256
 from typing import Iterable
@@ -99,7 +99,7 @@ def build_dataset(scope: Scope, versions: Iterable[FactVersion], ontology: Graph
 
 
 def snapshot_graph(scope: Scope, versions: Iterable[FactVersion], *, valid_at: datetime | str,
-                   known_at: datetime | str, ontology: Graph | None = None) -> Graph:
+                   known_at: datetime | str, ontology: Graph | None = None, include_future_closures: bool = True) -> Graph:
     valid, known = utc(valid_at), utc(known_at)
     graph = Graph(identifier=URIRef(_root(scope) + ":snapshot"))
     graph.bind("fusion", FUSION)
@@ -115,5 +115,5 @@ def snapshot_graph(scope: Scope, versions: Iterable[FactVersion], *, valid_at: d
             if version.slot.key in seen_slots:
                 raise ValueError("Overlapping canonical versions for one slot at requested times")
             seen_slots.add(version.slot.key)
-            _add_version(graph, scope, version)
+            _add_version(graph, scope, version if include_future_closures else replace(version, recorded_to=None))
     return graph

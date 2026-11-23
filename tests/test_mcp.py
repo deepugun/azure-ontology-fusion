@@ -8,9 +8,11 @@ import unittest
 from unittest.mock import Mock, patch
 
 import httpx
+from fastapi.testclient import TestClient
 
 from mcp.shared.memory import create_connected_server_and_client_session
 
+from ontology_fusion.api import create_app
 from ontology_fusion.auth import demo_principal
 from ontology_fusion.contracts import ReviewRecord
 from ontology_fusion.mcp_server import build_server, EntraMCPVerifier
@@ -19,6 +21,9 @@ from ontology_fusion.runtime import create_runtime
 from ontology_fusion.temporal import Scope
 import test_application as application_tests
 from test_application import PROJECT, SAMPLE, request
+
+
+CORE_READS = {"get_ontology", "query_facts", "search_approved_evidence", "assess_published_gl_guideline"}
 
 
 def payload(result):
@@ -50,7 +55,7 @@ class MCPProtocolTests(unittest.IsolatedAsyncioTestCase):
     async def test_tools_list_and_calls_retrieve_the_same_ontology_and_temporal_store(self):
         async with create_connected_server_and_client_session(self.server) as client:
             listing = await client.list_tools()
-            self.assertEqual({t.name for t in listing.tools}, {"get_ontology", "query_facts", "ask_knowledge", "submit_feedback"})
+            self.assertEqual({t.name for t in listing.tools}, CORE_READS | {"ask_knowledge", "submit_feedback"})
             ontology = payload(await client.call_tool("get_ontology", {"knowledge_base": "insurance"}))
             self.assertEqual(ontology["sha256"], self.runtime.pipeline.bundle.sha256)
             result = payload(await client.call_tool("query_facts", {
@@ -100,17 +105,75 @@ class MCPProtocolTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaisesRegex(ValueError, "FUSION_MCP_ACCESS"):
                     build_server(self.runtime)
 
-    async def test_read_only_local_profile_exposes_only_ontology_and_facts(self):
+    async def test_read_only_local_profile_exposes_all_scoped_read_tools(self):
         with patch.dict(os.environ, {"FUSION_MCP_ACCESS": "read-only"}):
             server = build_server(self.runtime)
         async with create_connected_server_and_client_session(server) as client:
             listing = await client.list_tools()
-            self.assertEqual({t.name for t in listing.tools}, {"get_ontology", "query_facts"})
+            self.assertEqual({t.name for t in listing.tools}, CORE_READS)
             self.assertTrue(all(t.annotations.readOnlyHint for t in listing.tools))
             result = payload(await client.call_tool("query_facts", {
                 "knowledge_base": "insurance", "submission_id": "submission-001",
                 "valid_at": "2026-08-01T00:00:00Z", "known_at": "2026-11-10T00:00:00Z"}))
             self.assertEqual(len(result["facts"]), 13)
+
+    async def test_read_only_search_and_pinned_guideline_match_rest_without_side_effects(self):
+        with patch.dict(os.environ, {"FUSION_MCP_ACCESS": "read-only"}):
+            server = build_server(self.runtime)
+        args = {"knowledge_base": "insurance", "submission_id": "submission-001"}
+        times = {"valid_at": "2026-08-01T00:00:00Z", "known_at": "2026-11-20T00:00:00Z"}
+        scope = Scope("demo-tenant", "insurance", "submission-001")
+        pipe = self.runtime.pipeline
+        root = next(f.slot.subject for f in pipe.store.history(scope) if f.slot.predicate.endswith("/PolicyNumber"))
+        search = {"query": "each occurrence limit", "root_subject": root, "limit": 1, **times}
+        base = "/knowledge/insurance/submissions/submission-001"
+        catalog = "/knowledge/insurance/guidelines/gl-minimum-limit"
+        definition = {"policy_reference": "synthetic-threshold-for-MCP-test", "policy_version": "v1",
+                      "minimum_usd": "2500000.00", "valid_from": "2026-07-01T00:00:00Z"}
+        with TestClient(create_app(self.runtime)) as rest:
+            draft = rest.post(catalog + "/preview", json=definition)
+            draft.raise_for_status()
+            release = rest.post(catalog + "/releases", json={
+                "definition": definition, "expected_definition_sha256": draft.json()["definition_sha256"],
+                "rationale": "Reviewed synthetic threshold for this protocol comparison."})
+            release.raise_for_status()
+            pin = release.json()["guideline_sha256"]
+            expected_search = rest.post(base + "/evidence/search", json=search)
+            expected_assessment = rest.post(base + "/assessments/gl-guidelines/" + pin, json=times)
+            expected_search.raise_for_status()
+            expected_assessment.raise_for_status()
+        async with create_connected_server_and_client_session(server) as client:
+            with (patch.object(pipe.archive, "put_immutable") as archive_write,
+                  patch.object(pipe.store, "commit_many") as commit,
+                  patch.object(self.runtime, "iq_clients") as iq, patch.object(pipe, "model") as model):
+                found = payload(await client.call_tool("search_approved_evidence", args | {"request": search}))
+                self.assertEqual(found, expected_search.json())
+                self.assertEqual(len(found["hits"]), 1)
+                self.assertEqual(found["hits"][0]["via_relationship"]["slot"]["subject"], root)
+                assessment = payload(await client.call_tool("assess_published_gl_guideline", args | {
+                    "guideline_sha256": pin, "times": times}))
+                self.assertEqual(assessment, expected_assessment.json())
+                self.assertEqual(assessment["rule"]["guideline_sha256"], pin)
+                self.assertEqual((assessment["outcome"], assessment["observed_usd"]), ("below_minimum", "2000000.00"))
+                for bad_input in ({"limit": 11}, {"query": "!"}, {"root_subject": "invalid"}):
+                    result = await client.call_tool("search_approved_evidence", args | {"request": search | bad_input})
+                    self.assertTrue(result.isError)
+                for invalid_pin in ("0" * 64, "../invalid"):
+                    result = await client.call_tool("assess_published_gl_guideline", args | {
+                        "guideline_sha256": invalid_pin, "times": times})
+                    self.assertTrue(result.isError)
+                earlier = times | {"known_at": "2026-10-01T00:00:00Z"}
+                result = await client.call_tool("assess_published_gl_guideline", args | {
+                    "guideline_sha256": pin, "times": earlier})
+                self.assertTrue(result.isError)
+                with patch.object(pipe.store, "as_of_predicates", side_effect=RuntimeError("private DB detail")):
+                    result = await client.call_tool("search_approved_evidence", args | {"request": search})
+                    self.assertTrue(result.isError)
+                    self.assertNotIn("private DB detail", result.content[0].text)
+                archive_write.assert_not_called()
+                commit.assert_not_called()
+                iq.assert_not_called()
+                self.assertEqual(model.mock_calls, [])
 
     async def test_read_only_http_registers_only_scoped_reads_and_rejects_unlisted_calls(self):
         auth = application_tests.AuthenticationTests()
@@ -131,7 +194,7 @@ class MCPProtocolTests(unittest.IsolatedAsyncioTestCase):
             client.headers["Authorization"] = "Bearer " + auth.token()
             tools = (await client.post("/mcp", json=listing)).json()["result"]["tools"]
             self.assertEqual({t["name"] for t in tools},
-                             {"get_ontology", "query_facts", "graph_snapshot", "graph_neighbors"})
+                             CORE_READS | {"graph_snapshot", "graph_neighbors"})
             self.assertTrue(all(t["annotations"]["readOnlyHint"] for t in tools))
 
             async def call(name, arguments):

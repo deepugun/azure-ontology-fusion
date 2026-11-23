@@ -48,7 +48,8 @@ class Runtime:
             raise ValueError("PostgreSQL graph operations require a configured PostgreSQL connection")
         from .postgres_graph import PostgreSQLGraphProjector
         return PostgreSQLGraphProjector(self.postgres_connection_factory, self.pipeline.bundle,
-                                        authorize_scope=lambda candidate: candidate == authorized_scope)
+                                        authorize_scope=lambda candidate: candidate == authorized_scope,
+                                        include_future_closures=False)
 
     def iq_clients(self, api_token: str, request) -> dict:
         clients = {}

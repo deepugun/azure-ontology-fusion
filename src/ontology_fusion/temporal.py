@@ -177,6 +177,21 @@ class FactVersion:
         return result
 
 
+def slot_change_times(versions: Collection[FactVersion]) -> list[datetime]:
+    """Each scoped slot commit has one distinct recorded instant, including close-only retractions."""
+    return sorted({instant for fact in versions for instant in (fact.recorded_from, fact.recorded_to)
+                   if instant is not None})
+
+
+def _retraction_interval(row, valid_from: str | None, valid_to: str | None):
+    start = iso(valid_from) if valid_from is not None else row["valid_from"]
+    end = iso(valid_to) if valid_to is not None else row["valid_to"]
+    if (start < row["valid_from"] or (end is not None and end <= start)
+            or (row["valid_to"] is not None and (end is None or end > row["valid_to"]))):
+        raise ValueError("Retraction must lie inside the selected version's valid interval")
+    return start, end
+
+
 @dataclass(frozen=True)
 class CommitResult:
     revision: int
@@ -298,6 +313,108 @@ class _FactStore:
                                  (scope.key, slot.key)).fetchone()
             return int(row[0]) if row else 0
 
+    def _version_row(self, cursor, scope: Scope, version_id: str):
+        rows = _rows(cursor.execute(
+            f"""SELECT v.*,s.slot_json,s.revision AS slot_revision,s.latest_recorded
+                FROM {self._table('versions')} v JOIN {self._table('slots')} s
+                ON s.scope_key=v.scope_key AND s.slot_key=v.slot_key WHERE v.scope_key=? AND v.version_id=?""",
+            (scope.key, version_id)))
+        if not rows:
+            raise FileNotFoundError("Fact version was not found in this submission")
+        return rows[0]
+
+    def _retraction_target(self, cursor, scope: Scope, version_id: str):
+        row = self._version_row(cursor, scope, version_id)
+        if row["recorded_to"] is not None:
+            raise TemporalConflict("The target fact version has already closed")
+        version_sha = sha256(canonical_json(self._version(scope, row).to_dict()).encode()).hexdigest()
+        target = {"version_id": version_id, "version_sha256": version_sha, "slot_key": row["slot_key"],
+                  "expected_revision": int(row["slot_revision"]), "ontology_version": row["ontology_version"]}
+        return row, target
+
+    def reviewed_fact(self, scope: Scope, target: dict) -> dict:
+        """Reconstruct the precise fact as pinned when the target was still open."""
+        with self._session(scope=scope) as cursor:
+            row = self._version_row(cursor, scope, target["version_id"])
+        fact = replace(self._version(scope, row), recorded_to=None).to_dict()
+        if sha256(canonical_json(fact).encode()).hexdigest() != target["version_sha256"]:
+            raise TemporalConflict("The fact no longer matches the reviewed target digest")
+        return fact
+
+    def plan_retraction(self, scope: Scope, version_id: str, *, valid_from: str | None,
+                        valid_to: str | None) -> dict:
+        with self._session(scope=scope) as cursor:
+            row, target = self._retraction_target(cursor, scope, version_id)
+            start, end = _retraction_interval(row, valid_from, valid_to)
+            return {**target, "valid_from": start, "valid_to": end}
+
+    def retraction_decision(self, scope: Scope, proposal_sha256: str):
+        with self._session(scope=scope) as cursor:
+            row = cursor.execute(f"SELECT result_json FROM {self._table('commands')} WHERE scope_key=? AND command_id=?",
+                                 (scope.key, "retract:" + proposal_sha256)).fetchone()
+            return json.loads(row[0])["receipt"] if row else None
+
+    def review_retraction(self, scope: Scope, proposal: dict, *, decision: str, rationale: str, reviewer: str,
+                          serving_ontology_sha256: str, clock: Callable[[], datetime | str]) -> dict:
+        """Record one immutable decision and, on approval, close only its reviewed target interval."""
+        proposal_sha = sha256(canonical_json(proposal).encode()).hexdigest()
+        if (decision not in {"approve", "reject"} or not reviewer.strip() or not rationale.strip()
+                or not proposal["reason"].strip() or proposal["scope"] != asdict(scope)):
+            raise ValueError("Invalid scoped retraction decision")
+        command = "retract:" + proposal_sha
+        review = {"proposal_sha256": proposal_sha, "decision": decision, "rationale": rationale, "reviewer": reviewer}
+        payload_hash = sha256(canonical_json(review).encode()).hexdigest()
+        with self._session(scope=scope, write=True) as cursor:
+            previous = cursor.execute(
+                f"SELECT payload_hash,result_json FROM {self._table('commands')} WHERE scope_key=? AND command_id=?",
+                (scope.key, command)).fetchone()
+            if previous:
+                if previous[0] != payload_hash:
+                    raise IdempotencyConflict("This proposal already has a different decision")
+                return json.loads(previous[1])["receipt"]
+            if proposal["ontology_sha256"] != serving_ontology_sha256:
+                raise TemporalConflict("The serving ontology has changed since this retraction was proposed")
+            recorded = iso(clock())
+            target = proposal["target"]
+            version_id = target["version_id"]
+            receipt = {"status": "rejected", "proposal_sha256": proposal_sha, "version_id": version_id,
+                       "recorded_at": recorded, "revision": None, "retained_version_ids": [], "event_id": None,
+                       "reviewer": reviewer, "rationale": rationale}
+            if decision == "approve":
+                row, actual = self._retraction_target(cursor, scope, version_id)
+                if any(target.get(key) != value for key, value in actual.items()) or recorded <= row["latest_recorded"]:
+                    raise TemporalConflict("The reviewed target or slot revision changed, or the clock has not advanced")
+                start, end = _retraction_interval(row, target["valid_from"], target["valid_to"])
+                slot_key, revision = actual["slot_key"], actual["expected_revision"] + 1
+                cursor.execute(f"UPDATE {self._table('versions')} SET recorded_to=? WHERE scope_key=? AND version_id=?",
+                               (recorded, scope.key, version_id))
+                cursor.execute(f"UPDATE {self._table('slots')} SET revision=?,latest_recorded=? WHERE scope_key=? AND slot_key=?",
+                               (revision, recorded, scope.key, slot_key))
+                retained = []
+                intervals = []
+                if row["valid_from"] < start:
+                    intervals.append(("left", row["valid_from"], start))
+                if end is not None and (row["valid_to"] is None or end < row["valid_to"]):
+                    intervals.append(("right", end, row["valid_to"]))
+                for side, left, right in intervals:
+                    child_id = str(uuid5(NAMESPACE_URL, canonical_json([scope.key, command, side])))
+                    cursor.execute(f"""INSERT INTO {self._table('versions')}
+                        (version_id,scope_key,slot_key,value_json,valid_from,valid_to,recorded_from,recorded_to,
+                         evidence_json,ontology_version,revision,derived_from) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                        (child_id, scope.key, slot_key, row["value_json"], left, right, recorded, None,
+                         row["evidence_json"], row["ontology_version"], revision, version_id))
+                    retained.append(child_id)
+                event_id = str(uuid5(NAMESPACE_URL, canonical_json([scope.key, command, "event"])))
+                event = {"type": "FactRetracted", "scope": asdict(scope), "slot_key": slot_key, "revision": revision,
+                         "closed_version_ids": [version_id], "created_version_ids": retained}
+                cursor.execute(f"INSERT INTO {self._table('outbox')} (event_id,scope_key,payload_json,created_at,delivered_at) VALUES (?,?,?,?,?)",
+                               (event_id, scope.key, canonical_json(event), recorded, None))
+                receipt.update(status="retracted", revision=revision, retained_version_ids=retained, event_id=event_id)
+            audit = {"proposal": proposal, "review": review, "receipt": receipt}
+            cursor.execute(f"INSERT INTO {self._table('commands')} (scope_key,command_id,payload_hash,result_json) VALUES (?,?,?,?)",
+                           (scope.key, command, payload_hash, canonical_json(audit)))
+            return receipt
+
     def commit(self, scope: Scope, fact: FactInput, *, recorded_at: datetime | str,
                command_id: str, expected_revision: int) -> CommitResult:
         """Atomically replace a valid-time slice and append an outbox event.
@@ -417,7 +534,10 @@ class _FactStore:
                 f"SELECT v.*,s.slot_json FROM {self._table('versions')} v JOIN {self._table('slots')} s ON s.scope_key=v.scope_key AND s.slot_key=v.slot_key WHERE v.scope_key=? AND v.valid_from<=? AND (v.valid_to IS NULL OR ?<v.valid_to) AND v.recorded_from<=? AND (v.recorded_to IS NULL OR ?<v.recorded_to) ORDER BY v.slot_key",
                 (scope.key, valid, valid, known, known)))
             versions = [self._version(scope, row) for row in result]
-            return [v for v in versions if subject is None or v.slot.subject == subject]
+            # A point-in-time response must not disclose a correction or retraction
+            # recorded after the caller's selected historical knowledge boundary.
+            return [replace(v, recorded_to=None) if v.recorded_to is not None else v
+                    for v in versions if subject is None or v.slot.subject == subject]
 
     def entity_versions(self, scope: Scope, subject: str, *, known_at: str, valid_at: str | None = None,
                         compare_with: tuple[str, str] | None = None, predicate: str | None = None,

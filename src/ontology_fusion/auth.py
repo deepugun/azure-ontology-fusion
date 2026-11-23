@@ -8,6 +8,7 @@ import re
 import jwt
 
 from .contracts import Principal
+from .document_visibility import load_document_access
 
 
 class EntraVerifier:
@@ -46,6 +47,7 @@ def restrict_to_release(principal: Principal, knowledge_base: str | None) -> Pri
 
 
 def verifier_from_env() -> EntraVerifier:
+    load_document_access()
     return EntraVerifier(os.environ["ENTRA_TENANT_ID"], os.environ["ENTRA_API_AUDIENCE"],
                          json.loads(os.environ["KNOWLEDGE_ACCESS_JSON"]))
 

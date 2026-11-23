@@ -66,3 +66,22 @@ For Fabric, distinguish raw artifact publication, Delta table promotion, ontolog
 Track ingestion failures, blocked candidates, review age, stale-write conflicts, outbox age, projection failures, provider latency, and unavailable chat sources. Inspect content-free correlation metadata before enabling more intrusive diagnostics. Confirm retention and restore behavior for the actual stores.
 
 Future automated research should produce tested PRs. Follow [DOT_MAINTENANCE.md](DOT_MAINTENANCE.md); no recurring job is currently enabled by this codebase.
+
+## Trace a submission across Azure services
+
+1. Configure `APPLICATIONINSIGHTS_CONNECTION_STRING` on the API revision, MCP revision and each dispatch/projection worker process. Each process initializes the exporter once. Set the `ontology_fusion` logger to INFO if an existing logging policy raises its threshold. Use a new process to change the destination.
+2. Submit an approved synthetic operation through the gateway. Record the UTC window and serving revision. Use a scoped MCP read, dispatch a committed event and let its authorized worker process it. A successful empty poll finishes normally, so inspect the worker settlement counts and the active projection before declaring delivery successful.
+3. In the workspace associated with Application Insights, use the query below to locate stages. The API also emits `api_request` with a registered operation name, HTTP status and elapsed milliseconds. MCP emits `mcp.<registered_tool>`. A projection attempt appears as `worker.project` within `worker.poll`. Stage failures include the exception class. Check deployment sampling, export delay and logger level when a record is missing.
+
+   ```kusto
+   AppTraces
+   | where TimeGenerated > ago(30m)
+   | where Message in ("stage_completed", "stage_failed", "api_request")
+   | extend stage = tostring(Properties["stage"]), endpoint = tostring(Properties["operation"])
+   | project TimeGenerated, OperationId, Message, stage, endpoint,
+             status = Properties["status_code"], error = Properties["error_class"]
+   | order by TimeGenerated desc
+   ```
+
+4. Inspect records for the synthetic request. The application’s stage instrumentation uses fixed operation names and error classes. Check gateway, SDK auto-instrumentation and Container Apps console routing separately for their own attributes and retention. Confirm the app trace excludes prompt text, document passages, bearer tokens and query payloads.
+5. Look up the scoped run, review, commit and answer records in Blob/ADLS and reconcile approved versions and transactional outbox rows in PostgreSQL. The answer receipt carries identifiers and hashes. The separate governance ledger records operations explicitly written to it. Purview lineage export and independent immutable anchoring require tenant integration. Preserve the observed timestamps, revision and receipt references in the acceptance record. [Tenant acceptance](LIVE_ACCEPTANCE.md) · [Database resource logs](HORIZONDB_MIGRATION.md#verify-ongoing-recovery-and-operations)

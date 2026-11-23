@@ -1,5 +1,6 @@
 """Check the Fusion feature comparison against local evidence and an optional Nebula checkout."""
 import argparse
+from collections import Counter
 from pathlib import Path
 import re
 import subprocess
@@ -26,6 +27,7 @@ def comparison(root, errors):
     pin = match[1]
     prefix = REPO_URL + pin + "/"
     rows = {}
+    coverage = Counter()
     section = None
     for number, line in enumerate(body.splitlines(), 1):
         if line.startswith("#"):
@@ -42,6 +44,7 @@ def comparison(root, errors):
         if identifier in rows:
             errors.append(f"{identifier}: duplicate comparison row.")
         status = cells[2]
+        coverage[cells[3]] += 1
         if status != section:
             errors.append(f"{identifier}: row status {status!r} differs from section {section!r}.")
         path = url.removeprefix(prefix)
@@ -59,6 +62,10 @@ def comparison(root, errors):
     count = re.search(r"\*\*(\d+) registered features\*\*", body)
     if not rows or not count or int(count[1]) != len(rows):
         errors.append(f"Comparison summary must match the {len(rows)} distinct feature rows.")
+    categories = ("Partial", "Qualification", "Different design", "Open")
+    summary = "| Fusion coverage | " + " | ".join(str(coverage[c]) for c in categories) + " |"
+    if set(coverage) - set(categories) or summary not in body.splitlines():
+        errors.append("Fusion coverage summary must match the per-feature evidence classifications.")
     return pin, rows
 
 

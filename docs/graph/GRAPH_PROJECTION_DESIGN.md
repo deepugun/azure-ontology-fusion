@@ -432,7 +432,7 @@ Relationship retraction is a high-priority next canonical feature, ahead of addi
 - Evidence and intermediate path nodes require the same authorization as final output.
 - Feedback remains a proposal and never directly mutates graph or canonical facts.
 
-Current application authorization primarily scopes tenant and knowledge-base roles; finer source/document ACLs are a deployment and application extension. Do not claim that graph RLS supplies delegated Work IQ trimming.
+The application checks tenant and knowledge-base roles and supports a document grants file. A graph read requires submission access and visibility of every listed document when that file is active. PostgreSQL RLS scopes graph rows independently. Work IQ uses the caller’s delegated identity for its own service checks. [Document visibility](../DOCUMENT_VISIBILITY.md)
 
 ### 14.2 Row security
 

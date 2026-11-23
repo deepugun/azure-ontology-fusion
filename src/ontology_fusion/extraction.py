@@ -6,10 +6,12 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Protocol
 
+from rdflib import XSD
 from jsonschema import validate as validate_json
 
-from .contracts import ConceptProposal, Extraction, FieldObservation, digest
+from .contracts import ConceptProposal, Extraction, FieldBinding, FieldObservation, digest
 from .ontology import OntologyBundle
+from .temporal import FactVersion
 
 
 class JSONModel(Protocol):
@@ -44,6 +46,19 @@ def validate_lexical(value: str, datatype: str):
     elif datatype == "date":
         date.fromisoformat(value)
 
+
+def matches_field(fact: FactVersion, binding: FieldBinding) -> bool:
+    if (fact.slot.object_entity is not None or fact.slot.qualifiers != binding.qualifiers
+            or not isinstance(fact.value, dict) or fact.value.get("datatype") != str(XSD[binding.datatype])):
+        return False
+    value = fact.value.get("value")
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        validate_lexical(value, binding.datatype)
+    except ValueError:
+        return False
+    return True
 
 def grounded_extract(model: JSONModel, markdown: str, source: bytes,
                      document_id: str, bundle: OntologyBundle) -> Extraction:

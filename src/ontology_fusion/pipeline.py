@@ -13,6 +13,7 @@ from .contracts import Extraction, FieldObservation, Principal, ReviewRecord, di
 from .extraction import grounded_extract, recover_missing_fields, validate_lexical
 from .graph import build_dataset, snapshot_graph
 from .integrations.http import IntegrationError
+from .document_visibility import scoped
 from .ontology import OntologyBundle, canonical_ttl
 from .temporal import Evidence, FactInput, FactSlot, Scope, iso, utc
 from .telemetry import traced
@@ -20,11 +21,6 @@ from .telemetry import traced
 
 def scope_prefix(scope: Scope) -> str:
     return f"tenants/{identifier(scope.tenant_id)}/knowledge/{identifier(scope.knowledge_base_id)}/submissions/{identifier(scope.submission_id)}"
-
-
-def scoped(principal: Principal, knowledge_base: str, submission_id: str, role: str) -> Scope:
-    principal.require(role, knowledge_base)
-    return Scope(principal.tenant_id, identifier(knowledge_base), identifier(submission_id))
 
 
 def read_optional(archive: Archive, key: str):
@@ -131,8 +127,7 @@ class Pipeline:
     @traced("document.stage")
     def stage(self, principal: Principal, knowledge_base: str, submission_id: str, document_id: str,
               content: bytes, content_type: str) -> dict:
-        scope = scoped(principal, knowledge_base, submission_id, "Knowledge.Ingest")
-        identifier(document_id)
+        scope = scoped(principal, knowledge_base, submission_id, "Knowledge.Ingest", document_id=document_id)
         if not content or len(content) > 25 * 1024 * 1024:
             raise ValueError("document must contain 1 byte to 25 MiB")
         source_sha = digest(content)
@@ -334,14 +329,17 @@ class Pipeline:
     def project(self, scope: Scope, valid_at: str, known_at: str) -> dict:
         history = self.store.history(scope)
         dataset = build_dataset(scope, history, self.bundle.graph)
-        snapshot = snapshot_graph(scope, history, valid_at=valid_at, known_at=known_at, ontology=self.bundle.graph)
+        snapshot = snapshot_graph(scope, history, valid_at=valid_at, known_at=known_at, ontology=self.bundle.graph,
+                                  include_future_closures=False)
         version = digest([self.bundle.sha256, [v.to_dict() for v in history]])
         base = f"{scope_prefix(scope)}/graph/{version}"
         # Canonical N-Quads are deterministic even if RDFlib serializes graph order differently.
         from .worker import canonical_nquads
         nq = canonical_nquads(dataset)
         self.archive.put_immutable(base + "/history.nq", nq, "application/n-quads")
-        snapshot_key = base + "/" + digest([valid_at, known_at]) + ".ttl"
+        # Previously published diagnostic snapshots may contain later closure metadata.
+        # Keep their immutable paths distinct from exports that show only what was then known.
+        snapshot_key = base + "/" + digest(["as-known-v2", valid_at, known_at]) + ".ttl"
         self.archive.put_immutable(snapshot_key, canonical_ttl(snapshot).encode(), "text/turtle")
         if self.replica:
             self.replica.put_immutable(base + "/history.nq", nq, "application/n-quads")

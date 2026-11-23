@@ -10,7 +10,7 @@ From the repository root, activate the [Python 3.12 project environment](../ONTO
 python scripts/evaluate_api.py --output .local/evals/report.json
 ```
 
-Inspect the counts for `chat_quality`, `defensive_assurance` and `policy_evidence`, then review each failing case. Every case must pass. The command exits with 0 for a pass and 1 for a failed evaluation. A setup failure has a failed case entry. CI archives `api-evaluation.json` in `single-submission-validation`.
+Inspect the counts for `chat_quality`, `defensive_assurance`, `policy_evidence` and `governed_review`, then review each failing case. Every case must pass. The command exits with 0 for a pass and 1 for a failed evaluation. A setup failure has a failed case entry. CI archives `api-evaluation.json` in `single-submission-validation`.
 
 ```bash
 jq '{status, suites: [.suites[] | {suite, passed, total, failed: [.cases[] | select(.passed == false)]}]}' \
@@ -22,6 +22,8 @@ Expected-denial scenarios can emit `stage_failed` from the application logger. U
 The defensive assurance suite reports nine cases. AS-001 through AS-008 cover authentication, KB access, exact evidence spans, role and digest checks on approval, committed fact versions, tenant isolation and public-query privacy. AS-009 adds a harmless layout instruction to a copy of the same submission. The fixture records where the line appears in the extraction prompt, compares the approved fields with the original and checks for any public retrieval triggered by the note. This verifies prompt construction and application behavior with deterministic extraction. The staging assessment evaluates the deployed model and its configured tools. [Human red-team gate](RED_TEAM_CASES.md)
 
 The `policy_evidence` suite adds 12 HTTP checks on the same submission. Its labels come from the original Markdown, expected fields and endorsement clause. At a fixed August business date, the policy question must return USD 2 million before the endorsement was recorded and USD 3 million afterward, with the exact source locator. At a March business date the answer stays USD 2 million. The hypothetical USD 2.5 million minimum therefore returns below, meets and below across those coordinates. The evaluator checks rule version 2 and the approved policy-to-coverage relationship behind the cited limit. Before the first approval, both operations must withhold a value. The remaining checks verify the original quote and eight characters of surrounding context on each available side, reject an incorrect candidate digest, read entity history without exposing the future correction and compare the two approved fact versions. [Evaluation implementation](../../src/ontology_fusion/policy_evals.py) · [Regression tests](../../tests/test_api_evals.py)
+
+The `governed_review` suite checks the same submission across eight points in one review. It detects an unverified form, identifies the competing $2M and $3M claims, enforces the publication date of a scoped rule, verifies its assessment, checks the highest-ranked evidence and graph edge, repeats approval, withdraws the supporting limit and replays the earlier decision. [Scoring implementation](../../src/ontology_fusion/review_evals.py)
 
 ## 2. Establish the expected answers for the tenant
 

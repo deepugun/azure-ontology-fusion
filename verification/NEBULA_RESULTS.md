@@ -8,6 +8,8 @@ Both products answered all 63 time-coordinate queries correctly on separate Post
 
 Repeating an accepted operation showed a difference. On Fusion's candidate approval endpoint, replaying the same approval returned the original 13 version IDs and created zero additional events. On Nebula's individual fact-commit endpoint, repeating an initial proposal created one additional version and event. These operations differ in granularity. This result describes those two paths at the pinned revisions. It does not establish relative speed, extraction accuracy or the behavior of every commit path. [Inputs, routes and reproduction](nebula/README.md) · [Row-level results](nebula/results.json)
 
+On November 23, 2026, the governed-evidence candidate based on `6989cbd` reproduced every saved temporal result against the same Nebula revision and PostgreSQL image. A separate check of Fusion’s public facts response inspected all 48 returned values. For 28 of them, the stored version closed after the requested recording time. The API returned `recorded_to: null` in every case, preserving what the caller could have known at that instant. [Matched fixture and reproduction](nebula/README.md) · [Historical withdrawal test](../tests/test_retractions.py)
+
 ## Fusion workflow checks
 
 Run `python scripts/verify.py --output .local/nebula-review` with Python 3.12 and `FUSION_TEST_POSTGRES_DSN` pointing to a disposable PostgreSQL 17 database with migration 002 applied. Run `python scripts/export_openapi.py --check` to verify the published REST contract.
