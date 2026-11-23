@@ -24,7 +24,9 @@ The local demo uses explicit service substitutes. It should produce the sample's
 
 Use the supplied environment template. Run application acceptance through the [REST workflow](API_WORKFLOW.md) and the public [MCP resource](APIM_MCP.md). Check that the public client network cannot reach either backend origin. Use `ontology-fusion --help` for operator commands. The exact environment variable names and CLI flags are defined by the code, not by copied snippets from older documentation.
 
-Required dependencies vary by the path being tested: existing Content Understanding and model resources, object storage, PostgreSQL and psycopg, approved Fabric items/mappings, Service Bus, and optional IQ services. Delegated paths require a user identity and consent; an app-only token cannot stand in for the user.
+For live canonical storage, set `FUSION_DATABASE_TARGET=horizondb` and configure the HorizonDB primary endpoint. Record the cluster region, PostgreSQL major version and preflight result. PostgreSQL 17 is the GA target. Microsoft lists PostgreSQL 18 in preview. Use the migration guide for connection settings and the rehearsal before changing the serving revision. [HorizonDB migration](HORIZONDB_MIGRATION.md) · [Microsoft version policy](https://learn.microsoft.com/en-us/azure/horizondb/overview/version-policy)
+
+Other dependencies vary with the path under test and include Content Understanding, the model deployment, object storage, Fabric items and mappings, Service Bus and IQ services. Delegated retrieval requires a user identity and consent.
 
 Run each setup command with `--help` before use. Analyzer configuration and application SQL schema setup are application changes; they are not resource deployment. Record the target database/schema and analyzer identity in the acceptance record.
 
@@ -102,7 +104,9 @@ Ontology release/digest:
 Content Understanding live: PASS / FAIL / NOT RUN
 Azure OpenAI live: PASS / FAIL / NOT RUN
 Blob/OneLake persistence: PASS / FAIL / NOT RUN
-PostgreSQL temporal/concurrency: PASS / FAIL / NOT RUN
+HorizonDB cluster region / PostgreSQL major version / preflight result:
+HorizonDB temporal queries, concurrency and outbox: PASS / FAIL / NOT RUN
+HorizonDB failover / restore rehearsal and evidence: PASS / FAIL / NOT RUN
 Fabric table/binding/graph: PASS / FAIL / NOT RUN
 Work IQ delegated retrieval: PASS / FAIL / NOT RUN
 Web IQ retrieval: PASS / FAIL / NOT RUN

@@ -1,6 +1,8 @@
 # Deploy the live API to Azure Container Apps
 
-This runbook updates one **existing** Container App with HTTPS ingress, an existing Azure Container Registry (ACR), managed identity, Key Vault, Blob container, Azure Database for PostgreSQL, Content Understanding analyzer and Azure OpenAI deployment. It assumes Bash, Python 3, jq, Docker Buildx, Azure CLI with the Container Apps extension, and access to the existing deployment definition. Run commands from the repository root in your release environment.
+This runbook updates one **existing** Container App with HTTPS ingress, an existing Azure Container Registry (ACR), managed identity, Key Vault, Blob container, Azure HorizonDB writer, Content Understanding analyzer and Azure OpenAI deployment. It assumes Bash, Python 3, jq, Docker Buildx, Azure CLI with the Container Apps extension, and access to the existing deployment definition. Run commands from the repository root in your release environment.
+
+For a new database or a move from an existing PostgreSQL writer, complete the database preparation and cutover gates first. PostgreSQL 17 is the HorizonDB production target. [HorizonDB migration and recovery](HORIZONDB_MIGRATION.md)
 
 Azure API Management is the client entry point. Restrict both REST and MCP origins to the gateway network and approved operations sources. Use the private origin hostname for revision checks from that network. After promotion, repeat the authenticated release check through the gateway. [REST gateway deployment](APIM_DEPLOYMENT.md) · [MCP gateway deployment](APIM_MCP.md)
 
@@ -31,10 +33,10 @@ az containerapp ingress traffic set -g "$RG" -n "$APP" --revision-weight "$OLD=1
 | Container App user-assigned identity | Pull the image from ACR. Use `AcrPull` for registry-wide RBAC or `Container Registry Repository Reader` for an ABAC-enabled registry. Read the referenced Key Vault secrets. Configure the identity both on the app and in its registry settings. |
 | Application managed identity | Read/write artifacts in the target Blob container (for example, Storage Blob Data Contributor at container scope). Grant analyzer invocation/result-read access on the configured Content Understanding resource and model inference access on the configured Azure OpenAI resource. Reserve analyzer administration for the setup principal. |
 | Database migration identity | Apply [canonical schema 002](../sql/002_postgresql_canonical_facts.sql) and [graph schema 004](../sql/004_postgresql_graph_projection.sql) if serving persistent graph queries. Schema 003 is for the separate governance components. Record the target database and search path. |
-| PostgreSQL runtime role | Use the approved DSN for a non-owner login, schema usage, and the table privileges required for canonical reads, writes and outbox. Grant graph reads to API replicas serving graph requests. Grant graph writes to the graph rebuild worker. Check network access, TLS trust, grants and graph row-level security with the actual runtime role. |
+| PostgreSQL runtime role | Use the approved DSN for a non-owner login, schema usage, and the table privileges required for canonical reads, writes and outbox. Grant graph reads to API replicas serving graph requests. Grant graph writes to the graph rebuild worker and to an API identity that executes authorized rebuilds. Check network access, TLS trust, grants and graph row-level security with the actual runtime role. |
 | Calling Entra identities | Issue v2 access tokens for the API audience. Assign `Knowledge.Read`, `Knowledge.Ingest`, `Fact.Approver` and `Ontology.Steward` according to each caller's responsibilities. Map the caller's Entra object ID to approved knowledge bases in `KNOWLEDGE_ACCESS_JSON`. The serving runtime loads one ontology release. Align those grants with its approved scope. |
 
-Check that the app environment can resolve/reach ACR, Key Vault, Blob, PostgreSQL, the model and analyzer endpoints, and Entra signing keys. For private endpoints, use a smoke-test host that shares the applicable network path. Database credentials come from the configured DSN. [Managed identity image pulls](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull) · [PostgreSQL setup](POSTGRESQL_ONLY.md)
+Check that the app environment can resolve/reach ACR, Key Vault, Blob, PostgreSQL, the model and analyzer endpoints, and Entra signing keys. For private endpoints, use a smoke-test host that shares the applicable network path. For HorizonDB, map each workload identity to a database login. The application obtains a database access token at connection time. [Managed identity image pulls](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull) · [PostgreSQL setup](POSTGRESQL_ONLY.md)
 
 ## 3. Build and push a revision with its approved ontology
 
@@ -80,7 +82,11 @@ The examples below use an existing user-assigned identity. For Key Vault referen
 az containerapp identity assign -g "$RG" -n "$APP" --user-assigned "$IDENTITY_ID" -o none
 az containerapp registry set -g "$RG" -n "$APP" --server "$REGISTRY" \
   --identity "$IDENTITY_ID" -o none
-# The Key Vault URI includes the specific 32-character version.
+```
+
+HorizonDB uses a passwordless DSN in the revision settings below. An existing password-based PostgreSQL deployment can retain a revision-specific Key Vault reference to its DSN. For that configuration only, run the following with the specific secret version in `PG_DSN_VERSIONED_URI`.
+
+```bash
 PG_VERSION=${PG_DSN_VERSIONED_URI##*/}
 PG_SECRET="pgdsn-${PG_VERSION:0:12}"
 az containerapp secret set -g "$RG" -n "$APP" --secrets \
@@ -94,7 +100,8 @@ Set the following revision environment variables in your existing Container App 
 | `FUSION_CREDENTIAL_MODE`, `AZURE_MANAGED_IDENTITY_CLIENT_ID` | `managed`, the actual `IDENTITY_CLIENT_ID` |
 | `ENTRA_TENANT_ID`, `ENTRA_API_AUDIENCE`, `KNOWLEDGE_ACCESS_JSON` | Tenant UUID, expected access token audience, JSON object mapping Entra caller object IDs to lists of knowledge bases |
 | `FUSION_ONTOLOGY_DIR`, `FUSION_CANONICAL_BACKEND` | `/app/ontology/release`, `postgres` |
-| `FUSION_POSTGRES_DSN` | Set `secretRef` to the version-specific Container App secret name. Use `sslmode=verify-full` and a CA file path readable in the container (for example `sslrootcert=/etc/ssl/certs/ca-certificates.crt` when it contains your issuing CA). |
+| `FUSION_DATABASE_TARGET` | `horizondb` for Azure HorizonDB. Existing standard PostgreSQL revisions retain `postgres`. |
+| `FUSION_POSTGRES_DSN` | For HorizonDB, use `host=<writer FQDN> port=5432 dbname=<database> user=<mapped role> sslmode=verify-full sslrootcert=/etc/ssl/certs/ca-certificates.crt`. Copy the **read/write** FQDN from cluster Overview and install the trusted roots in the image. Existing password-based PostgreSQL deployments use their versioned secret reference. |
 | `AZURE_STORAGE_ACCOUNT_URL`, `AZURE_STORAGE_CONTAINER` | Blob account endpoint and existing archive container |
 | `CONTENT_UNDERSTANDING_ENDPOINT`, `CONTENT_UNDERSTANDING_ANALYZER_ID` | Resource endpoint and ID of the already configured analyzer |
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT` | Resource endpoint and existing structured-output deployment |
@@ -130,7 +137,7 @@ Match the candidate name and image digest to the release record, and confirm the
 
 ## 5. Check the candidate before promoting traffic
 
-From a shell in the candidate container, run `python /app/scripts/check_azure_readiness.py --knowledge-base "$KB"` with the intended KB value. Add `--graph` if deploying persistent graph reads. The command uses the running configuration and database role. Retain its checks and exit code. Probe health establishes process availability. A live acceptance run establishes identity, analyzer and model access, persistence, and readiness for your workload.
+From a shell in the candidate container, run `python /app/scripts/check_azure_readiness.py --knowledge-base "$KB"` with the intended KB value. Add `--graph` if deploying persistent graph reads. Run a separate `--graph-writer` preflight with the projection worker's identity, and with the API identity if it serves synchronous rebuilds. The command uses the running configuration and database role. Retain its checks and exit code. Probe health establishes process availability. A live acceptance run establishes identity, analyzer and model access, persistence, and readiness for your workload.
 
 From a host that can reach the revision-specific hostname, set `READ_HEADER` to a protected header file containing a fresh `Authorization: Bearer …` header for an approved reader. Use `INGEST_HEADER` for a scoped ingestion identity. Keep these short-lived files outside the repository in an access-controlled temporary directory. Set `ACCEPTANCE_SUBMISSION` to a dedicated submission ID unique to this acceptance run so ingestion performs the provider calls.
 
@@ -154,6 +161,8 @@ The first check compares the candidate revision’s runtime contract with the ac
 Verify the reader receives 403 for an ungranted KB. Have a separate authorized reviewer inspect the archived Markdown, source spans and staged facts before approving the exact candidate digest. Use the [live acceptance procedure](LIVE_ACCEPTANCE.md) to verify canonical commit and replay, projection freshness, and any tenant integrations enabled for this deployment. Record the revision, digest, outcome and authorized artifact references. Use a dedicated MCP service or job if deploying MCP or the queue worker. The API process exposes the HTTP service.
 
 ## 6. Promote or roll back
+
+Use traffic splitting only when both revisions use the **same authoritative writer** and a compatible schema. Moving to HorizonDB requires a single-writer cutover with the prior writers stopped and routed traffic held until the target passes reconciliation. [Database cutover and rollback](HORIZONDB_MIGRATION.md#7-cut-over-or-roll-back)
 
 For the single-revision starting state, route a small percentage to the candidate, check application errors, latency, database writes and projection lag, then complete promotion. Use your recorded routing map for a pre-existing split.
 

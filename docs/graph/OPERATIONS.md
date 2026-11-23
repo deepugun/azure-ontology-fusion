@@ -54,6 +54,8 @@ A prior report is not evidence of a new execution. Use a fresh output directory 
 
 ## 4. Apply application schemas to the existing database
 
+For Azure HorizonDB, use the PostgreSQL 17 writer for both graph reads and rebuilds. Copy its read/write FQDN from cluster Overview, map the workload identities and apply the database grants. The [database runbook](../HORIZONDB_MIGRATION.md) covers private DNS, TLS roots, scoped restore checks and cutover.
+
 Use your migration identity and normal change process:
 
 1. Apply sql/002_postgresql_canonical_facts.sql if canonical tables do not yet exist.
@@ -84,7 +86,9 @@ Migration 004 adds tables, indexes, constraints and policies. It does not migrat
 | Graph reader | SELECT required canonical and graph tables for strict checks | Writes, TRUNCATE, BYPASSRLS, arbitrary user SQL |
 | Retention operator | Approved deletion of inactive generations | Deleting active or held generations |
 
-These are deployment responsibilities, not roles automatically created by the migration. The graph reader's canonical SELECT rights make trusted application authorization essential; canonical RLS has not been retrofitted by migration 004.
+In the API revision, run `python /app/scripts/check_azure_readiness.py --knowledge-base "$KB" --graph`. Run the same command with `--graph-writer` from the projection worker under its own identity. For an API that also rebuilds graphs, check both modes separately and exercise an authorized rebuild.
+
+Assign these roles during deployment. The graph reader's canonical SELECT rights make trusted application authorization essential; canonical RLS has not been retrofitted by migration 004.
 
 ## 5. Rebuild and query the deployed graph
 
@@ -187,7 +191,7 @@ The delivery specifies these metrics but does not claim that Azure Monitor dashb
 
 ## 10. Recovery and retention
 
-After database restore, compare canonical state with active projection manifests and rebuild. Restored broker checkpoints and the database may represent different moments; replay must remain idempotent.
+After database restore, compare canonical state with active projection manifests and rebuild any missing or stale scope. Compare retained historical generations and legal holds against the source inventory before releasing it. Use the [HorizonDB cutover and rollback gates](../HORIZONDB_MIGRATION.md#7-cut-over-or-roll-back) to coordinate the API, graph jobs and outbox consumers around one writer. Restored broker checkpoints and the database may represent different moments; replay must remain idempotent.
 
 For retention, keep the active generation, any generation referenced by retained audit evidence, and legally held records. Delete only inactive, unreferenced generations in a controlled transaction. The foreign key prevents deleting an actively referenced generation; it does not decide the business retention policy.
 

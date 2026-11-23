@@ -98,7 +98,7 @@ A generation created before correction is not automatically safe for a later his
 | Service Bus | Existing at-least-once worker path | Delivery acknowledgement is not graph freshness |
 | Blob / OneLake | Immutable large evidence and portable graph artifacts | Separate retention and delivery boundaries from the database |
 
-Apache AGE is supported by Azure PostgreSQL in documented configurations. We defer it because canonical traceability and bounded temporal traversal are the current requirements, not because PostgreSQL lacks an extension option.
+This lab uses ordinary PostgreSQL tables, foreign keys and bounded traversal. When assessing an extension for production, check the HorizonDB extension list for the selected major version.
 
 ## 7. The most useful failure cases
 
@@ -118,7 +118,7 @@ That final case is a canonical modeling gap: the relationship target is part of 
 
 Try the scoped HTTP and MCP reads and the opt-in graph query for chat in the [walkthrough](../../docs/WALKTHROUGH.md). The scope sequence for background activation, identity revocation and multi-release ontology mapping are proposed extensions in the [graph design](../../docs/graph/GRAPH_PROJECTION_DESIGN.md).
 
-Before production use, test real Azure PostgreSQL roles/Entra authentication, Service Bus retry/renewal, restore/rebuild, operational limits, and the business's source-access policy.
+For production acceptance, verify the runtime role, TLS and private connectivity from the Azure host to the HorizonDB primary. Exercise Service Bus retry and renewal, restore and graph rebuild against the recorded workload and access policy. [HorizonDB migration](../../docs/HORIZONDB_MIGRATION.md)
 
 ## Primary learning references
 
@@ -129,6 +129,6 @@ Before production use, test real Azure PostgreSQL roles/Entra authentication, Se
 - [RDF concepts](https://www.w3.org/TR/rdf11-concepts/)
 - [SHACL](https://www.w3.org/TR/shacl/)
 - [PROV-O](https://www.w3.org/TR/prov-o/)
-- [Azure PostgreSQL extension considerations, including AGE](https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-considerations)
-- [Azure PostgreSQL Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts)
+- [HorizonDB extensions by PostgreSQL version](https://learn.microsoft.com/en-us/azure/horizondb/extensions/concepts-extensions-by-engine)
+- [HorizonDB Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/horizondb/security/security-microsoft-entra-authentication)
 

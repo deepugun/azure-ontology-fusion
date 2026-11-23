@@ -24,7 +24,7 @@ def azure_credential():
         return AzureCliCredential(tenant_id=os.environ["ENTRA_TENANT_ID"])
     if mode != "managed":
         raise ValueError("FUSION_CREDENTIAL_MODE must be managed or developer")
-    return ManagedIdentityCredential(client_id=os.getenv("AZURE_MANAGED_IDENTITY_CLIENT_ID"))
+    return ManagedIdentityCredential(client_id=os.getenv("AZURE_MANAGED_IDENTITY_CLIENT_ID") or None)
 
 
 @dataclass
@@ -120,11 +120,8 @@ def create_runtime(project: Path, data: Path, *, live: bool = False) -> Runtime:
     if backend != "postgres":
         raise ValueError("PostgreSQL is the only supported live canonical backend")
     from .temporal import PostgreSQLFactStore
-    import psycopg
-    # Do not log the DSN; use an approved secret provider or Entra PostgreSQL token.
-    dsn = os.environ["FUSION_POSTGRES_DSN"]
-    def postgres_connection():
-        return psycopg.connect(dsn, autocommit=False, connect_timeout=10)
+    from .horizondb import database_connector
+    postgres_connection = database_connector(os.environ["FUSION_POSTGRES_DSN"], lambda: credential)
     store = PostgreSQLFactStore(postgres_connection)
     parser = ContentUnderstandingClient(os.environ["CONTENT_UNDERSTANDING_ENDPOINT"], token)
     model = FoundryClient(os.environ["AZURE_OPENAI_ENDPOINT"], os.environ["AZURE_OPENAI_DEPLOYMENT"], token)

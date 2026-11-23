@@ -1,6 +1,6 @@
 # F013 - PostgreSQL graph projection and traceable traversal
 
-The live graph is a derived projection in the same PostgreSQL database as the canonical facts. The scoped API supports rebuilds and time-filtered reads. [Architecture](../graph/GRAPH_PROJECTION_DESIGN.md) · [Operations](../graph/OPERATIONS.md)
+On Azure, the live graph is a derived projection in the same HorizonDB database as the canonical facts. The scoped API supports rebuilds and time-filtered reads. [Architecture](../graph/GRAPH_PROJECTION_DESIGN.md) · [Operations](../graph/OPERATIONS.md)
 
 ## Follow a relationship through the API
 

@@ -16,7 +16,7 @@ flowchart TD
   E --> K[Structured observations]
   K --> J
   J --> L{Approve exact candidate?}
-  L -->|Approved| M[PostgreSQL bitemporal fact versions]
+  L -->|Approved| M[Azure HorizonDB bitemporal fact versions]
   L -->|Rejected| V[Rejected review receipt]
   M --> N[Transactional outbox]
   N --> O[RDF graph projection]

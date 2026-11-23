@@ -29,3 +29,8 @@ Can you see a growing outbox backlog? Are retries rising for one provider? Are s
 - [Enable Microsoft OpenTelemetry](https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable?tabs=python)
 - [Python distribution reference](https://learn.microsoft.com/en-us/python/api/opentelemetry-python/opentelemetry-overview)
 - [OpenTelemetry concepts](https://opentelemetry.io/docs/concepts/)
+
+
+## Verify the Azure database signal
+
+For the HorizonDB deployment, route server logs through the cluster's diagnostic settings to your Log Analytics workspace. Send a synthetic event and verify its resource ID and time in `HorizonDBServerLogs`. Look up the matching application operation in Application Insights and the approval decision in the application's review record. Record the three references in the tenant acceptance report. [HorizonDB checks](../../docs/HORIZONDB_MIGRATION.md#verify-ongoing-recovery-and-operations) · [Microsoft logging guide](https://learn.microsoft.com/en-us/azure/horizondb/monitor/how-to-configure-and-access-logs)

@@ -4,7 +4,7 @@ This project implements a Microsoft-first application architecture over infrastr
 
 Use [the repository README](../README.md) for executable commands and [the skilling map](../skilling/README.md) for the shortest learning route. Read [capabilities and acceptance](CAPABILITIES.md) before treating a local successful run as evidence about an Azure tenant.
 
-Clients enter through Azure API Management. REST requests go to FastAPI and streamable MCP requests go to the MCP host. Both use the serving release and enforce Entra roles and knowledge-base grants. Blob Storage holds draft, review and release packages. PostgreSQL holds canonical fact versions and graph projections. Publishing a package and promoting a serving revision are separate operations. [API workflow](API_WORKFLOW.md)
+Clients enter through Azure API Management. REST requests go to FastAPI and streamable MCP requests go to the MCP host. Both use the serving release and enforce Entra roles and knowledge-base grants. Blob Storage holds draft, review and release packages. Azure HorizonDB for PostgreSQL holds canonical fact versions and their derived graph generations. Publishing a package and promoting a serving revision are separate operations. [API workflow](API_WORKFLOW.md)
 
 ## 1. The six objects to keep distinct
 
@@ -77,7 +77,7 @@ The current GA Content Understanding API is `2025-11-01`; Azure OpenAI uses `/op
 | Layer | Contents | Purpose |
 | --- | --- | --- |
 | Blob Storage or ADLS | Raw document, analyzer result, Markdown, extraction output | Reprocessing and evidence audit |
-| PostgreSQL | Slots, fact versions, commands, outbox and derived graph generations | Atomic correction, concurrency control and traceable graph queries |
+| Azure HorizonDB for PostgreSQL | Slots, fact versions, commands, outbox and derived graph generations | Atomic correction, concurrency control and traceable graph queries |
 | OneLake `Files` | Published raw/extracted/graph artifacts and snapshots | Fabric-accessible landing zone |
 | Fabric managed tables | Curated field and graph projections loaded by the existing ingestion process | Analytics and ontology bindings |
 | RDF export | Approved instance graph and provenance | Portable, reproducible point-in-time graph |
@@ -85,7 +85,7 @@ The current GA Content Understanding API is `2025-11-01`; Azure OpenAI uses `/op
 
 Uploading JSON to OneLake `Files` does **not** create a Delta table. Writing TTL does **not** materialize a Fabric graph. Run the explicit table-loading step and bind eligible entity/relationship tables. [OneLake access](https://learn.microsoft.com/en-us/fabric/onelake/onelake-access-api) and [ontology data binding](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data) describe these separate surfaces.
 
-SQLite remains the original local development fixture. The new PostgreSQL rehearsal uses the same submission with actual database transactions and graph queries; see [the current verification](../verification/GRAPH_PROJECTION_RESULTS.md). Local results do not establish Azure networking, deployed roles, managed identity or throughput. [Live acceptance](LIVE_ACCEPTANCE.md) lists those checks.
+The Azure deployment targets the HorizonDB primary endpoint on PostgreSQL 17. Approval, outbox dispatch and strict graph reads use that endpoint so freshness checks see committed revisions. The offline demo uses SQLite. Disposable PostgreSQL exercises the SQL transactions and graph queries. The tenant rehearsal adds private connectivity, database identity and failover checks. [Database migration](HORIZONDB_MIGRATION.md) · [Recorded local test](../verification/GRAPH_PROJECTION_RESULTS.md) · [Live acceptance](LIVE_ACCEPTANCE.md)
 
 ## 5. FactSlot and bitemporal behavior
 

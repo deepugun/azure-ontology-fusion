@@ -1,6 +1,6 @@
 # Azure Ontology Fusion
 
-Generate an ontology from source documents, review it against your existing vocabulary and Fabric definitions, and deploy the approved release with an authenticated API on Azure Container Apps. The service uses the release to ground extraction and stores approved, time-versioned facts in PostgreSQL.
+Generate an ontology from source documents, review it against your existing vocabulary and Fabric definitions, and deploy the approved release with an authenticated API on Azure Container Apps. The service uses the release to ground extraction and stores approved, time-versioned facts and their graph projections in Azure HorizonDB running PostgreSQL 17. [Database configuration and migration](docs/HORIZONDB_MIGRATION.md)
 
 ## Change, evaluate and release the API
 
