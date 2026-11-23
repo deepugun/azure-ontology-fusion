@@ -12,6 +12,7 @@ from .archive import Archive, put_json, read_json
 from .contracts import Extraction, FieldObservation, Principal, ReviewRecord, digest, identifier
 from .extraction import grounded_extract, recover_missing_fields, validate_lexical
 from .graph import build_dataset, snapshot_graph
+from .integrations.http import IntegrationError
 from .ontology import OntologyBundle, canonical_ttl
 from .temporal import Evidence, FactInput, FactSlot, Scope, iso, utc
 from .telemetry import traced
@@ -93,7 +94,7 @@ def extraction_facts(scope: Scope, bundle: OntologyBundle, result: Extraction) -
 class Pipeline:
     def __init__(self, bundle: OntologyBundle, archive: Archive, fact_store, parser, model,
                  *, analyzer_id: str = "ontology-fusion-layout-v1", replica: Archive | None = None,
-                 clock=None, recovery_passes: int = 0):
+                 clock=None, recovery_passes: int = 0, parser_revision: str | None = None):
         validate_application_profile(bundle.profile)
         self.bundle, self.archive, self.store, self.parser, self.model = bundle, archive, fact_store, parser, model
         self.analyzer_id, self.replica = analyzer_id, replica
@@ -101,6 +102,31 @@ class Pipeline:
         if not 0 <= recovery_passes <= 3:
             raise ValueError("recovery_passes must be between zero and three")
         self.recovery_passes = recovery_passes
+        self.parser_revision = identifier(parser_revision) if parser_revision else None
+
+    def _first_json(self, key: str, value: dict) -> dict:
+        """Use the first completed immutable artifact when staging requests overlap."""
+        try:
+            put_json(self.archive, key, value)
+        except (ValueError, IntegrationError):
+            winner = read_optional(self.archive, key)
+            if winner is None:
+                raise
+            return winner
+        return value
+
+    def _parse_document(self, shared_key: str | None, content: bytes, content_type: str) -> dict:
+        checkpoint = read_optional(self.archive, shared_key) if shared_key else None
+        if checkpoint is None:
+            result = self.parser.analyze_bytes(self.analyzer_id, content, content_type)
+            parsed = {"markdown": result.markdown, "response": result.raw_response}
+            if shared_key is None:
+                return parsed
+            # Concurrent first requests can both reach the analyzer. Immutable publication selects one result.
+            checkpoint = self._first_json(shared_key, {"parsed": parsed, "sha256": digest([shared_key, parsed])})
+        if not isinstance(checkpoint, dict) or checkpoint.get("sha256") != digest([shared_key, checkpoint.get("parsed")]):
+            raise ValueError("Document parse checkpoint integrity failed")
+        return checkpoint["parsed"]
 
     @traced("document.stage")
     def stage(self, principal: Principal, knowledge_base: str, submission_id: str, document_id: str,
@@ -109,21 +135,31 @@ class Pipeline:
         identifier(document_id)
         if not content or len(content) > 25 * 1024 * 1024:
             raise ValueError("document must contain 1 byte to 25 MiB")
-        run_id = digest([scope.key, document_id, digest(content), self.bundle.sha256, self.analyzer_id, self.recovery_passes])
+        source_sha = digest(content)
+        run_identity = [scope.key, document_id, source_sha, self.bundle.sha256, self.analyzer_id, self.recovery_passes]
+        shared_key = None
+        if self.parser_revision:
+            parse_id = digest([source_sha, content_type, self.analyzer_id, self.parser_revision])
+            shared_key = f"{scope_prefix(scope)}/documents/{document_id}/parses/{parse_id}.json"
+            run_identity.append(parse_id)
+        run_id = digest(run_identity)
         base = f"{scope_prefix(scope)}/runs/{run_id}"
         cached = read_optional(self.archive, base + "/candidate.json")
         if cached is not None:
+            cached = self._checked_candidate(scope, run_id, cached)
             if self.replica:
                 self.replicate_run(scope, run_id)
-            return self.candidate(scope, run_id)
+            return cached
         self.archive.put_immutable(base + "/raw/source", content, content_type)
         parsed_key = base + "/raw/content-understanding.json"
         parsed = read_optional(self.archive, parsed_key)
         if parsed is None:
-            result = self.parser.analyze_bytes(self.analyzer_id, content, content_type)
-            parsed = {"markdown": result.markdown, "response": result.raw_response}
-            put_json(self.archive, parsed_key, parsed)
-        self.archive.put_immutable(base + "/raw/content.md", parsed["markdown"].encode(), "text/markdown")
+            parsed = self._first_json(parsed_key, self._parse_document(shared_key, content, content_type))
+        if (not isinstance(parsed, dict) or not isinstance(parsed.get("markdown"), str)
+                or not isinstance(parsed.get("response"), dict)):
+            raise ValueError("Invalid document parse checkpoint")
+        markdown_bytes = parsed["markdown"].encode()
+        self.archive.put_immutable(base + "/raw/content.md", markdown_bytes, "text/markdown")
         extracted_key = base + "/extracted/fields.json"
         extracted = read_optional(self.archive, extracted_key)
         if extracted is None:
@@ -131,9 +167,11 @@ class Pipeline:
             if self.recovery_passes:
                 result = recover_missing_fields(self.model, parsed["markdown"], result, self.bundle,
                                                 max_passes=self.recovery_passes)
-            extracted = result.model_dump()
-            put_json(self.archive, extracted_key, extracted)
+            extracted = self._first_json(extracted_key, result.model_dump())
         result = Extraction.model_validate(extracted)
+        if (result.document_id != document_id or result.source_sha256 != source_sha
+                or result.markdown_sha256 != digest(markdown_bytes) or result.ontology_sha256 != self.bundle.sha256):
+            raise ValueError("Extraction checkpoint does not describe this document and ontology")
         errors = list(result.errors)
         facts = []
         if not errors:
@@ -144,13 +182,13 @@ class Pipeline:
                 errors.append(str(exc))
         body = {"run_id": run_id, "scope": asdict(scope), "document_id": document_id,
                 "ontology_sha256": self.bundle.sha256, "ontology_version": self.bundle.profile.version,
-                "source_sha256": digest(content), "markdown_sha256": result.markdown_sha256,
+                "source_sha256": source_sha, "markdown_sha256": result.markdown_sha256,
                 "fields_key": extracted_key, "markdown_key": base + "/raw/content.md",
                 "facts": [f.to_dict() for f in facts],
                 "expected_revisions": [self.store.revision(scope, f.slot) for f in facts],
                 "errors": errors, "status": "blocked" if errors else "review_required"}
         body["candidate_sha256"] = digest(body)
-        put_json(self.archive, base + "/candidate.json", body)
+        body = self._checked_candidate(scope, run_id, self._first_json(base + "/candidate.json", body))
         if self.replica:
             self.replicate_run(scope, run_id)
         return body
@@ -158,9 +196,15 @@ class Pipeline:
     def candidate(self, scope: Scope, run_id: str) -> dict:
         identifier(run_id)
         candidate = read_json(self.archive, f"{scope_prefix(scope)}/runs/{run_id}/candidate.json")
+        return self._checked_candidate(scope, run_id, candidate)
+
+    @staticmethod
+    def _checked_candidate(scope: Scope, run_id: str, candidate: dict) -> dict:
+        if not isinstance(candidate, dict) or candidate.get("scope") != asdict(scope) or candidate.get("run_id") != run_id:
+            raise ValueError("candidate integrity or scope mismatch")
         check = dict(candidate)
-        expected = check.pop("candidate_sha256")
-        if digest(check) != expected or candidate["scope"] != asdict(scope):
+        expected = check.pop("candidate_sha256", None)
+        if digest(check) != expected:
             raise ValueError("candidate integrity or scope mismatch")
         return candidate
 

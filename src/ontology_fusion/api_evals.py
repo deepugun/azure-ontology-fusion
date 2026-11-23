@@ -1,6 +1,7 @@
 """Exercise chat over ASGI HTTP with one synthetic submission and deterministic local providers."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -96,6 +97,15 @@ class _EvidenceSelector:
         return {"sentences": [{"text": hit["text"], "citation_ids": [reference]}]}
 
 
+@contextmanager
+def evaluation_directory(project: Path):
+    # This suite runs serially in the evaluation CLI. The caller's deployment configuration
+    # is restored even when fixture seeding or an HTTP evaluation fails.
+    fixture_env = {"FUSION_ONTOLOGY_DIR": str((project / "ontology/baseline").resolve()), "FUSION_RECOVERY_PASSES": "0"}
+    with patch.dict(os.environ, fixture_env), TemporaryDirectory(prefix="fusion-api-evals-") as temp:
+        yield Path(temp)
+
+
 def run_chat_evals(project: Path) -> list[EvaluationResult]:
     """Score the local app's HTTP responses. Each run creates fresh fixture state."""
     sample = project / "examples/submission"
@@ -103,11 +113,7 @@ def run_chat_evals(project: Path) -> list[EvaluationResult]:
     expected = json.loads((sample / "expected-fields.json").read_text())
     snapshot = json.loads((sample / "fabric-snapshot.json").read_text())
     result = []
-    # This suite runs serially in the evaluation CLI. The caller's deployment configuration
-    # is restored even when fixture seeding or an HTTP evaluation fails.
-    fixture_env = {"FUSION_ONTOLOGY_DIR": str((project / "ontology/baseline").resolve()), "FUSION_RECOVERY_PASSES": "0"}
-    with patch.dict(os.environ, fixture_env), TemporaryDirectory(prefix="fusion-chat-evals-") as temp:
-        output = Path(temp)
+    with evaluation_directory(project) as output:
         report = run_demo(project, output)
         runtime = create_runtime(project, output)
         try:

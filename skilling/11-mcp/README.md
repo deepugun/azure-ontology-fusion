@@ -18,7 +18,18 @@ Inspect the MCP server, API/service boundary, and `src/ontology_fusion/integrati
 
 ## Fifteen-minute exercise
 
-Connect a local MCP client according to the README. List the available tools, read ontology context, and ask a fact question for the single sample. Submit feedback and confirm it creates a review item rather than mutating the fact. Then inspect a mock downstream response containing an unfamiliar tool or schema and confirm it cannot become an arbitrary write path.
+1. From the repository root with the project environment active, run `ontology-fusion demo --output .local/mcp-lab`. This creates the synthetic submission and its approved facts.
+2. In your MCP client, configure a local stdio server with command `ontology-fusion-mcp`, arguments `--project . --data .local/mcp-lab`, the repository root as its working directory, and `FUSION_MCP_ACCESS=read-only` in its environment. Restart the server. The client’s `tools/list` response should contain exactly `get_ontology` and `query_facts`. A live PostgreSQL deployment also registers `graph_snapshot` and `graph_neighbors`.
+3. Call `get_ontology` with `{"knowledge_base":"insurance"}`. Compare the release digest with the result from `query_facts` using the input below. Find `EachOccurrenceLimit` and confirm that the August limit as known on November 10 is `2000000`.
+
+   ```json
+   {"knowledge_base":"insurance","submission_id":"submission-001","valid_at":"2026-08-01T00:00:00Z","known_at":"2026-11-10T00:00:00Z"}
+   ```
+
+4. Run `python -m pytest -q tests/test_mcp.py`. The protocol tests call the omitted chat and feedback tools directly, confirm the server rejects them, and check read access against a signed caller token and the active release. Chat can contact external sources and archives an answer. Feedback writes a review item.
+5. For a local feedback exercise, restart the same server with `FUSION_MCP_ACCESS=read-write`, the compatibility default. List tools again. Use `ask_knowledge` to obtain an answer ID and `submit_feedback` to create a review item for that answer. Repeat the fact query to verify that the approved limit still reads `2000000`.
+
+The read-only profile is recommended when deploying an MCP endpoint for agents. The gateway runbook includes an exact tool-inventory check. [Deploy and verify MCP](../../docs/APIM_MCP.md)
 
 ## Primary references
 

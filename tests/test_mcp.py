@@ -31,6 +31,8 @@ def payload(result):
 
 class MCPProtocolTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ))
+        os.environ.pop("FUSION_MCP_ACCESS", None)
         self.temp = tempfile.TemporaryDirectory()
         self.runtime = create_runtime(PROJECT, Path(self.temp.name))
         pipeline = self.runtime.pipeline
@@ -91,6 +93,73 @@ class MCPProtocolTests(unittest.IsolatedAsyncioTestCase):
     def test_unauthenticated_local_server_cannot_bind_public_interfaces(self):
         with self.assertRaisesRegex(ValueError, "loopback"):
             build_server(self.runtime, host="0.0.0.0")
+
+    def test_mcp_access_rejects_unknown_or_empty_configuration(self):
+        for value in ("", "readonly", "READ-ONLY"):
+            with self.subTest(value=value), patch.dict(os.environ, {"FUSION_MCP_ACCESS": value}):
+                with self.assertRaisesRegex(ValueError, "FUSION_MCP_ACCESS"):
+                    build_server(self.runtime)
+
+    async def test_read_only_local_profile_exposes_only_ontology_and_facts(self):
+        with patch.dict(os.environ, {"FUSION_MCP_ACCESS": "read-only"}):
+            server = build_server(self.runtime)
+        async with create_connected_server_and_client_session(server) as client:
+            listing = await client.list_tools()
+            self.assertEqual({t.name for t in listing.tools}, {"get_ontology", "query_facts"})
+            self.assertTrue(all(t.annotations.readOnlyHint for t in listing.tools))
+            result = payload(await client.call_tool("query_facts", {
+                "knowledge_base": "insurance", "submission_id": "submission-001",
+                "valid_at": "2026-08-01T00:00:00Z", "known_at": "2026-11-10T00:00:00Z"}))
+            self.assertEqual(len(result["facts"]), 13)
+
+    async def test_read_only_http_registers_only_scoped_reads_and_rejects_unlisted_calls(self):
+        auth = application_tests.AuthenticationTests()
+        auth.setUpClass()
+        self.runtime.local = False
+        self.runtime.postgres_connection_factory = Mock()
+        self.runtime.release_knowledge_base = "insurance"
+        verifier = auth.verifier({auth.OID: ["insurance", "another"]})
+        with patch.dict(os.environ, {"FUSION_MCP_ACCESS": "read-only",
+                                    "FUSION_MCP_RESOURCE_URL": "https://fusion.example.org/mcp"}):
+            app = build_server(self.runtime, host="0.0.0.0", verifier=verifier).streamable_http_app()
+        async with app.router.lifespan_context(app), httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://backend.internal",
+            headers={"Accept": "application/json, text/event-stream"},
+        ) as client:
+            listing = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+            self.assertEqual((await client.post("/mcp", json=listing)).status_code, 401)
+            client.headers["Authorization"] = "Bearer " + auth.token()
+            tools = (await client.post("/mcp", json=listing)).json()["result"]["tools"]
+            self.assertEqual({t["name"] for t in tools},
+                             {"get_ontology", "query_facts", "graph_snapshot", "graph_neighbors"})
+            self.assertTrue(all(t["annotations"]["readOnlyHint"] for t in tools))
+
+            async def call(name, arguments):
+                response = await client.post("/mcp", json={
+                    "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                    "params": {"name": name, "arguments": arguments}})
+                response.raise_for_status()
+                return response.json()["result"]
+
+            args = {"knowledge_base": "insurance"}
+            self.assertFalse((await call("get_ontology", args))["isError"])
+            self.assertTrue((await call("get_ontology", {"knowledge_base": "another"}))["isError"])
+            times = {"valid_at": "2026-09-01T00:00:00Z", "known_at": "2026-11-10T00:00:00Z"}
+            with patch.object(self.runtime.pipeline.store, "as_of", return_value=[]) as read:
+                self.assertFalse((await call("query_facts", {**args, "submission_id": "s1", **times}))["isError"])
+                read.assert_called_once_with(Scope(auth.TENANT, "insurance", "s1"), **times)
+            with patch.object(self.runtime, "chat") as chat, patch.object(self.runtime, "iq_clients") as iq:
+                omitted = {"ask_knowledge": request().model_dump(), "submit_feedback": {
+                    "knowledge_base": "insurance", "submission_id": "s1", "answer_id": "a1",
+                    "category": "wrong_fact", "comment": "Review the cited amount.", "command_id": "cmd1"}}
+                for name, body in omitted.items():
+                    result = await call(name, {"request": body})
+                    self.assertTrue(result["isError"])
+                    self.assertIn("Unknown tool", result["content"][0]["text"])
+                self.assertEqual(chat.mock_calls, [])
+                iq.assert_not_called()
+            client.headers["Authorization"] = "Bearer " + auth.token(roles=[])
+            self.assertTrue((await call("get_ontology", args))["isError"])
 
     async def test_http_discovery_uses_the_gateway_resource_and_entra_issuer(self):
         auth = application_tests.AuthenticationTests()

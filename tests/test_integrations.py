@@ -13,6 +13,9 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
+from ontology_fusion.contracts import digest
+from ontology_fusion.extraction import grounded_extract
+from ontology_fusion.fixtures import FixtureModel
 from ontology_fusion.integrations.content_understanding import ContentUnderstandingClient, markdown_from_result
 from ontology_fusion.integrations.foundry import FoundryClient
 from ontology_fusion.integrations.fabric_sql import COLUMNS, FabricSQLReader, SQL_COPT_SS_ACCESS_TOKEN, sql_connection_factory
@@ -23,6 +26,7 @@ from ontology_fusion.integrations.iq import (
 )
 from ontology_fusion.integrations.storage import AzureBlobStore, OneLakeFiles
 from ontology_fusion.integrations.web_iq import WebIQClient
+from ontology_fusion.ontology import OntologyBundle
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,6 +77,67 @@ def test_cu_creates_versioned_analyzer_then_analyzes_all_markdown():
     assert parsed.raw_response["result"]["contents"][0]["pages"][0]["pageNumber"] == 1
     assert len(seen) == 5
     assert all(req.headers["authorization"] == "Bearer offline-test-token" for req in seen)
+
+
+def test_cu_native_markdown_preserves_bytes_and_extraction_offsets_without_calling_azure():
+    def unexpected(_):
+        pytest.fail("native Markdown must not request credentials or call Azure")
+
+    cu = ContentUnderstandingClient("https://demo.services.ai.azure.com", unexpected, client=client(unexpected))
+    text = "\ufeff# 🧾 Cafe\u0301\r\n" + submission_text().replace("\n", "\r\n")
+    raw = text.encode("utf-8")
+    parsed = cu.analyze_bytes("fusion-v1", raw, "text/markdown")
+    assert parsed.markdown == text and parsed.markdown.encode("utf-8") == raw
+    assert parsed.raw_response == {"mode": "native_text", "content_type": "text/markdown", "encoding": "utf-8"}
+    model = FixtureModel(json.loads((ROOT / "examples/submission/expected-fields.json").read_text()))
+    extraction = grounded_extract(model, parsed.markdown, raw, "submission-001", OntologyBundle.load(ROOT / "ontology/baseline"))
+    assert not extraction.errors
+    assert extraction.source_sha256 == extraction.markdown_sha256 == digest(raw)
+    field = extraction.fields["policyNumber"]
+    assert field.start == text.index(field.quote)
+    assert text[field.start:field.end] == field.quote
+
+
+@pytest.mark.parametrize(("source", "media_type"), [
+    ((ROOT / "examples/submission/submission.pdf").read_bytes(), "application/pdf"),
+    (b"\xff\xd8\xff\xe0\x00\x10JFIF\x00", "image/jpeg"),
+    (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", "image/png"),
+    (b"II\x2a\x00\x08\x00\x00\x00", "image/tiff"),
+    (b"MM\x00\x2a\x00\x00\x00\x08", "image/tiff"),
+], ids=["pdf", "jpeg", "png", "little-endian-tiff", "big-endian-tiff"])
+def test_cu_octet_stream_dispatches_original_bytes_with_recognized_media_type(source, media_type):
+    methods = []
+    def handler(request):
+        methods.append(request.method)
+        if request.method == "POST":
+            assert request.url.path.endswith(":analyzeBinary")
+            assert request.headers["Content-Type"] == media_type
+            assert request.content == source
+            return httpx.Response(202, headers={"Operation-Location": "https://demo.services.ai.azure.com/contentunderstanding/analyzerResults/sample"})
+        return httpx.Response(200, json={"status": "Succeeded", "result": {"contents": [{"markdown": "remote result"}]}})
+
+    cu = ContentUnderstandingClient("https://demo.services.ai.azure.com", token, client=client(handler))
+    parsed = cu.analyze_bytes("fusion-v1", source, "application/octet-stream")
+    assert parsed.markdown == "remote result"
+    assert parsed.raw_response["status"] == "Succeeded"
+    assert methods == ["POST", "GET"]
+
+
+@pytest.mark.parametrize(("media_type", "source", "error"), [
+    ("text/markdown", b"", "between 1 byte and 50 MiB"),
+    ("text/markdown", b" \r\n", "empty Markdown"),
+    ("text/markdown", b"\xff\xfe", "UTF-8"),
+    ("application/octet-stream", b"plain text", "Unrecognized binary"),
+    ("application/octet-stream", b"missing-header %PDF-1.4", "Unrecognized binary"),
+    ("application/octet-stream", b"\x89PNG\r\n\x1a", "Unrecognized binary"),
+])
+def test_cu_rejects_invalid_native_or_unidentified_binary_without_network(media_type, source, error):
+    def unexpected(_):
+        pytest.fail("invalid input must not request credentials or call Azure")
+
+    cu = ContentUnderstandingClient("https://demo.services.ai.azure.com", unexpected, client=client(unexpected))
+    with pytest.raises(ValueError, match=error):
+        cu.analyze_bytes("fusion-v1", source, media_type)
 
 
 @pytest.mark.parametrize("location", ["https://evil.invalid/contentunderstanding/analyzerResults/x", "https://demo.services.ai.azure.com@evil.invalid/contentunderstanding/analyzerResults/x"])

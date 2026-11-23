@@ -43,3 +43,14 @@ Start with the [API workflow](API_WORKFLOW.md) for the gateway URL, role-specifi
 2. **Review production database privileges before cutover.** Confirm canonical and governance isolation along with the graph's row-level security. Cross-scope checks in application code and graph integration tests cover only part of the production deployment boundary. Use the [HorizonDB migration and role checks](HORIZONDB_MIGRATION.md).
 3. **Exercise scoped graph reads in the deployed revision.** Select a policy, an approved relationship and both dates. Check that the cited assertion IDs agree with the corresponding canonical versions, then repeat after a reviewed correction. See [graph design](graph/GRAPH_PROJECTION_DESIGN.md).
 4. **Expand the profile only with new acceptance criteria.** Decide how repeated policies, coverages or schedules are identified and reviewed before changing field cardinality. Existing identity and audit code can support a future integration after its authorization and write boundaries are defined.
+
+## Insurance evidence operations
+
+| Operation | Input and observable result | Regression evidence |
+| --- | --- | --- |
+| Reuse a conversion | A pinned analyzer revision and unchanged scoped source yield one stored parse across ontology releases. Each release stages a new candidate. | [Conversion reuse](../tests/test_document_parse_reuse.py) |
+| Verify a document citation | A candidate digest and evidence indices return a hash-verified, bounded source excerpt. | [Document evidence](../tests/test_evidence_api.py) |
+| Ask a policy question | A field question and two time coordinates return a grounded answer or an explicit abstention. | [Policy questions](../tests/test_policy_questions.py) |
+| Read entity history and compare | A subject IRI and time coordinates return versions or changes in values, evidence and ontology versions. | [Entity history](../tests/test_entity_history.py) |
+| Assess a hypothetical minimum | A decimal USD minimum yields a comparison against cited GL facts, or an abstention. | [Guideline assessment](../tests/test_guideline_assessment.py) |
+| Publish a read-only MCP service | `FUSION_MCP_ACCESS=read-only` restricts discovery and calls to ontology, facts and available graph reads. | [MCP protocol](../tests/test_mcp.py) |

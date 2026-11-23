@@ -25,6 +25,8 @@ For revision-specific results, inspect the [application-validation workflow](htt
 | Worker/outbox | Existing Service Bus runtime boundary | Duplicate/failure semantics at injected seams | Broker lock renewal, delivery, DLQ and recovery |
 | Monitoring | Structured telemetry and optional Azure export | Safe metadata and stage instrumentation | Application Insights delivery and alerts |
 
+The policy evidence API covers eight policy topics, bounded entity history and comparison, original extraction citation verification, and one hypothetical USD minimum assessment. An approved policy-to-coverage relationship grounds the assessment. Tests exercise exact results, abstention and scoped denial. Production document permissions, extraction accuracy and organization-approved underwriting guidelines need independent acceptance. [API workflow](API_WORKFLOW.md#4-verify-evidence-and-compare-a-policy-over-time) · [Feature comparison](NEBULA_COMPARISON.md)
+
 ## Explicit scope of the supplied extraction profile
 
 The profile is intentionally bounded: **one policy, one coverage, eight fields, three entity types, two relationships per submission**. It is not a generic multi-document insurance extraction engine. It does not perform fuzzy global entity resolution, arbitrary OWL reasoning, or automatic ontology stewardship.

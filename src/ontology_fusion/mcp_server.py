@@ -44,6 +44,9 @@ class EntraMCPVerifier(TokenVerifier):
 
 
 def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
+    access = os.getenv("FUSION_MCP_ACCESS", "read-write")
+    if access not in {"read-only", "read-write"}:
+        raise ValueError("FUSION_MCP_ACCESS must be read-only or read-write")
     kwargs = {}
     if not runtime.local:
         verifier = verifier or verifier_from_env()
@@ -57,8 +60,12 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
             issuer_url=verifier.issuer, resource_server_url=resource, required_scopes=[])}
     elif host not in ("127.0.0.1", "localhost", "::1"):
         raise ValueError("unauthenticated local replay must bind to loopback")
+    instructions = ("Read approved ontology and evidence within your granted knowledge base."
+                    if access == "read-only" else
+                    "Evidence retrieval and review feedback. Feedback never directly changes ontology or canonical facts.")
     mcp = FastMCP("Azure Ontology Fusion", host=host, port=port, json_response=True, stateless_http=True,
-        instructions="Evidence retrieval and review feedback. Feedback never directly changes ontology or canonical facts.", **kwargs)
+                  instructions=instructions, **kwargs)
+    read_only = ToolAnnotations(readOnlyHint=True)
 
     def caller():
         if runtime.local:
@@ -69,14 +76,14 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
         principal = Principal.model_validate(token.claims["principal"])
         return restrict_to_release(principal, runtime.release_knowledge_base), token.token
 
-    @mcp.tool()
+    @mcp.tool(annotations=read_only)
     def get_ontology(knowledge_base: str) -> dict:
         """Return the active release version, SHA-256 digest, extraction fields and relationship mappings."""
         principal, _ = caller()
         principal.require("Knowledge.Read", knowledge_base)
         return runtime.pipeline.bundle.describe()
 
-    @mcp.tool()
+    @mcp.tool(annotations=read_only)
     def query_facts(knowledge_base: str, submission_id: str, valid_at: str, known_at: str) -> dict:
         """Retrieve approved facts as of BOTH business time and system knowledge time."""
         principal, _ = caller()
@@ -85,8 +92,6 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
             runtime.pipeline.store.as_of(scope, valid_at=valid_at, known_at=known_at)]}
 
     if not runtime.local and runtime.postgres_connection_factory is not None:
-        read_only = ToolAnnotations(readOnlyHint=True)
-
         @contextmanager
         def graph_read(knowledge_base: str, submission_id: str):
             # MCP serializes tool exceptions into client-visible text.
@@ -138,6 +143,10 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
                     scope, start_iri=start_iri, predicates=predicates, valid_at=valid_at, known_at=known_at,
                     max_depth=max_depth, max_nodes=max_nodes, max_edges=max_edges,
                 )
+
+    if access == "read-only":
+        # Chat can query external sources and always archives an answer for feedback.
+        return mcp
 
     @mcp.tool()
     async def ask_knowledge(request: ChatRequest) -> dict:

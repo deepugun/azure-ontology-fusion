@@ -8,9 +8,10 @@ schema validation, evidence verification and human review where required.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -32,6 +33,10 @@ class TemporalConflict(ValueError):
 
 class IdempotencyConflict(TemporalConflict):
     """The command ID was already used for a different immutable payload."""
+
+
+class EntityHistoryLimit(ValueError):
+    """A complete entity read would exceed its row or byte budget."""
 
 
 def canonical_json(value: Any) -> str:
@@ -215,6 +220,10 @@ class _FactStore:
     """Shared parameterized DML; backends differ only in sessions and table prefix."""
 
     prefix = ""
+    _slot_json_field = "json_extract(s.slot_json, '$.{}')"
+    _text_bytes = "length(CAST({} AS BLOB))"
+    _valid_interval = "v.valid_from<=? AND (v.valid_to IS NULL OR ?<v.valid_to)"
+    _snapshot = _valid_interval + " AND v.recorded_from<=? AND (v.recorded_to IS NULL OR ?<v.recorded_to)"
 
     @contextmanager
     def _session(self, *, write: bool = False, scope: Scope | None = None) -> Iterator[Any]:
@@ -410,6 +419,77 @@ class _FactStore:
             versions = [self._version(scope, row) for row in result]
             return [v for v in versions if subject is None or v.slot.subject == subject]
 
+    def entity_versions(self, scope: Scope, subject: str, *, known_at: str, valid_at: str | None = None,
+                        compare_with: tuple[str, str] | None = None, predicate: str | None = None,
+                        limit: int = 100) -> list[FactVersion]:
+        """A bounded timeline, or the union of versions visible at two (valid, known) coordinates."""
+        if type(limit) is not int or not 1 <= limit <= 200:
+            raise ValueError("Entity result limit must be between 1 and 200")
+        conditions = ["v.scope_key=?", self._slot_json_field.format("subject") + "=?"]
+        params = [scope.key, _iri(subject)]
+        if predicate is not None:
+            conditions.append(self._slot_json_field.format("predicate") + "=?")
+            params.append(_iri(predicate))
+        if compare_with is None:
+            conditions.append("v.recorded_from<=?")
+            params.append(iso(known_at))
+            if valid_at is not None:
+                conditions.append(self._valid_interval)
+                params.extend([iso(valid_at)] * 2)
+        else:
+            if valid_at is None:
+                raise ValueError("A comparison requires both valid-time coordinates")
+            conditions.append(f"(({self._snapshot}) OR ({self._snapshot}))")
+            for valid, known in ((valid_at, known_at), compare_with):
+                params.extend([iso(valid)] * 2 + [iso(known)] * 2)
+
+        # One slot can have a distinct row at each coordinate. The result must
+        # be complete: truncating either side could misclassify a removal.
+        max_versions = limit * 2 if compare_with else limit
+        return self._bounded_versions(scope, conditions, params, max_versions, limit)
+
+    def as_of_predicates(self, scope: Scope, *, valid_at: datetime | str, known_at: datetime | str,
+                         predicates: Collection[str]) -> list[FactVersion]:
+        """Read a complete scoped snapshot for 1–32 predicates (200 versions, 512 KiB of stored payload)."""
+        if isinstance(predicates, str) or not 1 <= len(predicates) <= 32:
+            raise ValueError("Select 1 to 32 predicate IRIs")
+        selected = sorted({_iri(item) for item in predicates})
+        if len(selected) != len(predicates) or any(len(item) > 2048 for item in selected):
+            raise ValueError("Select distinct predicate IRIs of up to 2048 characters")
+        placeholders = ",".join("?" for _ in selected)
+        conditions = ["v.scope_key=?", self._slot_json_field.format("predicate") + f" IN ({placeholders})",
+                      self._snapshot]
+        valid, known = iso(valid_at), iso(known_at)
+        params = [scope.key, *selected, valid, valid, known, known]
+        versions = self._bounded_versions(scope, conditions, params, 200, 200)
+        # Each selected version was still open at this recorded-time coordinate.
+        return [replace(v, recorded_to=None) if v.recorded_to is not None else v for v in versions]
+
+    def _bounded_versions(self, scope: Scope, conditions: list[str], params: list[str],
+                          max_versions: int, max_slots: int) -> list[FactVersion]:
+        joined = (f"FROM {self._table('versions')} v JOIN {self._table('slots')} s "
+                  "ON s.scope_key=v.scope_key AND s.slot_key=v.slot_key")
+        top = f"TOP ({max_versions + 1}) " if self.prefix else ""
+        tail = "" if self.prefix else f" LIMIT {max_versions + 1}"
+        size = " + ".join(self._text_bytes.format(column) for column in (
+            "s.slot_json", "v.value_json", "v.evidence_json", "v.ontology_version",
+        ))
+        with self._session(scope=scope) as cursor:
+            candidates = cursor.execute(
+                f"SELECT {top}v.version_id,v.slot_key,{size} {joined} WHERE {' AND '.join(conditions)}{tail}",
+                params).fetchall()
+            if (len(candidates) > max_versions or len({r[1] for r in candidates}) > max_slots
+                    or sum(r[2] for r in candidates) > 512 * 1024):
+                raise EntityHistoryLimit("Narrow the predicate or time selection to fit the row and payload limits.")
+            if not candidates:
+                return []
+            # IDs and payload sizes were read under the same scoped lock.
+            placeholders = ",".join("?" for _ in candidates)
+            rows = _rows(cursor.execute(
+                f"SELECT v.*,s.slot_json {joined} WHERE v.scope_key=? AND v.version_id IN ({placeholders}) "
+                "ORDER BY v.recorded_from,v.valid_from,v.version_id", [scope.key, *(r[0] for r in candidates)]))
+            return [self._version(scope, row) for row in rows]
+
     def pending_outbox(self, scope: Scope, *, limit: int = 100) -> list[dict[str, Any]]:
         if not 1 <= limit <= 1000:
             raise ValueError("Outbox limit must be between 1 and 1000")
@@ -476,6 +556,8 @@ class AzureSQLFactStore(_FactStore):
     """
 
     prefix = "dbo."
+    _slot_json_field = "JSON_VALUE(s.slot_json, '$.{}') COLLATE Latin1_General_100_BIN2"
+    _text_bytes = "DATALENGTH({})"
 
     def __init__(self, connection_factory: Callable[[], Any]):
         self._connect = connection_factory
@@ -552,6 +634,9 @@ class PostgreSQLFactStore(_FactStore):
     is explicit in every query; production deployments must also configure
     database roles and, where applicable, RLS for defense in depth.
     """
+
+    _slot_json_field = "(CAST(s.slot_json AS json) ->> '{}') COLLATE \"C\""
+    _text_bytes = "octet_length({})"
 
     def __init__(self, connection_factory: Callable[[], Any], *, statement_timeout_ms: int = 15000,
                  lock_timeout_ms: int = 3000):

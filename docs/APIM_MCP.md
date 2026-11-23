@@ -19,6 +19,15 @@ Use a dedicated MCP Container App with the release image, approved ontology, run
 
 Use ingress target port 8001 with TLS between APIM and the Container App ingress. Set `FUSION_MCP_RESOURCE_URL=https://<gateway>/ontology-fusion/mcp` using the public hostname clients will use and the exact path shown. Set `ENTRA_TENANT_ID`, `ENTRA_API_AUDIENCE` and `KNOWLEDGE_ACCESS_JSON` for the same approved release. The MCP process serves its own routes. Use a TCP process probe on 8001 or its anonymous resource-metadata route for HTTP probes. The REST application's `/healthz` belongs to the API process.
 
+Set `FUSION_MCP_ACCESS=read-only` on the MCP Container App revision that serves agents. The server selects its tools at startup. Each tool requires the caller’s `Knowledge.Read` role and active-release knowledge-base grant. Fact and graph queries also bind the submission to the tenant from the verified token.
+
+| MCP profile | Tools registered |
+| --- | --- |
+| `read-only` (recommended for agents) | `get_ontology`, `query_facts`, plus `graph_snapshot` and `graph_neighbors` when live PostgreSQL is configured |
+| `read-write` (default when unset) | The same reads, plus `ask_knowledge` and `submit_feedback` |
+
+Chat archives an answer receipt and can call external IQ services. Feedback creates a review item. The read-only server rejects direct calls to both tool names. A stale graph returns a tool error and requires a separately authorized rebuild. This setting controls the MCP endpoint. REST access and database privileges are configured separately.
+
 Place the backend behind a network boundary reachable by APIM. For example, use an internal Container Apps environment with private DNS and routing from the APIM gateway, or an environment private endpoint with public network access disabled. Confirm that the app's ingress accepts calls from the APIM network and that a client on the public Internet cannot reach the direct backend. In Container Apps, environment-only *app* ingress can limit access to other apps in that environment. Match the ingress setting to the selected network topology. Restrict ingress to the APIM gateway subnet and approved operations sources. Verify that another client on a reachable private subnet cannot contact the backend directly. [Container Apps networking](https://learn.microsoft.com/en-us/azure/container-apps/networking)
 
 ## 2. Apply the MCP gateway configuration
@@ -69,7 +78,15 @@ test "$(curl -sS -o /dev/null -w '%{http_code}' "${headers[@]}" "$MCP_URL" \
   --data-binary '{"jsonrpc":"2.0","method":"notifications/initialized"}')" = 202
 curl --fail -sS "${headers[@]}" "$MCP_URL" --data-binary \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-  | jq -e '.result.tools | any(.name == "get_ontology")'
+  | jq -e '[.result.tools[].name] | sort == ["get_ontology","graph_neighbors","graph_snapshot","query_facts"]'
+```
+
+The expected list above is for a live read-only PostgreSQL deployment. Verify a direct call to an excluded tool fails during dispatch.
+
+```bash
+curl --fail -sS "${headers[@]}" "$MCP_URL" --data-binary \
+  '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ask_knowledge","arguments":{}}}' \
+  | jq -e '.result.isError and any(.result.content[]; (.text // "") | contains("Unknown tool"))'
 ```
 
 The supplied server uses stateless Streamable HTTP with JSON responses. For a server that issues `Mcp-Session-Id` at initialization, send that same value on subsequent transport requests. Check a scoped `get_ontology` call and a denied KB with the release's test principals. Repeat the unauthenticated test with an expired token or one for another audience. Record the gateway hostname, API IDs, backend revision, metadata URL and test outcomes before directing clients to the endpoint.

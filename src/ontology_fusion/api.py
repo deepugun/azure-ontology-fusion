@@ -15,6 +15,10 @@ from pydantic import Field
 from .ontology_authoring_api import register_authoring
 from .ontology_release_api import register_release
 from .operational_api import register_operations
+from .entity_history import register_entity_history
+from .evidence_api import register_evidence
+from .guideline_assessment import register_guideline_assessment
+from .policy_questions import register_policy_questions
 from .api_responses import CandidateResponse, ContextResponse, FeedbackReceipt, HealthResponse, OntologyDescription, ReviewReceipt
 from .archive import read_json
 from .auth import demo_principal, restrict_to_release, verifier_from_env
@@ -240,4 +244,8 @@ def create_app(runtime, verifier=None) -> FastAPI:
     register_authoring(app, runtime, principal)
     register_release(app, runtime, principal)
     register_operations(app, runtime, principal)
+    register_entity_history(app, runtime, principal)
+    register_evidence(app, runtime, principal)
+    register_guideline_assessment(app, runtime, principal)
+    register_policy_questions(app, runtime, principal)
     return app

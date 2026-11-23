@@ -34,6 +34,7 @@ jobs:
       - name: Check the published API contract
         run: |
           python scripts/export_openapi.py --check
+          python scripts/check_nebula_comparison.py
           python -m ruff check deploy
       - name: Compare the v1 contract with the pull request base
         if: github.event_name == 'pull_request'
