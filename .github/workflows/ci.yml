@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_DB: fusion_test
           POSTGRES_PASSWORD: disposable-ci

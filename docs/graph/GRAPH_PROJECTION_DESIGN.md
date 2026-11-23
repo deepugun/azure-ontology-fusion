@@ -191,7 +191,7 @@ PostgreSQL supports timestamptz ranges and range operators, making tstzrange a r
 
 ### 6.2 Why not Apache AGE immediately?
 
-Microsoft documents Apache AGE support in Azure Database for PostgreSQL, with allowlisting, library loading, installation, and engine-version considerations. It is a valid option, not an unavailable feature. [R8]
+The HorizonDB graph projection uses ordinary tables and needs no graph extension. An extension-based alternative would require confirming availability for the target HorizonDB engine version and testing the same temporal and authorization semantics. [R8]
 
 Ordinary PostgreSQL tables are the default because this workload first needs exact canonical foreign keys, temporal filtering, predictable authorization, and bounded traversal. SQL plus a small Python breadth-first traversal meets that initial need with fewer moving parts.
 
@@ -573,7 +573,7 @@ For code review, read in this order:
 6. tests/test_postgres_graph.py and scripts/demo_postgres_graph.py.
 7. The actual dated verification record.
 
-Production acceptance requires real Azure PostgreSQL authentication/roles, source visibility checks, Service Bus retries/renewal/DLQ, recovery drills, data retention, workload testing, and the unresolved canonical retraction / semantic migration decisions appropriate to the business workload.
+Production acceptance requires HorizonDB authentication and database roles, source visibility checks, Service Bus retries/renewal/DLQ, recovery drills, data retention, workload testing, and the unresolved canonical retraction / semantic migration decisions appropriate to the business workload.
 
 ## Primary references
 
@@ -586,8 +586,8 @@ These references support platform and standards behavior. The architectural choi
 - **R5:** [PostgreSQL 17 WITH queries](https://www.postgresql.org/docs/17/queries-with.html) - recursion, cycle behavior and LIMIT caveats.
 - **R6:** [W3C SHACL](https://www.w3.org/TR/shacl/) - validation of a data graph against shapes.
 - **R7:** [W3C PROV-O](https://www.w3.org/TR/prov-o/) - interoperable provenance vocabulary.
-- **R8:** [Microsoft Learn: Azure PostgreSQL extension considerations](https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-considerations) - Apache AGE support and setup constraints.
+- **R8:** [Microsoft Learn: HorizonDB extensions by PostgreSQL version](https://learn.microsoft.com/en-us/azure/horizondb/extensions/concepts-extensions-by-engine) - extension availability on the production service.
 - **R9:** [PostgreSQL 17 row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html) - policy behavior and bypass boundaries.
 - **R10:** [PostgreSQL 17 SELECT](https://www.postgresql.org/docs/17/sql-select.html) - SKIP LOCKED and result limiting.
-- **R11:** [Microsoft Learn: PostgreSQL Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts) - identity-based database authentication.
+- **R11:** [Microsoft Learn: HorizonDB Entra authentication](https://learn.microsoft.com/en-us/azure/horizondb/security/security-microsoft-entra-authentication) - identity-based database authentication.
 

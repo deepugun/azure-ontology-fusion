@@ -7,12 +7,15 @@ import re
 from uuid import UUID
 
 import psycopg
+from azure.core.exceptions import AzureError
 
 from ontology_fusion.auth import verifier_from_env
 from ontology_fusion.contracts import identifier
+from ontology_fusion.horizondb import database_connector, database_target
 from ontology_fusion.integrations.http import validate_endpoint
 from ontology_fusion.ontology import OntologyBundle
 from ontology_fusion.release_integrity import verify_release
+from ontology_fusion.runtime import azure_credential
 
 
 REQUIRED = ("ENTRA_TENANT_ID", "ENTRA_API_AUDIENCE", "KNOWLEDGE_ACCESS_JSON", "FUSION_ONTOLOGY_DIR",
@@ -23,11 +26,17 @@ ENDPOINTS = {
     "CONTENT_UNDERSTANDING_ENDPOINT": (".cognitiveservices.azure.com", ".services.ai.azure.com"),
     "AZURE_OPENAI_ENDPOINT": (".openai.azure.com", ".services.ai.azure.com"),
 }
-# Required DML for the application API and its read-only graph views. A separate
-# projection worker uses its own write grants. The checks never issue trial writes.
+# The API writes canonical facts. A standalone projection worker only reads
+# slots and versions, inserts the derived graph and updates its active pointer.
 CANONICAL = {"of_slots": ("SELECT", "INSERT", "UPDATE"), "of_versions": ("SELECT", "INSERT", "UPDATE"),
              "of_commands": ("SELECT", "INSERT"), "of_outbox": ("SELECT", "INSERT", "UPDATE")}
 GRAPH = ("of_graph_generations", "of_graph_active", "of_graph_nodes", "of_graph_assertions")
+GRAPH_WRITER = {
+    "of_slots": ("SELECT",),
+    "of_versions": ("SELECT",),
+    **dict.fromkeys(GRAPH, ("SELECT", "INSERT")),
+    "of_graph_active": ("SELECT", "INSERT", "UPDATE"),
+}
 COLUMNS = {
     "of_slots": "scope_key slot_key tenant_id knowledge_base_id submission_id slot_json revision latest_recorded",
     "of_versions": "version_id scope_key slot_key value_json valid_from valid_to recorded_from recorded_to "
@@ -67,6 +76,10 @@ def check_settings(knowledge_base: str) -> list[str]:
         issues.append("Set FUSION_CREDENTIAL_MODE to managed or developer.")
     if os.getenv("FUSION_CANONICAL_BACKEND", "postgres") != "postgres":
         issues.append("Set FUSION_CANONICAL_BACKEND to postgres.")
+    try:
+        database_target()
+    except ValueError:
+        issues.append("Set FUSION_DATABASE_TARGET to horizondb or postgres.")
     if os.getenv("FUSION_RECOVERY_PASSES", "0") not in {"0", "1", "2", "3"}:
         issues.append("Set FUSION_RECOVERY_PASSES to an integer from 0 to 3.")
     if os.getenv("ONELAKE_WORKSPACE_ID") and not os.getenv("ONELAKE_LAKEHOUSE_ID"):
@@ -79,20 +92,35 @@ def check_settings(knowledge_base: str) -> list[str]:
     return issues
 
 
-def check_database(dsn: str, graph: bool) -> list[str]:
+def check_database(dsn: str, graph: bool = False, *, graph_writer: bool = False) -> list[str]:
     issues = []
-    privileges = dict(CANONICAL)
-    if graph:
-        privileges.update(dict.fromkeys(GRAPH, ("SELECT",)))
-    with psycopg.connect(dsn, connect_timeout=10) as connection:
+    if graph_writer:
+        privileges = GRAPH_WRITER
+    elif graph:
+        privileges = {**CANONICAL, **dict.fromkeys(GRAPH, ("SELECT",))}
+    else:
+        privileges = CANONICAL
+    connect = database_connector(dsn, azure_credential)
+    with connect() as connection:
+        # Observe the connection's effective mode before setting our own catalog transaction read-only.
+        connection.execute("SET LOCAL statement_timeout = '10s'")
+        recovering, read_only = connection.execute("""
+            SELECT pg_is_in_recovery(), current_setting('transaction_read_only')::boolean
+        """).fetchone()
+        connection.rollback()
+        if recovering or read_only:
+            issues.append("Use the writable database endpoint and a runtime session that allows writes.")
         connection.execute("SET TRANSACTION READ ONLY")
         connection.execute("SET LOCAL statement_timeout = '10s'")
-        if connection.info.server_version < 150000:
+        major = connection.info.server_version // 10000
+        if database_target() == "horizondb" and major != 17:
+            issues.append("Use PostgreSQL major version 17 for the HorizonDB deployment.")
+        elif major < 15:
             issues.append("Use PostgreSQL 15 or later.")
         for table, permissions in privileges.items():
             row = connection.execute("""
                 SELECT c.oid, c.relkind, pg_has_role(c.relowner, 'USAGE'),
-                       has_table_privilege(c.oid, 'TRUNCATE'), row_security_active(c.oid),
+                       has_table_privilege(c.oid, 'TRUNCATE'), c.relforcerowsecurity AND row_security_active(c.oid),
                        EXISTS (SELECT FROM pg_policy WHERE polrelid = c.oid AND polname = 'of_graph_scope'),
                        ARRAY(SELECT attname::text FROM pg_attribute
                              WHERE attrelid = c.oid AND attnum > 0 AND NOT attisdropped)
@@ -114,14 +142,18 @@ def check_database(dsn: str, graph: bool) -> list[str]:
             if missing:
                 issues.append(f"Grant {', '.join(p[0] for p in missing)} on {table} to the runtime role.")
             if table in GRAPH and not (rls_active and graph_policy):
-                issues.append(f"Verify graph scope policy and effective row-level security on {table}.")
+                issues.append(f"Verify graph scope policy and forced, effective row-level security on {table}.")
     return issues
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--knowledge-base", required=True, type=identifier)
-    parser.add_argument("--graph", action="store_true", help="Also check graph read privileges and RLS")
+    graph_mode = parser.add_mutually_exclusive_group()
+    graph_mode.add_argument("--graph", action="store_true", help="Check API grants plus graph SELECT and RLS")
+    graph_mode.add_argument("--graph-writer", action="store_true",
+                           help="Check projection worker grants: read slots and versions, read and insert graph rows, "
+                                "update the active generation, and enforce graph RLS")
     args = parser.parse_args(argv)
     checks = {"configuration": check_settings(args.knowledge_base)}
     try:
@@ -133,9 +165,9 @@ def main(argv=None) -> int:
         # Parser and SDK diagnostics can contain ontology contents, paths and DSNs.
         checks["release"] = ["Mount the complete reviewed release for this tenant and KB. Check the manifest, profile, RDF, SHACL and schema."]
     try:
-        checks["postgres"] = check_database(os.environ["FUSION_POSTGRES_DSN"], args.graph)
-    except (psycopg.Error, KeyError, ValueError):
-        checks["postgres"] = ["Check FUSION_POSTGRES_DSN, network reachability, TLS and runtime role access."]
+        checks["postgres"] = check_database(os.environ["FUSION_POSTGRES_DSN"], args.graph, graph_writer=args.graph_writer)
+    except (psycopg.Error, AzureError, KeyError, ValueError):
+        checks["postgres"] = ["Check the database target, writable endpoint, TLS, credentials and runtime role access."]
     passed = not any(checks.values())
     print(json.dumps({"status": "passed" if passed else "failed", "issues": checks}, indent=2))
     return 0 if passed else 1

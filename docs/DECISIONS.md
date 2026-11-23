@@ -46,7 +46,7 @@ References: [Content Understanding](https://learn.microsoft.com/en-us/azure/ai-s
 
 ## ADR 006 — PostgreSQL authority; graph as projection
 
-**Decision:** Store canonical fact versions transactionally in PostgreSQL; derive PostgreSQL graph generations, RDF and Fabric-facing projections. This supersedes the original Azure SQL selection. SQLite remains the original local development fixture. [ADR 013](adr/ADR-013-postgresql-graph-projections.md) specifies the graph consistency protocol and alternatives.
+**Decision.** Azure HorizonDB for PostgreSQL is the production authority for canonical fact versions and the transactional outbox. The same database stores derived graph generations. The application uses psycopg and standard PostgreSQL tables and transactions. SQLite supports the offline demo, and disposable PostgreSQL supports SQL regression tests. [Migration and cutover](HORIZONDB_MIGRATION.md) · [Graph consistency protocol](adr/ADR-013-postgresql-graph-projections.md)
 
 **Reason:** Review, interval splitting, concurrency, and outbox events need a clear atomic boundary. Rebuildable graph views avoid tying correctness to an eventually consistent export.
 

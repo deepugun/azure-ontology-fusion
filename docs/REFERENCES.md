@@ -58,6 +58,9 @@ Service distinctions and current integration contracts were checked on **Novembe
 
 | Reference | Read for |
 | --- | --- |
+| [Azure HorizonDB release notes](https://learn.microsoft.com/en-us/azure/horizondb/release-notes/release-notes#release-november-2026) | Service general availability in November 2026 |
+| [Azure HorizonDB version policy](https://learn.microsoft.com/en-us/azure/horizondb/overview/version-policy) | PostgreSQL major versions and support dates |
+| [HorizonDB connection endpoints](https://learn.microsoft.com/en-us/azure/horizondb/connectivity/concepts-connection-endpoints) | Primary and read-only endpoints for a HorizonDB cluster |
 | [SQL temporal tables](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal-tables) | Database-managed history versus business-effective time |
 | [Blob uploads with Python](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-upload-python) | Object persistence and Entra authorization |
 | [Azure Identity](https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/overview) | Workload and development identity patterns |
