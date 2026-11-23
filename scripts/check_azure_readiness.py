@@ -70,6 +70,8 @@ def check_settings(knowledge_base: str) -> list[str]:
                 all(isinstance(kb, str) for kb in value) for value in grants.values())
                 or not any(knowledge_base in value for value in grants.values())):
             raise ValueError
+    except PermissionError:
+        issues.append("Mount a readable and valid FUSION_DOCUMENT_ACCESS_FILE.")
     except (ValueError, KeyError, TypeError):
         issues.append("Check the Entra tenant UUID, API audience and knowledge-base grants.")
     if os.getenv("FUSION_CREDENTIAL_MODE", "managed") not in {"managed", "developer"}:

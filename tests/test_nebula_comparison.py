@@ -39,7 +39,8 @@ class NebulaComparisonTests(unittest.TestCase):
         (self.folder / "REGISTRY.md").write_text("\n".join(lines), encoding="utf-8")
 
     def comparison(self, pin, features):
-        lines = [f"Nebula commit `{pin}`. **{len(features)} registered features**"]
+        lines = [f"Nebula commit `{pin}`. **{len(features)} registered features**",
+                 f"| Fusion coverage | {len(features)} | 0 | 0 | 0 |"]
         for identifier, status, folder in features:
             lines.extend([f"### {status} Nebula features",
                           f"| [{identifier}]({REPO_URL}{pin}/{FEATURES}/{folder}/README.md) | Title | {status} "

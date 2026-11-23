@@ -1,0 +1,89 @@
+{
+  "status": "evaluated",
+  "rule": {
+    "id": "gl-coverage-positive-join",
+    "version": 1,
+    "body": [
+      [
+        "?policy",
+        "<https://example.org/insurance/HasCoverage>",
+        "?coverage"
+      ],
+      [
+        "?coverage",
+        "<https://example.org/insurance/CoverageType>",
+        "\"General Liability\"^^<http://www.w3.org/2001/XMLSchema#string>"
+      ]
+    ],
+    "head": [
+      "?policy",
+      "<urn:ontology-fusion:qualification:hasGeneralLiabilityCoverage>",
+      "?coverage"
+    ]
+  },
+  "rule_sha256": "0b57686f00f5bfc1a656b90d4bc0a67aa8f91dc14599181ca88dd57a2464cf4f",
+  "snapshot": {
+    "scope": {
+      "tenant_id": "demo-tenant",
+      "knowledge_base_id": "insurance",
+      "submission_id": "submission-001"
+    },
+    "valid_at": "2026-08-01T00:00:00.000000Z",
+    "known_at": "2026-11-20T00:00:00.000000Z",
+    "ontology_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+    "inputs": [
+      {
+        "triple": [
+          "<urn:ontology-fusion:entity:8e6c56a936a6892f95edd0dda8011947e2be94d2acb35f1dee136c151e23e955>",
+          "<https://example.org/insurance/HasCoverage>",
+          "<urn:ontology-fusion:entity:ffa2a147b0b245102766444b12b708e9e6af36c3658f61cc76580a1c5794d315>"
+        ],
+        "fact_version_ids": [
+          "c36888d4-4e90-5e22-b702-6f19d9ad33db"
+        ]
+      },
+      {
+        "triple": [
+          "<urn:ontology-fusion:entity:ffa2a147b0b245102766444b12b708e9e6af36c3658f61cc76580a1c5794d315>",
+          "<https://example.org/insurance/CoverageType>",
+          "\"General Liability\"^^<http://www.w3.org/2001/XMLSchema#string>"
+        ],
+        "fact_version_ids": [
+          "d377079b-8672-54f2-901b-beee543c386d"
+        ]
+      }
+    ]
+  },
+  "snapshot_sha256": "87c456b52da391b241f80116a7e82569c675a2ec4b16ce378d59fa03bae341ac",
+  "derived": [
+    {
+      "triple": [
+        "<urn:ontology-fusion:entity:8e6c56a936a6892f95edd0dda8011947e2be94d2acb35f1dee136c151e23e955>",
+        "<urn:ontology-fusion:qualification:hasGeneralLiabilityCoverage>",
+        "<urn:ontology-fusion:entity:ffa2a147b0b245102766444b12b708e9e6af36c3658f61cc76580a1c5794d315>"
+      ],
+      "premises": [
+        {
+          "triple": [
+            "<urn:ontology-fusion:entity:8e6c56a936a6892f95edd0dda8011947e2be94d2acb35f1dee136c151e23e955>",
+            "<https://example.org/insurance/HasCoverage>",
+            "<urn:ontology-fusion:entity:ffa2a147b0b245102766444b12b708e9e6af36c3658f61cc76580a1c5794d315>"
+          ],
+          "fact_version_ids": [
+            "c36888d4-4e90-5e22-b702-6f19d9ad33db"
+          ]
+        },
+        {
+          "triple": [
+            "<urn:ontology-fusion:entity:ffa2a147b0b245102766444b12b708e9e6af36c3658f61cc76580a1c5794d315>",
+            "<https://example.org/insurance/CoverageType>",
+            "\"General Liability\"^^<http://www.w3.org/2001/XMLSchema#string>"
+          ],
+          "fact_version_ids": [
+            "d377079b-8672-54f2-901b-beee543c386d"
+          ]
+        }
+      ]
+    }
+  ]
+}

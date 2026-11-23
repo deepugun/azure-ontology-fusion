@@ -22,6 +22,10 @@ Inspect `auth.py`, principal/scoping objects in `contracts.py`, review checks, a
 
 Run authorization tests for reader, reviewer, and ontology steward. Try a valid-looking request in another scope and an expired/wrong-audience token through the test seam. List which dependencies can use app identity and which need delegated identity. Do not substitute a broad service account when a delegated integration fails.
 
+## Check a document revocation
+
+Run `python -m pytest -q tests/test_document_visibility.py` from the repository root. Follow a signed reader who can verify a citation from one document and a second reader who can see both documents in the submission. Observe the denied aggregate and the effect of replacing the grants file while the clients and tokens stay active. [Document visibility runbook](../../docs/DOCUMENT_VISIBILITY.md)
+
 ## Primary references
 
 - [Azure Identity for Python](https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/overview)

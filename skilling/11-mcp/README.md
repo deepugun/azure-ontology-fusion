@@ -19,7 +19,7 @@ Inspect the MCP server, API/service boundary, and `src/ontology_fusion/integrati
 ## Fifteen-minute exercise
 
 1. From the repository root with the project environment active, run `ontology-fusion demo --output .local/mcp-lab`. This creates the synthetic submission and its approved facts.
-2. In your MCP client, configure a local stdio server with command `ontology-fusion-mcp`, arguments `--project . --data .local/mcp-lab`, the repository root as its working directory, and `FUSION_MCP_ACCESS=read-only` in its environment. Restart the server. The client’s `tools/list` response should contain exactly `get_ontology` and `query_facts`. A live PostgreSQL deployment also registers `graph_snapshot` and `graph_neighbors`.
+2. In your MCP client, configure a local stdio server with command `ontology-fusion-mcp`, arguments `--project . --data .local/mcp-lab`, the repository root as its working directory, and `FUSION_MCP_ACCESS=read-only` in its environment. Restart the server. The client’s `tools/list` response should contain `get_ontology`, `query_facts`, `search_approved_evidence` and `assess_published_gl_guideline`. A live PostgreSQL deployment also registers `graph_snapshot` and `graph_neighbors`.
 3. Call `get_ontology` with `{"knowledge_base":"insurance"}`. Compare the release digest with the result from `query_facts` using the input below. Find `EachOccurrenceLimit` and confirm that the August limit as known on November 10 is `2000000`.
 
    ```json

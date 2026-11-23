@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
 
+from fastapi import HTTPException
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -19,9 +20,14 @@ from mcp.server.auth.middleware.auth_context import get_access_token
 
 from .auth import demo_principal, restrict_to_release, verifier_from_env
 from .contracts import ChatRequest, FeedbackRequest, Principal
+from .evidence_api import Sha256
+from .evidence_search import EvidenceSearch, EvidenceSearchRequest, approved_evidence_search
+from .guideline_assessment import CatalogMinimumLimitAssessment
+from .guideline_catalog import GuidelineTimes, assess_catalog_guideline
 from .pipeline import scoped
 from .postgres_graph import ProjectionError, ProjectionLimitExceeded, ProjectionMissing, StaleProjection
 from .runtime import create_runtime
+from .telemetry import configure_telemetry, traced
 
 
 class EntraMCPVerifier(TokenVerifier):
@@ -77,6 +83,7 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
         return restrict_to_release(principal, runtime.release_knowledge_base), token.token
 
     @mcp.tool(annotations=read_only)
+    @traced("mcp.get_ontology")
     def get_ontology(knowledge_base: str) -> dict:
         """Return the active release version, SHA-256 digest, extraction fields and relationship mappings."""
         principal, _ = caller()
@@ -84,12 +91,45 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
         return runtime.pipeline.bundle.describe()
 
     @mcp.tool(annotations=read_only)
+    @traced("mcp.query_facts")
     def query_facts(knowledge_base: str, submission_id: str, valid_at: str, known_at: str) -> dict:
         """Retrieve approved facts as of BOTH business time and system knowledge time."""
         principal, _ = caller()
         scope = scoped(principal, knowledge_base, submission_id, "Knowledge.Read")
         return {"ontology": runtime.pipeline.bundle.describe(), "facts": [f.to_dict() for f in
             runtime.pipeline.store.as_of(scope, valid_at=valid_at, known_at=known_at)]}
+
+    @contextmanager
+    def authorized_evidence_reader():
+        # Application HTTP errors contain the public validation or release message.
+        # Storage/driver exceptions may carry private endpoint or row information.
+        try:
+            principal, _ = caller()
+            yield principal
+        except PermissionError:
+            raise ToolError("Access denied") from None
+        except HTTPException as exc:
+            raise ToolError(str(exc.detail)) from None
+        except ValueError:
+            raise ToolError("Invalid evidence query or result exceeds application limits") from None
+        except Exception:
+            raise ToolError("Evidence service is unavailable") from None
+
+    @mcp.tool(annotations=read_only)
+    @traced("mcp.search_approved_evidence")
+    def search_approved_evidence(knowledge_base: str, submission_id: str,
+                                 request: EvidenceSearchRequest) -> EvidenceSearch:
+        """Search approved fields at both times, optionally within one relationship hop of a root subject IRI."""
+        with authorized_evidence_reader() as principal:
+            return approved_evidence_search(runtime, principal, knowledge_base, submission_id, request)
+
+    @mcp.tool(annotations=read_only)
+    @traced("mcp.assess_published_gl_guideline")
+    def assess_published_gl_guideline(knowledge_base: str, submission_id: str,
+                                     guideline_sha256: Sha256, times: GuidelineTimes) -> CatalogMinimumLimitAssessment:
+        """Compare approved GL evidence with a pinned published USD guideline at its valid and known times."""
+        with authorized_evidence_reader() as principal:
+            return assess_catalog_guideline(runtime, principal, knowledge_base, submission_id, guideline_sha256, times)
 
     if not runtime.local and runtime.postgres_connection_factory is not None:
         @contextmanager
@@ -115,6 +155,7 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
                 raise ToolError("PostgreSQL graph is unavailable") from None
 
         @mcp.tool(annotations=read_only)
+        @traced("mcp.graph_snapshot")
         def graph_snapshot(
             knowledge_base: str, submission_id: str, valid_at: str, known_at: str,
             subject: str | None = None, limit: Annotated[int, Field(ge=1, le=5000)] = 500,
@@ -127,6 +168,7 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
                 return projector.snapshot(scope, valid_at=valid_at, known_at=known_at, subject=subject, limit=limit)
 
         @mcp.tool(annotations=read_only)
+        @traced("mcp.graph_neighbors")
         def graph_neighbors(
             knowledge_base: str, submission_id: str, valid_at: str, known_at: str,
             start_iri: str, predicates: Annotated[list[str], Field(min_length=1, max_length=32)],
@@ -149,10 +191,11 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
         return mcp
 
     @mcp.tool()
+    @traced("mcp.ask_knowledge")
     async def ask_knowledge(request: ChatRequest) -> dict:
         """Answer from scoped facts and explicitly selected IQ sources, with citations and availability."""
         principal, token = caller()
-        principal.require("Knowledge.Read", request.knowledge_base)
+        scoped(principal, request.knowledge_base, request.submission_id, "Knowledge.Read")
         clients = runtime.iq_clients(token, request)
         try:
             answer = await runtime.chat.answer(principal, request, **clients)
@@ -163,6 +206,7 @@ def build_server(runtime, *, host="127.0.0.1", port=8001, verifier=None):
                     clients[source].close()
 
     @mcp.tool()
+    @traced("mcp.submit_feedback")
     def submit_feedback(request: FeedbackRequest) -> dict:
         """Create an idempotent review item for your answer. Does not approve a fact or change ontology."""
         principal, _ = caller()
@@ -182,6 +226,8 @@ def main():
     args = parser.parse_args()
     if args.live and args.transport == "stdio":
         parser.error("Azure mode requires authenticated streamable-http transport")
+    if args.live:
+        configure_telemetry()
     server = build_server(create_runtime(args.project, args.data, live=args.live), host=args.host, port=args.port)
     server.run(transport=args.transport)
 

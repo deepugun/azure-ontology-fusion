@@ -8,17 +8,9 @@ Record the code commit, UTC run time, ontology digest, model deployment, configu
 
 The application owner records the candidate image, gateway and backend revisions, ontology digest and target KB. The data owner approves the synthetic dataset and retention window. The domain steward records expected values and citations. The security reviewer identifies the permitted and ungranted identities for the staged human review. Keep required cases open when a dependency or principal is unavailable. [Repeatable API evaluation](evals/API_EVALUATION.md)
 
-## 1. Establish the local baseline
+## 1. Check the candidate revision
 
-Run the installation and verification commands in the root README, then:
-
-```bash
-python scripts/evaluate_api.py --output .local/evals/report.json
-ontology-fusion demo --output .local/demo
-ontology-fusion --data .local/demo serve --port 8000
-```
-
-The local demo uses explicit service substitutes. It should produce the sample's artifacts, reviewed facts, graph, historical/corrected views, and feedback scenario. Inspect the UI and distinguish `local_evidence` from `azure_openai` answer mode.
+Open the CI run for the candidate commit. Confirm its contract comparison, PostgreSQL 17 tests, evaluation report and image build passed. Keep the image digest and the `single-submission-validation` artifact. Continue through the deployed gateway with the approved synthetic submission. [CI workflow](../.github/workflows/ci.yml)
 
 ## 2. Configure existing resources
 
@@ -114,6 +106,9 @@ Chat citations/time/source status: PASS / FAIL / NOT RUN
 MCP auth/tools/feedback: PASS / FAIL / NOT RUN
 Service Bus replay/DLQ: PASS / FAIL / NOT RUN
 Telemetry/redaction: PASS / FAIL / NOT RUN
+Document grant removal on each replica, including a previously returned receipt:
+Package and workflow reconciliation, including a retained event tip:
+Catalog assessment, historical decision replay and outbox processing after withdrawal:
 Offline regression report and outcome:
 Gateway quality report and outcome:
 Human tenant review, case outcomes and reviewer decision:

@@ -66,3 +66,7 @@ python3 verification/nebula/run_temporal.py --fusion-root "$FUSION_ROOT" --nebul
   --image "$IMAGE" > "$COMPARE_DIR/results.json"
 diff -u verification/nebula/results.json "$COMPARE_DIR/results.json"
 ```
+
+## Additional operator qualifications
+
+Use the [pgvector procedure](PGVECTOR.md) for exact scoped ranking in a disposable database, the [positive rule join](POSITIVE_JOIN.md) for a versioned premise trace, or the [graph heat experiment](HEAT_RETRIEVAL.md) for a matched lexical and diffusion comparison. Use the [retrieval scorer](RETRIEVAL_SCORING.md) once authorized ranking exports and independent labels are available for both deployments.

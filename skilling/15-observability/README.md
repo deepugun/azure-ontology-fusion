@@ -18,7 +18,7 @@ Find the telemetry initialization module and stage wrappers. Confirm startup ini
 
 ## Fifteen-minute exercise
 
-Run the one submission and reconstruct its stages from local diagnostics. Introduce a mock provider timeout and identify the failed stage and attempt count. Make sure the document body is absent. In the live lab, find the same correlation ID in Application Insights and distinguish provider latency from queue wait.
+Run `python -m pytest -q tests/test_telemetry.py`. The in-memory exporter exercises an outbox dispatch, a failed queue poll and a denied MCP read. Inspect the fixed span names, status and error class. The tests also exercise the live entry points without contacting Azure. In the live lab, perform an authorized operation and locate its records in your Application Insights workspace. [Trace an operation](../../docs/OPERATIONS.md#trace-a-submission-across-azure-services)
 
 ## Operational questions
 

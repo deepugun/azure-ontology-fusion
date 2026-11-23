@@ -115,6 +115,7 @@ class ChatService:
             citations.extend(hits)
             statuses.append(status)
         text, mode = self._local_answer(citations), "local_evidence"
+        cited_ids = {c.id for c in citations}
         if self.model and citations:
             schema = {"type": "object", "additionalProperties": False,
                       "properties": {"sentences": {"type": "array", "items": {
@@ -144,16 +145,20 @@ class ChatService:
                 if not sentence["citation_ids"] or not set(sentence["citation_ids"]) <= allowed:
                     raise ValueError("model returned an uncited sentence or an unknown citation")
             text = "\n\n".join(s["text"] + " " + " ".join(f"[{i}]" for i in s["citation_ids"]) for s in response["sentences"])
+            cited_ids = {i for sentence in response["sentences"] for i in sentence["citation_ids"]}
             mode = "azure_openai"
         answer = ChatAnswer(answer_id=str(uuid4()), text=text, ontology_version=self.bundle.profile.version,
                             ontology_sha256=self.bundle.sha256, valid_at=iso(request.valid_at), known_at=iso(request.known_at),
                             citations=citations, sources=statuses, mode=mode)
         # External content is request-scoped. Persist IDs/hashes for feedback, not web/work excerpts or prompts.
-        put_json(self.archive, f"{scope_prefix(scope)}/answers/{answer.answer_id}.json", {
+        record = {
             "answer_id": answer.answer_id, "owner": principal.subject_id, "scope_key": scope.key,
             "answer_sha256": digest(answer.text.encode()), "question_sha256": digest(request.question.encode()),
             "ontology_sha256": self.bundle.sha256, "citation_ids": [c.id for c in citations],
-            "valid_at": answer.valid_at, "known_at": answer.known_at, "created_at": iso(datetime.now(timezone.utc))})
+            "valid_at": answer.valid_at, "known_at": answer.known_at, "created_at": iso(datetime.now(timezone.utc)),
+            "cited_sources": {c.id: c.source for c in citations if c.id in cited_ids}}
+        record["metadata_sha256"] = digest(record)
+        put_json(self.archive, f"{scope_prefix(scope)}/answers/{answer.answer_id}.json", record)
         return answer
 
     def _graph_evidence(self, scope, request):

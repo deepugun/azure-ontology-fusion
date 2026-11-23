@@ -24,6 +24,87 @@
         "title": "ActiveBundle",
         "type": "object"
       },
+      "AnswerCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "citation_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Citation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "citation_id"
+        ],
+        "title": "AnswerCitation",
+        "type": "object"
+      },
+      "ApproveGuidelineAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_basis_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Basis Sha256",
+            "type": "string"
+          },
+          "expected_rule_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Rule Sha256",
+            "type": "string"
+          },
+          "guideline_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guideline Sha256"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "minimum_usd": {
+            "description": "Caller-supplied hypothetical USD minimum in plain decimal notation.",
+            "maxLength": 18,
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,2})?$",
+            "title": "Minimum Usd",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at",
+          "minimum_usd",
+          "expected_rule_sha256",
+          "expected_basis_sha256",
+          "rationale"
+        ],
+        "title": "ApproveGuidelineAssessment",
+        "type": "object"
+      },
       "ApprovedChange": {
         "additionalProperties": false,
         "properties": {
@@ -191,6 +272,74 @@
         "title": "ArchivedChange",
         "type": "object"
       },
+      "ArchivedCitationLink": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "citation_node_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Citation Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "citation_node_id"
+        ],
+        "title": "ArchivedCitationLink",
+        "type": "object"
+      },
+      "CandidateClaim": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "evidence_count": {
+            "title": "Evidence Count",
+            "type": "integer"
+          },
+          "fact_index": {
+            "title": "Fact Index",
+            "type": "integer"
+          },
+          "valid_from": {
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "fact_index",
+          "document_id",
+          "value",
+          "valid_from",
+          "valid_to",
+          "evidence_count"
+        ],
+        "title": "CandidateClaim",
+        "type": "object"
+      },
       "CandidateFact": {
         "additionalProperties": true,
         "properties": {
@@ -235,6 +384,31 @@
           "ontology_version"
         ],
         "title": "CandidateFact",
+        "type": "object"
+      },
+      "CandidatePin": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "candidate_sha256"
+        ],
+        "title": "CandidatePin",
         "type": "object"
       },
       "CandidateResponse": {
@@ -341,6 +515,171 @@
           "candidate_sha256"
         ],
         "title": "CandidateResponse",
+        "type": "object"
+      },
+      "CatalogMinimumLimitAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_sha256": {
+            "title": "Basis Sha256",
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovedFact"
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "observed_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Usd"
+          },
+          "outcome": {
+            "enum": [
+              "meets_minimum",
+              "below_minimum",
+              "abstained"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/CatalogMinimumLimitRule"
+          },
+          "rule_sha256": {
+            "title": "Rule Sha256",
+            "type": "string"
+          },
+          "serving_ontology_sha256": {
+            "title": "Serving Ontology Sha256",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "reason",
+          "valid_at",
+          "known_at",
+          "rule",
+          "rule_sha256",
+          "basis_sha256",
+          "serving_ontology_sha256",
+          "observed_usd",
+          "inputs"
+        ],
+        "title": "CatalogMinimumLimitAssessment",
+        "type": "object"
+      },
+      "CatalogMinimumLimitRule": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "const": "steward_catalog",
+            "default": "steward_catalog",
+            "title": "Authority",
+            "type": "string"
+          },
+          "basis": {
+            "const": "each-occurrence",
+            "default": "each-occurrence",
+            "title": "Basis",
+            "type": "string"
+          },
+          "coverage_predicate": {
+            "const": "https://example.org/insurance/CoverageType",
+            "default": "https://example.org/insurance/CoverageType",
+            "title": "Coverage Predicate",
+            "type": "string"
+          },
+          "coverage_type": {
+            "const": "General Liability",
+            "default": "General Liability",
+            "title": "Coverage Type",
+            "type": "string"
+          },
+          "currency": {
+            "const": "USD",
+            "default": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "currency_predicate": {
+            "const": "https://example.org/insurance/Currency",
+            "default": "https://example.org/insurance/Currency",
+            "title": "Currency Predicate",
+            "type": "string"
+          },
+          "guideline_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Guideline Sha256",
+            "type": "string"
+          },
+          "limit_predicate": {
+            "const": "https://example.org/insurance/EachOccurrenceLimit",
+            "default": "https://example.org/insurance/EachOccurrenceLimit",
+            "title": "Limit Predicate",
+            "type": "string"
+          },
+          "minimum_usd": {
+            "title": "Minimum Usd",
+            "type": "string"
+          },
+          "operator": {
+            "const": "greater_than_or_equal",
+            "default": "greater_than_or_equal",
+            "title": "Operator",
+            "type": "string"
+          },
+          "policy_predicate": {
+            "const": "https://example.org/insurance/PolicyNumber",
+            "default": "https://example.org/insurance/PolicyNumber",
+            "title": "Policy Predicate",
+            "type": "string"
+          },
+          "relationship_predicate": {
+            "const": "https://example.org/insurance/HasCoverage",
+            "default": "https://example.org/insurance/HasCoverage",
+            "title": "Relationship Predicate",
+            "type": "string"
+          },
+          "rule_id": {
+            "const": "gl-each-occurrence-minimum",
+            "default": "gl-each-occurrence-minimum",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "version": {
+            "const": 2,
+            "default": 2,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minimum_usd",
+          "guideline_sha256"
+        ],
+        "title": "CatalogMinimumLimitRule",
         "type": "object"
       },
       "ChangeReview": {
@@ -594,6 +933,113 @@
         "title": "Citation",
         "type": "object"
       },
+      "ClaimComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimPair"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "left": {
+            "$ref": "#/components/schemas/CandidatePin"
+          },
+          "ontology_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "right": {
+            "$ref": "#/components/schemas/CandidatePin"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "ontology_sha256",
+          "left",
+          "right",
+          "claims"
+        ],
+        "title": "ClaimComparison",
+        "type": "object"
+      },
+      "ClaimComparisonRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "$ref": "#/components/schemas/CandidatePin"
+          },
+          "right": {
+            "$ref": "#/components/schemas/CandidatePin"
+          },
+          "valid_at": {
+            "maxLength": 64,
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "valid_at"
+        ],
+        "title": "ClaimComparisonRequest",
+        "type": "object"
+      },
+      "ClaimPair": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CandidateClaim"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "right": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CandidateClaim"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotRecord"
+          },
+          "state": {
+            "enum": [
+              "different_values",
+              "same_value",
+              "left_only",
+              "right_only"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "state",
+          "left",
+          "right"
+        ],
+        "title": "ClaimPair",
+        "type": "object"
+      },
       "ColumnEvidence": {
         "additionalProperties": false,
         "properties": {
@@ -694,6 +1140,104 @@
           "blank_policy"
         ],
         "title": "ColumnReport",
+        "type": "object"
+      },
+      "CompiledReviewCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "$ref": "#/components/schemas/WorkflowTransition"
+          },
+          "pending_guards": {
+            "items": {
+              "enum": [
+                "apply_previous_transition",
+                "approve_candidate",
+                "commit_fact_review"
+              ],
+              "type": "string"
+            },
+            "title": "Pending Guards",
+            "type": "array"
+          },
+          "required_role": {
+            "enum": [
+              "Knowledge.Ingest",
+              "Fact.Approver"
+            ],
+            "title": "Required Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "required_role",
+          "pending_guards",
+          "body"
+        ],
+        "title": "CompiledReviewCommand",
+        "type": "object"
+      },
+      "CompiledReviewPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "commands": {
+            "items": {
+              "$ref": "#/components/schemas/CompiledReviewCommand"
+            },
+            "title": "Commands",
+            "type": "array"
+          },
+          "expected_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Event Sha256"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "initial_stage": {
+            "enum": [
+              "not_started",
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Initial Stage",
+            "type": "string"
+          },
+          "method": {
+            "const": "POST",
+            "default": "POST",
+            "title": "Method",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "transition_path": {
+            "title": "Transition Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_sha256",
+          "expected_version",
+          "expected_event_sha256",
+          "initial_stage",
+          "transition_path",
+          "commands"
+        ],
+        "title": "CompiledReviewPlan",
         "type": "object"
       },
       "ConceptProposal": {
@@ -797,6 +1341,187 @@
           "ontology"
         ],
         "title": "ContextResponse",
+        "type": "object"
+      },
+      "ConversationAnswerNode": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "answer_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Answer Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "answer_sha256"
+        ],
+        "title": "ConversationAnswerNode",
+        "type": "object"
+      },
+      "ConversationCitationNode": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Citation Id",
+            "type": "string"
+          },
+          "external_live": {
+            "title": "External Live",
+            "type": "boolean"
+          },
+          "node_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "document",
+              "fabric",
+              "fabric_iq",
+              "foundry_iq",
+              "work_iq",
+              "web_iq",
+              "ontology",
+              "postgres_graph"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "citation_id",
+          "source",
+          "external_live"
+        ],
+        "title": "ConversationCitationNode",
+        "type": "object"
+      },
+      "ConversationGraphRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/ProposedCitationRelation"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Hypotheses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hypotheses"
+        ],
+        "title": "ConversationGraphRequest",
+        "type": "object"
+      },
+      "ConversationHypothesis": {
+        "additionalProperties": false,
+        "properties": {
+          "relationship": {
+            "enum": [
+              "may_support",
+              "may_conflict",
+              "may_relate"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "source_node_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Node Id",
+            "type": "string"
+          },
+          "target_node_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Target Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_node_id",
+          "relationship",
+          "target_node_id"
+        ],
+        "title": "ConversationHypothesis",
+        "type": "object"
+      },
+      "ConversationHypothesisGraph": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationAnswerNode"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationCitationNode"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationHypothesis"
+            },
+            "title": "Hypotheses",
+            "type": "array"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "ontology_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          },
+          "verified_citation_links": {
+            "items": {
+              "$ref": "#/components/schemas/ArchivedCitationLink"
+            },
+            "title": "Verified Citation Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ontology_sha256",
+          "valid_at",
+          "known_at",
+          "answers",
+          "citations",
+          "verified_citation_links",
+          "hypotheses"
+        ],
+        "title": "ConversationHypothesisGraph",
         "type": "object"
       },
       "CorpusReport": {
@@ -931,6 +1656,44 @@
         "title": "CorrectionRequest",
         "type": "object"
       },
+      "DecisionReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/GuidelineDecision"
+          },
+          "decision_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Decision Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_sha256",
+          "decision"
+        ],
+        "title": "DecisionReceipt",
+        "type": "object"
+      },
+      "DecisionReplay": {
+        "additionalProperties": false,
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/DecisionReceipt"
+          },
+          "state": {
+            "const": "verified",
+            "default": "verified",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "title": "DecisionReplay",
+        "type": "object"
+      },
       "DemoContext": {
         "additionalProperties": true,
         "properties": {
@@ -992,6 +1755,78 @@
           "sources"
         ],
         "title": "DiscoverRequest",
+        "type": "object"
+      },
+      "DocumentCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "maxLength": 128,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerifiedDocumentReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fields": {
+            "description": "Field checks run only after source verification.",
+            "items": {
+              "$ref": "#/components/schemas/FieldEvidenceCheck"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "status": {
+            "description": "no_receipt means no evidence was supplied. unknown_run means no run at this scope. unreadable means the required archive content could not be read. mismatch means the receipt does not verify the listed original source.",
+            "enum": [
+              "verified",
+              "no_receipt",
+              "unknown_run",
+              "unreadable",
+              "mismatch"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "status"
+        ],
+        "title": "DocumentCheck",
+        "type": "object"
+      },
+      "DocumentRunReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "candidate_sha256"
+        ],
+        "title": "DocumentRunReceipt",
         "type": "object"
       },
       "DraftReference": {
@@ -1209,6 +2044,43 @@
         "title": "EntityTimeline",
         "type": "object"
       },
+      "EvidenceHit": {
+        "additionalProperties": false,
+        "properties": {
+          "fact": {
+            "$ref": "#/components/schemas/ApprovedFact"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "matched_terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched Terms",
+            "type": "array"
+          },
+          "via_relationship": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovedFact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "matched_terms",
+          "fact",
+          "via_relationship"
+        ],
+        "title": "EvidenceHit",
+        "type": "object"
+      },
       "EvidenceRecord": {
         "additionalProperties": true,
         "properties": {
@@ -1240,6 +2112,143 @@
           "sha256"
         ],
         "title": "EvidenceRecord",
+        "type": "object"
+      },
+      "EvidenceSearch": {
+        "additionalProperties": false,
+        "properties": {
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "serving_ontology_sha256": {
+            "title": "Serving Ontology Sha256",
+            "type": "string"
+          },
+          "total_matches": {
+            "title": "Total Matches",
+            "type": "integer"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at",
+          "serving_ontology_sha256",
+          "total_matches",
+          "hits"
+        ],
+        "title": "EvidenceSearch",
+        "type": "object"
+      },
+      "EvidenceSearchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "known_at": {
+            "maxLength": 64,
+            "title": "Known At",
+            "type": "string"
+          },
+          "limit": {
+            "default": 5,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "query": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          },
+          "root_subject": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Limit results to this subject and one approved relationship hop.",
+            "title": "Root Subject"
+          },
+          "valid_at": {
+            "maxLength": 64,
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "valid_at",
+          "known_at"
+        ],
+        "title": "EvidenceSearchRequest",
+        "type": "object"
+      },
+      "ExpectedDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "description": "Exact document ID used when staging the source.",
+            "maxLength": 128,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "expected_source_sha256": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 64,
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional independently known file digest.",
+            "title": "Expected Source Sha256"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentRunReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Run and candidate digest from the upload response."
+          },
+          "required_fields": {
+            "items": {
+              "$ref": "#/components/schemas/RequiredFieldEvidence"
+            },
+            "maxItems": 8,
+            "title": "Required Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "title": "ExpectedDocument",
         "type": "object"
       },
       "ExtractionProfile": {
@@ -1546,6 +2555,43 @@
         "title": "FieldBinding",
         "type": "object"
       },
+      "FieldEvidenceCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "predicate": {
+            "title": "Predicate",
+            "type": "string"
+          },
+          "span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerifiedFieldSpan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "not_observed",
+              "ambiguous",
+              "value_mismatch",
+              "invalid_evidence",
+              "unreadable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "predicate",
+          "status"
+        ],
+        "title": "FieldEvidenceCheck",
+        "type": "object"
+      },
       "GenerateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1711,6 +2757,163 @@
         "title": "GraphQuery",
         "type": "object"
       },
+      "GuidelineDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_at": {
+            "title": "Approved At",
+            "type": "string"
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogMinimumLimitAssessment"
+              },
+              {
+                "$ref": "#/components/schemas/MinimumLimitAssessment"
+              }
+            ],
+            "title": "Assessment"
+          },
+          "format": {
+            "const": "gl-assessment-attestation/v1",
+            "default": "gl-assessment-attestation/v1",
+            "title": "Format",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FactScope"
+          },
+          "serving_ontology_version": {
+            "title": "Serving Ontology Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "reviewer",
+          "approved_at",
+          "rationale",
+          "serving_ontology_version",
+          "assessment"
+        ],
+        "title": "GuidelineDecision",
+        "type": "object"
+      },
+      "GuidelineDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/ThresholdDefinition"
+          },
+          "definition_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Definition Sha256",
+            "type": "string"
+          },
+          "knowledge_base": {
+            "title": "Knowledge Base",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "knowledge_base",
+          "definition",
+          "definition_sha256"
+        ],
+        "title": "GuidelineDraft",
+        "type": "object"
+      },
+      "GuidelineTimes": {
+        "additionalProperties": false,
+        "properties": {
+          "known_at": {
+            "maxLength": 64,
+            "title": "Known At",
+            "type": "string"
+          },
+          "valid_at": {
+            "maxLength": 64,
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at"
+        ],
+        "title": "GuidelineTimes",
+        "type": "object"
+      },
+      "GuidelineWithdrawal": {
+        "additionalProperties": false,
+        "properties": {
+          "guideline_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Guideline Sha256",
+            "type": "string"
+          },
+          "knowledge_base": {
+            "title": "Knowledge Base",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "withdrawal_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Withdrawal Sha256",
+            "type": "string"
+          },
+          "withdrawn_at": {
+            "title": "Withdrawn At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rationale",
+          "tenant_id",
+          "knowledge_base",
+          "guideline_sha256",
+          "reviewer",
+          "withdrawn_at",
+          "withdrawal_sha256"
+        ],
+        "title": "GuidelineWithdrawal",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1750,6 +2953,126 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HypotheticalLimit": {
+        "additionalProperties": false,
+        "properties": {
+          "assumed_each_occurrence_usd": {
+            "title": "Assumed Each Occurrence Usd",
+            "type": "string"
+          },
+          "change_from_baseline_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Assumed amount minus the observed approved amount.",
+            "title": "Change From Baseline Usd"
+          },
+          "outcome": {
+            "enum": [
+              "meets_minimum",
+              "below_minimum",
+              "abstained"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assumed_each_occurrence_usd",
+          "outcome",
+          "change_from_baseline_usd"
+        ],
+        "title": "HypotheticalLimit",
+        "type": "object"
+      },
+      "LimitScenarioRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "assumed_each_occurrence_usd": {
+            "description": "Hypothetical each-occurrence limit in USD, in plain decimal notation.",
+            "maxLength": 18,
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,2})?$",
+            "title": "Assumed Each Occurrence Usd",
+            "type": "string"
+          },
+          "known_at": {
+            "maxLength": 64,
+            "title": "Known At",
+            "type": "string"
+          },
+          "valid_at": {
+            "maxLength": 64,
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at",
+          "assumed_each_occurrence_usd"
+        ],
+        "title": "LimitScenarioRequest",
+        "type": "object"
+      },
+      "LimitScenarioResult": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/ObservedLimitBaseline"
+          },
+          "guideline_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Guideline Sha256",
+            "type": "string"
+          },
+          "hypothetical": {
+            "$ref": "#/components/schemas/HypotheticalLimit"
+          },
+          "kind": {
+            "const": "hypothetical",
+            "default": "hypothetical",
+            "title": "Kind",
+            "type": "string"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "minimum_usd": {
+            "title": "Minimum Usd",
+            "type": "string"
+          },
+          "serving_ontology_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Serving Ontology Sha256",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at",
+          "guideline_sha256",
+          "minimum_usd",
+          "serving_ontology_sha256",
+          "baseline",
+          "hypothetical"
+        ],
+        "title": "LimitScenarioResult",
         "type": "object"
       },
       "MarkdownSource": {
@@ -1961,6 +3284,51 @@
         "title": "MinimumLimitRule",
         "type": "object"
       },
+      "ObservedLimitBaseline": {
+        "additionalProperties": false,
+        "properties": {
+          "fact_version_ids": {
+            "description": "Approved inputs returned by the baseline assessment at both times.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fact Version Ids",
+            "type": "array"
+          },
+          "observed_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Usd"
+          },
+          "outcome": {
+            "enum": [
+              "meets_minimum",
+              "below_minimum",
+              "abstained"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "reason",
+          "observed_usd",
+          "fact_version_ids"
+        ],
+        "title": "ObservedLimitBaseline",
+        "type": "object"
+      },
       "OntologyDescription": {
         "additionalProperties": true,
         "properties": {
@@ -1994,6 +3362,260 @@
           "relationships"
         ],
         "title": "OntologyDescription",
+        "type": "object"
+      },
+      "PackageChecklist": {
+        "additionalProperties": false,
+        "properties": {
+          "checklist": {
+            "items": {
+              "$ref": "#/components/schemas/ExpectedDocument"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Checklist",
+            "type": "array"
+          }
+        },
+        "required": [
+          "checklist"
+        ],
+        "title": "PackageChecklist",
+        "type": "object"
+      },
+      "PackageChecklistResult": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentCheck"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "all_listed_sources_verified",
+              "listed_sources_unverified",
+              "required_evidence_unverified"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "items"
+        ],
+        "title": "PackageChecklistResult",
+        "type": "object"
+      },
+      "PatternCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PatternSummary"
+          }
+        },
+        "required": [
+          "candidate_sha256",
+          "summary"
+        ],
+        "title": "PatternCandidate",
+        "type": "object"
+      },
+      "PatternReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "review": {
+            "$ref": "#/components/schemas/ReviewedPattern"
+          },
+          "review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_sha256",
+          "review"
+        ],
+        "title": "PatternReceipt",
+        "type": "object"
+      },
+      "PatternReview": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_sha256s": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Decision Sha256S",
+            "type": "array"
+          },
+          "disposition": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_sha256s",
+          "disposition",
+          "rationale"
+        ],
+        "title": "PatternReview",
+        "type": "object"
+      },
+      "PatternSources": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_sha256s": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Decision Sha256S",
+            "type": "array"
+          }
+        },
+        "required": [
+          "decision_sha256s"
+        ],
+        "title": "PatternSources",
+        "type": "object"
+      },
+      "PatternSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "enum": [
+              "caller_what_if",
+              "steward_catalog"
+            ],
+            "title": "Authority",
+            "type": "string"
+          },
+          "below_minimum_count": {
+            "title": "Below Minimum Count",
+            "type": "integer"
+          },
+          "format": {
+            "const": "gl-assessment-pattern-candidate/v1",
+            "default": "gl-assessment-pattern-candidate/v1",
+            "title": "Format",
+            "type": "string"
+          },
+          "meets_minimum_count": {
+            "title": "Meets Minimum Count",
+            "type": "integer"
+          },
+          "rule_family": {
+            "const": "gl-each-occurrence-minimum/v2",
+            "default": "gl-each-occurrence-minimum/v2",
+            "title": "Rule Family",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FactScope"
+          },
+          "supporting_decisions": {
+            "items": {
+              "$ref": "#/components/schemas/PatternSupport"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Supporting Decisions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scope",
+          "authority",
+          "meets_minimum_count",
+          "below_minimum_count",
+          "supporting_decisions"
+        ],
+        "title": "PatternSummary",
+        "type": "object"
+      },
+      "PatternSupport": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_at": {
+            "title": "Approved At",
+            "type": "string"
+          },
+          "assessment_basis_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Assessment Basis Sha256",
+            "type": "string"
+          },
+          "decision_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Decision Sha256",
+            "type": "string"
+          },
+          "guideline_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guideline Sha256"
+          },
+          "limit_evidence_basis_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Limit Evidence Basis Sha256",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "meets_minimum",
+              "below_minimum"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "rule_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Rule Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_sha256",
+          "approved_at",
+          "rule_sha256",
+          "guideline_sha256",
+          "assessment_basis_sha256",
+          "limit_evidence_basis_sha256",
+          "outcome"
+        ],
+        "title": "PatternSupport",
         "type": "object"
       },
       "PolicyAnswer": {
@@ -2226,6 +3848,115 @@
         "title": "PolicyValue",
         "type": "object"
       },
+      "ProposedCitationRelation": {
+        "additionalProperties": false,
+        "properties": {
+          "relationship": {
+            "enum": [
+              "may_support",
+              "may_conflict",
+              "may_relate"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AnswerCitation"
+          },
+          "target": {
+            "$ref": "#/components/schemas/AnswerCitation"
+          }
+        },
+        "required": [
+          "source",
+          "relationship",
+          "target"
+        ],
+        "title": "ProposedCitationRelation",
+        "type": "object"
+      },
+      "PublishGuideline": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/ThresholdDefinition"
+          },
+          "expected_definition_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Definition Sha256",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "definition",
+          "expected_definition_sha256",
+          "rationale"
+        ],
+        "title": "PublishGuideline",
+        "type": "object"
+      },
+      "PublishedGuideline": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_at": {
+            "title": "Approved At",
+            "type": "string"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ThresholdDefinition"
+          },
+          "definition_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Definition Sha256",
+            "type": "string"
+          },
+          "guideline_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Guideline Sha256",
+            "type": "string"
+          },
+          "knowledge_base": {
+            "title": "Knowledge Base",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "knowledge_base",
+          "definition",
+          "definition_sha256",
+          "reviewer",
+          "approved_at",
+          "rationale",
+          "guideline_sha256"
+        ],
+        "title": "PublishedGuideline",
+        "type": "object"
+      },
       "PublishedOntology": {
         "additionalProperties": false,
         "properties": {
@@ -2369,6 +4100,374 @@
         "title": "ReleaseRequest",
         "type": "object"
       },
+      "RequiredFieldEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_value": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional exact extracted lexical value.",
+            "title": "Expected Value"
+          },
+          "predicate": {
+            "maxLength": 2048,
+            "pattern": "^(https?://|urn:)[^\\s]+$",
+            "title": "Predicate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "predicate"
+        ],
+        "title": "RequiredFieldEvidence",
+        "type": "object"
+      },
+      "RetractionProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "ontology_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "proposal_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proposal Sha256",
+            "type": "string"
+          },
+          "proposed_by": {
+            "title": "Proposed By",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FactScope"
+          },
+          "target": {
+            "$ref": "#/components/schemas/RetractionTarget"
+          }
+        },
+        "required": [
+          "proposal_sha256",
+          "proposed_by",
+          "reason",
+          "ontology_sha256",
+          "scope",
+          "target"
+        ],
+        "title": "RetractionProposal",
+        "type": "object"
+      },
+      "RetractionReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "proposal_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proposal Sha256",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "recorded_at": {
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "retained_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Retained Version Ids",
+            "type": "array"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "status": {
+            "enum": [
+              "retracted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "proposal_sha256",
+          "version_id",
+          "recorded_at",
+          "revision",
+          "event_id",
+          "retained_version_ids",
+          "reviewer",
+          "rationale"
+        ],
+        "title": "RetractionReceipt",
+        "type": "object"
+      },
+      "RetractionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to the target version's start.",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to the target version's end.",
+            "title": "Valid To"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "reason"
+        ],
+        "title": "RetractionRequest",
+        "type": "object"
+      },
+      "RetractionReviewState": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetractionReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/RetractionProposal"
+          },
+          "target_fact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovedFact"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The originally reviewed fact for approvers with Knowledge.Read."
+          }
+        },
+        "required": [
+          "proposal",
+          "decision",
+          "target_fact"
+        ],
+        "title": "RetractionReviewState",
+        "type": "object"
+      },
+      "RetractionTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "ontology_version": {
+            "title": "Ontology Version",
+            "type": "string"
+          },
+          "slot_key": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Slot Key",
+            "type": "string"
+          },
+          "valid_from": {
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          },
+          "version_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Version Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "version_sha256",
+          "slot_key",
+          "expected_revision",
+          "ontology_version",
+          "valid_from",
+          "valid_to"
+        ],
+        "title": "RetractionTarget",
+        "type": "object"
+      },
+      "ReviewPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Event Sha256"
+          },
+          "expected_version": {
+            "exclusiveMaximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPlanStep"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "expected_version",
+          "expected_event_sha256",
+          "steps"
+        ],
+        "title": "ReviewPlanRequest",
+        "type": "object"
+      },
+      "ReviewPlanStep": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "run_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "run_id",
+          "candidate_sha256",
+          "rationale"
+        ],
+        "title": "ReviewPlanStep",
+        "type": "object"
+      },
       "ReviewReceipt": {
         "additionalProperties": true,
         "properties": {
@@ -2431,6 +4530,182 @@
           "rationale"
         ],
         "title": "ReviewRecord",
+        "type": "object"
+      },
+      "ReviewTiming": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "const": "caller_supplied_elapsed_hours",
+            "default": "caller_supplied_elapsed_hours",
+            "title": "Basis",
+            "type": "string"
+          },
+          "candidate_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Sha256"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "end_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Event Sha256"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "no_review",
+              "within_window",
+              "due_now",
+              "overdue",
+              "closed_on_time",
+              "closed_late"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "review_hours": {
+            "title": "Review Hours",
+            "type": "string"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "stage_as_of": {
+            "enum": [
+              "not_started",
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Stage As Of",
+            "type": "string"
+          },
+          "start_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Event Sha256"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "version_as_of": {
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Version As Of",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "known_at",
+          "review_hours",
+          "outcome",
+          "stage_as_of",
+          "version_as_of"
+        ],
+        "title": "ReviewTiming",
+        "type": "object"
+      },
+      "ReviewedPattern": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/PatternCandidate"
+          },
+          "disposition": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate",
+          "disposition",
+          "rationale",
+          "reviewer",
+          "reviewed_at"
+        ],
+        "title": "ReviewedPattern",
         "type": "object"
       },
       "SlotRecord": {
@@ -2579,6 +4854,60 @@
         "title": "TableRequest",
         "type": "object"
       },
+      "ThresholdDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "minimum_usd": {
+            "maxLength": 18,
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,2})?$",
+            "title": "Minimum Usd",
+            "type": "string"
+          },
+          "policy_reference": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Policy Reference",
+            "type": "string"
+          },
+          "policy_version": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "rule_version": {
+            "const": 2,
+            "default": 2,
+            "title": "Rule Version",
+            "type": "integer"
+          },
+          "valid_from": {
+            "maxLength": 64,
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "required": [
+          "policy_reference",
+          "policy_version",
+          "minimum_usd",
+          "valid_from"
+        ],
+        "title": "ThresholdDefinition",
+        "type": "object"
+      },
       "ValidateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2707,6 +5036,49 @@
         "title": "VerifiedChange",
         "type": "object"
       },
+      "VerifiedDocumentReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "source_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256",
+            "type": "string"
+          },
+          "staging_status": {
+            "description": "Status at staging, independent of receipt verification.",
+            "enum": [
+              "review_required",
+              "blocked"
+            ],
+            "title": "Staging Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "candidate_sha256",
+          "source_sha256",
+          "staging_status"
+        ],
+        "title": "VerifiedDocumentReceipt",
+        "type": "object"
+      },
       "VerifiedEvidence": {
         "additionalProperties": false,
         "properties": {
@@ -2798,6 +5170,53 @@
         "title": "VerifiedEvidence",
         "type": "object"
       },
+      "VerifiedFieldSpan": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "evidence_index": {
+            "title": "Evidence Index",
+            "type": "integer"
+          },
+          "fact_index": {
+            "title": "Fact Index",
+            "type": "integer"
+          },
+          "markdown_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Markdown Sha256",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "markdown_sha256",
+          "fact_index",
+          "evidence_index",
+          "start",
+          "end",
+          "quote",
+          "value"
+        ],
+        "title": "VerifiedFieldSpan",
+        "type": "object"
+      },
       "VerifyRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2817,6 +5236,447 @@
           "change_review_sha256"
         ],
         "title": "VerifyRequest",
+        "type": "object"
+      },
+      "WithdrawGuideline": {
+        "additionalProperties": false,
+        "properties": {
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rationale"
+        ],
+        "title": "WithdrawGuideline",
+        "type": "object"
+      },
+      "WorkflowEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "command_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+            "title": "Command Id",
+            "type": "string"
+          },
+          "commit_receipt_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Receipt Sha256"
+          },
+          "event_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Event Sha256",
+            "type": "string"
+          },
+          "expected_previous_command_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Previous Command Id"
+          },
+          "expected_previous_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Previous Event Sha256"
+          },
+          "expected_version": {
+            "exclusiveMaximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "fact_review_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fact Review Sha256"
+          },
+          "knowledge_base": {
+            "title": "Knowledge Base",
+            "type": "string"
+          },
+          "ontology_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "previous_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Event Sha256"
+          },
+          "previous_stage": {
+            "enum": [
+              "not_started",
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Previous Stage",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "recorded_at": {
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "required_role": {
+            "enum": [
+              "Knowledge.Ingest",
+              "Fact.Approver"
+            ],
+            "title": "Required Role",
+            "type": "string"
+          },
+          "run_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "submission_id": {
+            "title": "Submission Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "command_id",
+          "expected_version",
+          "stage",
+          "run_id",
+          "candidate_sha256",
+          "rationale",
+          "version",
+          "previous_stage",
+          "tenant_id",
+          "knowledge_base",
+          "submission_id",
+          "actor",
+          "required_role",
+          "recorded_at",
+          "ontology_sha256",
+          "previous_event_sha256",
+          "event_sha256",
+          "commit_receipt_sha256",
+          "fact_review_sha256"
+        ],
+        "title": "WorkflowEvent",
+        "type": "object"
+      },
+      "WorkflowHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_next_stages": {
+            "items": {
+              "enum": [
+                "in_review",
+                "changes_requested",
+                "review_complete"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed Next Stages",
+            "type": "array"
+          },
+          "candidate_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Sha256"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowEvent"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "next_after_version": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next After Version"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "stage": {
+            "enum": [
+              "not_started",
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "stage",
+          "run_id",
+          "candidate_sha256",
+          "allowed_next_stages",
+          "history",
+          "next_after_version"
+        ],
+        "title": "WorkflowHistory",
+        "type": "object"
+      },
+      "WorkflowIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "event_missing",
+              "event_invalid",
+              "event_digest",
+              "scope",
+              "version",
+              "previous_event",
+              "stage_or_role",
+              "candidate_changed",
+              "candidate_provenance",
+              "command_binding",
+              "approval_provenance",
+              "tip_digest",
+              "newer_revision"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "code"
+        ],
+        "title": "WorkflowIssue",
+        "type": "object"
+      },
+      "WorkflowReconciliation": {
+        "additionalProperties": false,
+        "properties": {
+          "boundary": {
+            "enum": [
+              "observed_prefix",
+              "expected_revision",
+              "expected_revision_and_hash"
+            ],
+            "title": "Boundary",
+            "type": "string"
+          },
+          "checked_events": {
+            "title": "Checked Events",
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "consistent",
+              "discrepancies"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "boundary",
+          "version",
+          "checked_events",
+          "issues"
+        ],
+        "title": "WorkflowReconciliation",
+        "type": "object"
+      },
+      "WorkflowTransition": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "command_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+            "title": "Command Id",
+            "type": "string"
+          },
+          "expected_previous_command_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Previous Command Id"
+          },
+          "expected_previous_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Previous Event Sha256"
+          },
+          "expected_version": {
+            "exclusiveMaximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "rationale": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "run_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command_id",
+          "expected_version",
+          "stage",
+          "run_id",
+          "candidate_sha256",
+          "rationale"
+        ],
+        "title": "WorkflowTransition",
         "type": "object"
       }
     },
@@ -2980,6 +5840,373 @@
         "summary": "Health"
       }
     },
+    "/knowledge/{knowledge_base}/guidelines/gl-minimum-limit/preview": {
+      "post": {
+        "description": "Review the normalized organizational threshold and the exact digest required to publish it.",
+        "operationId": "preview_gl_guideline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThresholdDefinition"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuidelineDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Preview"
+      }
+    },
+    "/knowledge/{knowledge_base}/guidelines/gl-minimum-limit/releases": {
+      "post": {
+        "description": "Attest a scoped threshold and its applicability interval against the reviewed digest.",
+        "operationId": "publish_gl_guideline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishGuideline"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedGuideline"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Publish"
+      }
+    },
+    "/knowledge/{knowledge_base}/guidelines/gl-minimum-limit/releases/{guideline_sha256}": {
+      "get": {
+        "description": "Read the policy reference, effective interval and steward approval for one release.",
+        "operationId": "get_gl_guideline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "guideline_sha256",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Guideline Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedGuideline"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Get Release"
+      }
+    },
+    "/knowledge/{knowledge_base}/guidelines/gl-minimum-limit/releases/{guideline_sha256}/withdraw": {
+      "post": {
+        "description": "Withdraw this exact edition at the server's recorded time. Replacements require explicit withdrawal.",
+        "operationId": "withdraw_gl_guideline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "guideline_sha256",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Guideline Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawGuideline"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuidelineWithdrawal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Withdraw"
+      }
+    },
+    "/knowledge/{knowledge_base}/guidelines/gl-minimum-limit/releases/{guideline_sha256}/withdrawal": {
+      "get": {
+        "description": "Read the steward, recorded time and rationale for withdrawal of a pinned edition.",
+        "operationId": "get_gl_guideline_withdrawal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "guideline_sha256",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Guideline Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuidelineWithdrawal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Get Withdrawal"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/assessments/gl-guidelines/{guideline_sha256}": {
+      "post": {
+        "description": "Compare approved facts with the named guideline at its effective and recorded times.",
+        "operationId": "assess_published_gl_guideline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "guideline_sha256",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Guideline Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuidelineTimes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogMinimumLimitAssessment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Assess Release"
+      }
+    },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/assessments/gl-minimum-limit": {
       "post": {
         "description": "Compare the approved GL occurrence limit with a hypothetical minimum at both requested times.",
@@ -3044,6 +6271,134 @@
         "summary": "Assess"
       }
     },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/claim-comparisons": {
+      "post": {
+        "description": "Compare simultaneous candidate assertions by full slot identity. Neither run is approved by this read.",
+        "operationId": "compare_candidate_claims",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimComparisonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimComparison"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Compare Candidate Claims"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/conversation/hypotheses": {
+      "post": {
+        "description": "Return temporary hypotheses and verified answer-to-citation links under the caller's current access.",
+        "operationId": "materialize_conversation_hypotheses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationGraphRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationHypothesisGraph"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Materialize"
+      }
+    },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/corrections": {
       "post": {
         "operationId": "correction",
@@ -3105,6 +6460,198 @@
           }
         ],
         "summary": "Correction"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/decisions/gl-minimum-limit": {
+      "post": {
+        "description": "Attest the exact reviewed what-if result and retain its inputs, rule and reviewer.",
+        "operationId": "record_gl_guideline_decision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveGuidelineAssessment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Record"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/decisions/gl-minimum-limit/{decision_sha256}": {
+      "get": {
+        "description": "Read an approved assessment with its original evidence under the caller's current scope.",
+        "operationId": "get_gl_guideline_decision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "decision_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Decision Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Get Decision"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/decisions/gl-minimum-limit/{decision_sha256}/replay": {
+      "post": {
+        "description": "Recalculate the retained v2 rule using the original ontology identity and both historical clocks.",
+        "operationId": "replay_gl_guideline_decision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "decision_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Decision Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionReplay"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Replay"
       }
     },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/documents/{document_id}": {
@@ -3455,6 +7002,70 @@
           }
         ],
         "summary": "Entity Timeline"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/evidence/search": {
+      "post": {
+        "description": "Search approved fields and return the fact and the edge connecting it to a supplied entity.",
+        "operationId": "search_approved_evidence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceSearch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Search Approved Evidence"
       }
     },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/fabric": {
@@ -4130,6 +7741,270 @@
         "summary": "Graph Snapshot"
       }
     },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/package/check": {
+      "post": {
+        "description": "Verify only the listed document IDs and pinned original runs. A matching source establishes file receipt.\nForm classification, page completeness and fact approval require separate evidence.",
+        "operationId": "check_package_completeness",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageChecklist"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageChecklistResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Verify an explicit document checklist against archived source files"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/patterns/gl-minimum-limit/preview": {
+      "post": {
+        "description": "Replay pinned decisions and summarize the repeated GL comparison without writing a candidate.",
+        "operationId": "preview_gl_reasoning_pattern",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatternSources"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternCandidate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Preview"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/patterns/gl-minimum-limit/{candidate_sha256}/review": {
+      "get": {
+        "description": "Retrieve a scoped, reviewed pattern and confirm its referenced decisions still reproduce it.",
+        "operationId": "get_gl_reasoning_pattern_review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "candidate_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Candidate Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Get Review"
+      },
+      "post": {
+        "description": "Record the steward's first disposition and rationale for the exact reproducible candidate.",
+        "operationId": "review_gl_reasoning_pattern",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "candidate_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Candidate Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatternReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Review"
+      }
+    },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/policy-questions": {
       "post": {
         "description": "Answer one supported insurance field from approved facts at both supplied times.",
@@ -4192,6 +8067,212 @@
           }
         ],
         "summary": "Ask Policy Question"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/retractions": {
+      "post": {
+        "description": "Stage a withdrawal for authorized review. Both business-time boundaries belong to the targeted version.",
+        "operationId": "propose_fact_retraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetractionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetractionProposal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Propose"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/retractions/{proposal_sha256}": {
+      "get": {
+        "description": "Inspect the pinned withdrawal and its durable decision using the approver role.",
+        "operationId": "get_fact_retraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "proposal_sha256",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Proposal Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetractionReviewState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Get Retraction"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/retractions/{proposal_sha256}/review": {
+      "post": {
+        "description": "Approve or reject the exact proposal. The server supplies the recording time.",
+        "operationId": "review_fact_retraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "proposal_sha256",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Proposal Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetractionReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Review"
       }
     },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/reviews/{run_id}": {
@@ -4444,6 +8525,459 @@
           }
         ],
         "summary": "Verify a document citation in its archived Markdown"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/scenarios/gl-guidelines/{guideline_sha256}": {
+      "post": {
+        "description": "A reader substitutes one hypothetical USD amount after assessing the approved baseline at both times.",
+        "operationId": "simulate_gl_occurrence_limit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "guideline_sha256",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Guideline Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LimitScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitScenarioResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Compare an assumed occurrence limit with a steward-approved guideline"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/workflow": {
+      "get": {
+        "description": "Read the current submission review stage and a page of transitions in ascending order.",
+        "operationId": "get_submission_workflow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_version",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "title": "After Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "History"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/workflow/plans/compile": {
+      "post": {
+        "description": "Compile 1–16 review steps into individual transition requests with explicit pending guards.",
+        "operationId": "compile_submission_review_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompiledReviewPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Compile Plan"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/workflow/reconciliation": {
+      "get": {
+        "description": "Check the observed workflow prefix or an independently pinned tip, up to 100 events. Returns issue codes only.",
+        "operationId": "reconcile_submission_workflow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Version"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_event_sha256",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Event Sha256"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowReconciliation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Reconcile"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/workflow/review-timing": {
+      "get": {
+        "description": "Compare elapsed UTC time for the latest visible review cycle with a caller-supplied window in hours.",
+        "operationId": "assess_submission_review_timing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "review_hours",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,21}0*$)\\d{0,10}\\.\\d{0,10}0*$)",
+                  "type": "string"
+                }
+              ],
+              "title": "Review Hours"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_at",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "Known At",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewTiming"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Assess Timing"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/workflow/transitions": {
+      "post": {
+        "description": "Record a review stage for a specific candidate. Completion requires its existing fact-approval receipt.",
+        "operationId": "transition_submission_workflow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowTransition"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowEvent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Transition"
       }
     },
     "/ontology/{knowledge_base}": {

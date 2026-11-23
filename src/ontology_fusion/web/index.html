@@ -2,12 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ontology Fusion · Evidence workspace</title>
 <style>
-:root{color-scheme:light;--ink:#152d3a;--muted:#566975;--line:#d8e4e7;--accent:#006b67;--paper:#f3f7f7}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--paper);color:var(--ink)}header{background:#123947;color:white;padding:26px 5vw}header p{margin:4px 0;color:#b9d8da}h1{margin:0;font-size:29px}main{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:24px;padding:26px 5vw;max-width:1600px;margin:auto}section,.card{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}h2{font-size:19px;margin:0 0 15px}h3{margin:4px 0;font-size:16px}label{display:block;font-size:13px;font-weight:650;margin:13px 0 5px}input,textarea,select,button{font:inherit;width:100%;padding:10px;border-radius:6px;border:1px solid #b7cbd0}input[type=checkbox]{width:auto}button{background:var(--accent);color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.5;cursor:wait}textarea{min-height:82px;resize:vertical}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.badge{border:1px solid var(--line);background:#f5f9fa;border-radius:8px;padding:10px;font-size:13px}.available{border-left:4px solid #008a79}.failed,.forbidden{border-left:4px solid #ba462f}.answer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:620px;overflow:auto}.evidence{border-top:1px solid var(--line);padding:14px 0}.evidence p{margin:6px 0}.evidence code{overflow-wrap:anywhere;font-size:12px}.pills{font-size:12px;color:var(--accent)}summary{cursor:pointer;font-weight:600}#error{color:#98261c}#schema{max-height:420px;overflow:auto}a{color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}header,main{padding:20px}.grid{grid-template-columns:1fr 1fr}}[hidden]{display:none!important}fieldset{min-width:0;margin:14px 0 0;padding:6px 10px 12px;border:1px solid var(--line);border-radius:6px}legend{font-size:13px;font-weight:650}#predicates label{overflow-wrap:anywhere;font-weight:400}</style>
-</head><body><header><h1>Ontology Fusion</h1></header><main>
+:root{color-scheme:light;--ink:#152d3a;--muted:#566975;--line:#d8e4e7;--accent:#006b67;--paper:#f3f7f7}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--paper);color:var(--ink)}header{background:#123947;color:white;padding:26px 5vw}header p{margin:4px 0;color:#b9d8da}h1{margin:0;font-size:29px}main{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:24px;padding:26px 5vw;max-width:1600px;margin:auto}section,.card{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}h2{font-size:19px;margin:0 0 15px}h3{margin:4px 0;font-size:16px}label{display:block;font-size:13px;font-weight:650;margin:13px 0 5px}input,textarea,select,button{font:inherit;width:100%;padding:10px;border-radius:6px;border:1px solid #b7cbd0}input[type=checkbox]{width:auto}button{background:var(--accent);color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.5;cursor:wait}textarea{min-height:82px;resize:vertical}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.badge{border:1px solid var(--line);background:#f5f9fa;border-radius:8px;padding:10px;font-size:13px}.available{border-left:4px solid #008a79}.failed,.forbidden{border-left:4px solid #ba462f}.answer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:620px;overflow:auto}.evidence{border-top:1px solid var(--line);padding:14px 0}.evidence p{margin:6px 0}.evidence code{overflow-wrap:anywhere;font-size:12px}.pills{font-size:12px;color:var(--accent)}summary{cursor:pointer;font-weight:600}#error{color:#98261c}#schema{max-height:420px;overflow:auto}a{color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}header,main{padding:20px}.grid{grid-template-columns:1fr 1fr}}[hidden]{display:none!important}fieldset{min-width:0;margin:14px 0 0;padding:6px 10px 12px;border:1px solid var(--line);border-radius:6px}legend{font-size:13px;font-weight:650}#predicates label{overflow-wrap:anywhere;font-weight:400}
+header nav{display:flex;flex-wrap:wrap;gap:1.25rem;margin-top:12px}header nav a{color:#d6eeee;text-underline-offset:5px}header nav a[aria-current=page]{color:white;font-weight:700}
+article,aside{min-width:0}.tools{display:flex;flex-wrap:wrap;gap:.5rem}.tools button{width:auto}.result{overflow-wrap:anywhere}.result blockquote{border-left:4px solid #006b67;margin:.8rem 0;padding:.5rem 1rem;white-space:pre-wrap}.result mark{background:#ffe496;color:#152d3a}.result details{margin-top:.7rem}.result summary{overflow-wrap:anywhere}.result button{width:auto}.result code{white-space:pre-wrap}.result .muted{margin:.4rem 0}.result p:empty{display:none}
+:focus-visible{outline:3px solid #c36d00;outline-offset:3px}a.skip{position:absolute;left:-9999px}a.skip:focus{left:1rem;top:1rem;background:white;color:#123947;padding:.5rem}
+</style>
+</head><body><a class="skip" href="#workspace">Skip to workspace</a>
+<header><h1>Ontology Fusion</h1><nav aria-label="Workspace">
+<a id="assistant-link" href="#assistant" aria-current="page">Knowledge assistant</a>
+<a id="workbench-link" href="#policy-workbench">Policy workbench</a>
+</nav></header><main>
 <aside><section><h2>Query context</h2><p id="mode" class="muted">Connecting…</p>
 <label for="token">API bearer token (Azure mode only)</label><input id="token" type="password" autocomplete="off" placeholder="Kept only in page memory">
 <label for="kb">Knowledge base</label><input id="kb" value="insurance"><label for="submission">Submission</label><input id="submission" value="submission-001">
-<label for="valid">Valid at — business date</label><input id="valid" type="date" value="2026-08-01"><label for="known">Known at — system knowledge date</label><input id="known" type="date" value="2026-11-20">
+<label for="valid">Valid at (business time, UTC)</label><input id="valid" type="datetime-local" step="1" value="2026-08-01T00:00:00">
+<label for="known">Known at (recorded time, UTC)</label><input id="known" type="datetime-local" step="1" value="2026-11-20T23:59:59">
+<div id="chat-sources">
 <label><input id="work" type="checkbox"> Include Work IQ</label><label><input id="fabric" type="checkbox"> Include live Fabric ontology MCP</label>
 <label id="foundry-source" hidden><input id="foundry" type="checkbox"> Include Foundry IQ</label>
 <div id="graph-source" hidden>
@@ -24,14 +34,48 @@
 <select id="depth"><option value="1">1 hop</option><option value="2">2 hops</option><option value="3">3 hops</option></select>
 </div></div>
 <label for="public">Optional public Web IQ query</label><input id="public" placeholder="General public topic only"><small>This exact public query goes to Web IQ. Internal questions and source passages stay out of it.</small>
-<label for="snapshot">Fabric snapshot key</label><textarea id="snapshot" placeholder="Returned by the Fabric import endpoint"></textarea>
+<label for="snapshot">Fabric snapshot key</label><textarea id="snapshot" placeholder="Returned by the Fabric import endpoint"></textarea></div>
 </section><section><h2>Approved ontology</h2><div id="version" class="pills"></div><div id="schema"></div></section></aside>
-<article><section><h2>Ask the knowledge assistant</h2><label for="question">Question</label><textarea id="question">What is the each occurrence limit, and does the Fabric record agree?</textarea><button id="ask">Ask with evidence</button><p id="error" role="alert"></p><div id="sources" class="grid"></div></section>
+<article id="workspace" tabindex="-1"><div id="assistant"><section><h2>Ask the knowledge assistant</h2><label for="question">Question</label><textarea id="question">What is the each occurrence limit, and does the Fabric record agree?</textarea><button id="ask">Ask with evidence</button><p id="error" role="alert"></p><div id="sources" class="grid"></div></section>
 <section><h2>Answer</h2><p class="muted" id="answer-meta">Ask a question to inspect source coverage and history.</p><div id="answer" class="answer" aria-live="polite"></div></section>
 <section><h2>Evidence &amp; ontology mappings</h2><div id="citations"></div></section>
 <section><h2>Send feedback to review</h2><p class="muted">Feedback creates a review item. Facts and ontology releases change only after explicit approval.</p><label for="category">Category</label><select id="category"><option value="wrong_fact">Wrong fact</option><option value="missing_fact">Missing fact</option><option value="ontology_gap">Ontology gap</option><option value="retrieval_gap">Retrieval gap</option><option value="helpful">Helpful answer</option></select><label for="comment">Evidence or explanation</label><textarea id="comment"></textarea><button id="feedback">Create review item</button><p id="feedback-result"></p></section>
-</article></main><script>
+</div>
+<div id="policy-workbench" hidden>
+<section><h2>Policy questions</h2>
+<form id="policy-form"><label for="policy-question">Question about an approved policy field</label>
+<input id="policy-question" list="policy-topics" value="What is the each occurrence limit?" maxlength="256" required>
+<datalist id="policy-topics"><option>What is the each occurrence limit?</option><option>What is the general aggregate limit?</option><option>Who is the named insured?</option><option>What is the policy number?</option><option>What is the coverage type?</option><option>What is the effective date?</option><option>What is the expiry date?</option><option>What is the currency?</option></datalist>
+<label for="policy-number">Policy number (optional)</label><input id="policy-number" maxlength="128">
+<button>Ask about approved facts</button></form><div id="policy-output" class="result" aria-live="polite"></div></section>
+<section><h2>Entity history</h2><form id="history-form">
+<label for="history-subject">Entity IRI</label><input id="history-subject" required maxlength="2048" placeholder="Select an entity from a policy citation or enter its full IRI">
+<label for="history-predicate">Predicate IRI (optional)</label><input id="history-predicate" maxlength="2048">
+<button name="view" value="timeline">Read timeline at the selected times</button>
+<p id="neighbor-capability" class="muted"></p><fieldset id="neighbor-options" hidden><legend>Outgoing relationships (one hop)</legend>
+<label for="neighbor-predicate">Published relationship to follow</label><select id="neighbor-predicate"></select>
+<button name="view" value="neighbors">Browse related entities</button></fieldset>
+<fieldset><legend>Compare with an earlier snapshot</legend>
+<label for="prior-valid">Earlier business time (UTC)</label><input id="prior-valid" type="datetime-local" step="1">
+<label for="prior-known">Earlier recorded time (UTC)</label><input id="prior-known" type="datetime-local" step="1">
+<button name="view" value="changes">Compare with selected times</button></fieldset></form>
+<div id="history-output" class="result" aria-live="polite"></div></section>
+<section><h2>Submission review</h2><button type="button" id="refresh-workflow">Load or refresh review stage</button>
+<div id="workflow-output" class="result" aria-live="polite"></div></section>
+<section><h2>Verify a document quote</h2><form id="verify-form">
+<label for="review-run">Original document extraction run ID</label><input id="review-run" required minlength="64" maxlength="64" pattern="[0-9a-f]{64}" spellcheck="false" placeholder="64-character SHA-256 from the ingestion receipt">
+<button>Load document citations</button></form><div id="review-output" class="result" aria-live="polite"></div></section>
+<section><h2>Assess a hypothetical minimum</h2><form id="minimum-form">
+<label for="minimum">Minimum each-occurrence limit (USD)</label><input id="minimum" required type="text" inputmode="decimal" pattern="(0|[1-9][0-9]{0,14})([.][0-9]{1,2})?" maxlength="18" placeholder="2500000.00">
+<button>Compare with approved General Liability coverage</button></form>
+<div id="minimum-output" class="result" aria-live="polite"></div></section>
+</div></article></main><script>
 const el=id=>document.getElementById(id);let answer=null;
+function utcValue(id) {
+  const input = el(id);
+  if (!input.value || !input.validity.valid) { input.focus(); throw new Error('Enter both business and recorded times in UTC.'); }
+  return input.value + (input.value.length === 16 ? ':00Z' : 'Z');
+}
 const headers=()=>({'Content-Type':'application/json',...(el('token').value?{'Authorization':'Bearer '+el('token').value}:{})});
 // The shell is served at the REST API root, including when a gateway strips its prefix.
 const apiRoot = new URL(window.location.href);
@@ -41,8 +85,16 @@ apiRoot.hash = '';
 async function api(path, options = {}) {
   const url = new URL(path.replace(/^\/+/, ''), apiRoot);
   const response = await fetch(url, {...options, headers: headers(), mode: 'same-origin'});
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || result.detail || result.message || 'Request failed');
+  const result = await response.json().catch(() => {
+    if (response.ok) throw new Error('The API returned an unreadable response.');
+    return {};
+  });
+  if (!response.ok) {
+    const message = [result.error, result.detail, result.message].find(value => typeof value === 'string');
+    const error = new Error(message || ('Request failed (HTTP ' + response.status + '). Check the input and access.'));
+    error.status = response.status;
+    throw error;
+  }
   return result;
 }
 function item(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;}
@@ -56,6 +108,9 @@ async function context() {
   el('foundry').checked = false;
   el('graph-options').hidden = true;
   el('predicates').replaceChildren();
+  el('neighbor-options').hidden = true;
+  el('neighbor-predicate').replaceChildren();
+  el('neighbor-capability').textContent = '';
   el('version').textContent = '';
   el('schema').replaceChildren();
   try {
@@ -72,6 +127,7 @@ async function context() {
       el('schema').append(entry);
     }
     for (const r of c.ontology.relationships) {
+      el('neighbor-predicate').add(new Option(r.predicate, r.predicate));
       const input = document.createElement('input');
       input.type = 'checkbox';
       input.value = r.predicate;
@@ -80,6 +136,9 @@ async function context() {
       el('predicates').append(label);
     }
     el('graph').disabled = !c.ontology.relationships.length;
+    el('neighbor-options').hidden = !c.postgres_graph || !c.ontology.relationships.length;
+    el('neighbor-capability').textContent = !c.postgres_graph ? 'Relationship browsing requires a configured PostgreSQL projection.'
+      : !c.ontology.relationships.length ? 'This ontology release has no published relationship predicates.' : '';
     if (c.demo) el('snapshot').value = c.demo.fabric_snapshot_key;
   } catch (e) {
     if (revision === contextRevision) el('mode').textContent = 'Could not load context. Check your connection and API token.';
@@ -109,8 +168,8 @@ el('load-entities').addEventListener('click', async () => {
     const kb = encodeURIComponent(el('kb').value.trim());
     const submission = encodeURIComponent(el('submission').value.trim());
     const query = new URLSearchParams({
-      valid_at: el('valid').value + 'T00:00:00Z',
-      known_at: el('known').value + 'T23:59:59Z'
+      valid_at: utcValue('valid'),
+      known_at: utcValue('known')
     });
     const snapshot = await api('/knowledge/' + kb + '/submissions/' + submission + '/graph/snapshot?' + query);
     if (revision !== snapshotRevision) return;
@@ -148,6 +207,7 @@ function graphQuery() {
   return {start_iri: start, predicates, max_depth: Number(el('depth').value)};
 }
 el('ask').onclick = async () => {
+  const scope = scopeRevision;
   el('ask').disabled = true;
   el('error').textContent = '';
   try {
@@ -155,8 +215,8 @@ el('ask').onclick = async () => {
       knowledge_base: el('kb').value,
       submission_id: el('submission').value,
       question: el('question').value,
-      valid_at: el('valid').value + 'T00:00:00Z',
-      known_at: el('known').value + 'T23:59:59Z',
+      valid_at: utcValue('valid'),
+      known_at: utcValue('known'),
       include_work_iq: el('work').checked,
       include_fabric_iq: el('fabric').checked,
       include_foundry_iq: !el('foundry-source').hidden && el('foundry').checked,
@@ -164,7 +224,9 @@ el('ask').onclick = async () => {
       fabric_snapshot_keys: el('snapshot').value.trim() ? [el('snapshot').value.trim()] : []
     };
     if (!el('graph-source').hidden && el('graph').checked) body.graph_query = graphQuery();
-    answer = await api('/chat', {method: 'POST', body: JSON.stringify(body)});
+    const received = await api('/chat', {method: 'POST', body: JSON.stringify(body)});
+    if (scope !== scopeRevision) return;
+    answer = received;
     el('answer').textContent = answer.text;
     el('answer-meta').textContent = answer.mode + ' · ontology ' + answer.ontology_version
       + ' · valid ' + body.valid_at + ' · known ' + body.known_at;
@@ -182,10 +244,347 @@ el('ask').onclick = async () => {
       el('citations').append(entry);
     }
   } catch (e) {
-    el('error').textContent = e.message;
+    if (scope === scopeRevision) el('error').textContent = e.message;
   } finally {
     el('ask').disabled = false;
   }
 };
-el('feedback').onclick=async()=>{try{if(!answer)throw new Error('Ask a question first.');const f=await api('/feedback',{method:'POST',body:JSON.stringify({knowledge_base:el('kb').value,submission_id:el('submission').value,answer_id:answer.answer_id,category:el('category').value,comment:el('comment').value,proposed_value:null,command_id:crypto.randomUUID()})});el('feedback-result').textContent=f.status+' · '+f.queue+' · '+f.feedback_id;}catch(e){el('feedback-result').textContent=e.message;}};context();
+el('feedback').onclick=async()=>{const scope=scopeRevision;try{if(!answer)throw new Error('Ask a question first.');const f=await api('/feedback',{method:'POST',body:JSON.stringify({knowledge_base:el('kb').value,submission_id:el('submission').value,answer_id:answer.answer_id,category:el('category').value,comment:el('comment').value,proposed_value:null,command_id:crypto.randomUUID()})});if(scope!==scopeRevision)return;el('feedback-result').textContent=f.status+' · '+f.queue+' · '+f.feedback_id;}catch(e){if(scope===scopeRevision)el('feedback-result').textContent=e.message;}};
+function showWorkspace() {
+  const hash = window.location.hash;
+  if (hash === '#workspace') return;
+  const workbench = hash === '#policy-workbench';
+  el('assistant').hidden = workbench;
+  el('chat-sources').hidden = workbench;
+  el('policy-workbench').hidden = !workbench;
+  el('assistant-link').toggleAttribute('aria-current', !workbench);
+  el('workbench-link').toggleAttribute('aria-current', workbench);
+  el(workbench ? 'workbench-link' : 'assistant-link').setAttribute('aria-current', 'page');
+}
+window.addEventListener('hashchange', () => { showWorkspace(); el('workspace').focus(); });
+showWorkspace();
+
+const workOutputs = ['policy-output', 'history-output', 'review-output', 'minimum-output', 'workflow-output'];
+let scopeRevision = 0;
+const revisions = new WeakMap();
+function clearResult(output) {
+  revisions.set(output, (revisions.get(output) || 0) + 1);
+  output.replaceChildren();
+  output.removeAttribute('aria-busy');
+}
+for (const id of ['token', 'kb', 'submission', 'valid', 'known']) {
+  el(id).addEventListener('input', () => {
+    scopeRevision++;
+    for (const name of workOutputs) clearResult(el(name));
+    answer = null;
+    for (const name of ['answer', 'answer-meta', 'sources', 'citations', 'feedback-result', 'error']) el(name).replaceChildren();
+    if (['token', 'kb', 'submission'].includes(id)) {
+      for (const name of ['review-run', 'history-subject', 'history-predicate', 'policy-number', 'snapshot', 'start-iri', 'comment'])
+        el(name).value = '';
+    }
+    if (id === 'token') {
+      contextRevision++;
+      el('version').replaceChildren(); el('schema').replaceChildren();
+      el('neighbor-options').hidden = true; el('neighbor-predicate').replaceChildren(); el('neighbor-capability').textContent = '';
+      el('mode').textContent = 'Finish entering the token to load the authorized context.';
+    }
+  });
+}
+
+function submissionPath() {
+  const parts = ['kb', 'submission'].map(id => {
+    const input = el(id);
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(input.value.trim())) {
+      input.focus(); throw new Error('Enter a valid knowledge base and submission ID.');
+    }
+    return encodeURIComponent(input.value.trim());
+  });
+  return '/knowledge/' + parts[0] + '/submissions/' + parts[1];
+}
+function times() { return {valid_at:utcValue('valid'), known_at:utcValue('known')}; }
+function postJSON(path, body) { return api(path, {method:'POST', body:JSON.stringify(body)}); }
+function getQuery(path, params) { return api(path + '?' + new URLSearchParams(params)); }
+function labelFor(iri) { return String(iri).split(/[/#]/).pop() || iri; }
+function details(title, ...nodes) {
+  const panel = document.createElement('details');
+  panel.append(item('summary', title), ...nodes);
+  return panel;
+}
+function action(text, click) {
+  const button = item('button', text); button.type = 'button'; button.addEventListener('click', click);
+  return button;
+}
+async function displayRead(output, load) {
+  clearResult(output);
+  const revision = revisions.get(output), scope = scopeRevision;
+  output.setAttribute('aria-busy', 'true'); output.textContent = 'Loading…';
+  try {
+    const result = await load();
+    if (scope === scopeRevision && revision === revisions.get(output)) output.replaceChildren(result);
+  } catch (error) {
+    if (scope === scopeRevision && revision === revisions.get(output)) output.textContent = error.message;
+  } finally {
+    if (scope === scopeRevision && revision === revisions.get(output)) output.removeAttribute('aria-busy');
+  }
+}
+function readForm(formId, outputId, load) {
+  const form = el(formId), output = el(outputId);
+  form.addEventListener('input', () => clearResult(output));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    displayRead(output, () => load(event.submitter));
+  });
+}
+function inspect(slot) {
+  el('history-subject').value = slot.subject;
+  el('history-predicate').value = slot.predicate;
+  clearResult(el('history-output'));
+  el('history-subject').focus();
+}
+function cited(source) {
+  return details(source.source_id + ' · ' + source.locator, item('blockquote', source.quote),
+    item('p', source.source_kind), item('code', source.sha256));
+}
+function factView(fact) {
+  const block = document.createElement('div');
+  const value = fact.value?.value ?? fact.value ?? fact.slot.object_entity;
+  block.append(item('strong', String(value)), item('p', 'Valid ' + fact.valid_from + ' – ' + (fact.valid_to || 'open')),
+    item('p', 'Recorded ' + fact.recorded_from + ' – ' + (fact.recorded_to || 'open')),
+    item('code', fact.version_id));
+  for (const source of fact.evidence) block.append(cited(source));
+  return block;
+}
+
+readForm('policy-form', 'policy-output', async () => {
+  const body = {...times(), question:el('policy-question').value};
+  if (el('policy-number').value.trim()) body.policy_number = el('policy-number').value.trim();
+  const result = await postJSON(submissionPath() + '/policy-questions', body);
+  const out = document.createDocumentFragment();
+  out.append(item('h3', result.state.replaceAll('_', ' ')), item('p', result.answer),
+    item('small', 'Valid ' + result.valid_at + ' · Known ' + result.known_at));
+  for (const choice of result.choices) {
+    out.append(action(choice, () => { el('policy-question').value = choice; el('policy-form').requestSubmit(); }));
+  }
+  for (const citation of result.citations) {
+    out.append(details(citation.role + ' · ' + labelFor(citation.slot.predicate),
+      item('p', citation.slot.subject), item('code', citation.slot.predicate), item('p', 'Version ' + citation.version_id),
+      cited(citation.source), action('Inspect entity history', () => inspect(citation.slot))));
+  }
+  return out;
+});
+
+readForm('history-form', 'history-output', async button => {
+  const subject = el('history-subject').value.trim();
+  const selection = {subject};
+  if (el('history-predicate').value.trim()) selection.predicate = el('history-predicate').value.trim();
+  const out = document.createDocumentFragment();
+  const after = times(), path = submissionPath() + '/entities/';
+  if (button?.value === 'neighbors') return relatedEntities(subject, after);
+  if (button?.value === 'changes') {
+    const result = await getQuery(path + 'changes', {...selection, before_valid_at:utcValue('prior-valid'),
+      before_known_at:utcValue('prior-known'), after_valid_at:after.valid_at, after_known_at:after.known_at});
+    out.append(item('h3', result.state === 'no_data' ? 'No approved facts at either snapshot'
+      : result.changes.length ? 'Changed facts (' + result.changes.length + ')' : 'No changes between these snapshots'));
+    for (const change of result.changes) {
+      const row = details(labelFor(change.slot.predicate) + ' · ' + change.kind.replaceAll('_', ' '),
+        item('code', change.slot.predicate));
+      for (const key of ['before', 'after']) {
+        row.append(item('h3', key === 'before' ? 'Earlier snapshot' : 'Selected snapshot'),
+          change[key] ? factView(change[key]) : item('p', 'No fact at these times.'));
+      }
+      out.append(row);
+    }
+  } else {
+    const result = await getQuery(path + 'timeline', {...selection, ...after});
+    out.append(item('h3', result.versions.length ? 'Recorded versions (' + result.versions.length + ')'
+      : 'No approved versions at these times'));
+    for (const fact of result.versions) out.append(details(labelFor(fact.slot.predicate) + ' · ' + fact.recorded_from,
+      item('code', fact.slot.predicate), factView(fact)));
+  }
+  return out;
+});
+
+async function relatedEntities(subject, coords) {
+  const selection = el('neighbor-predicate');
+  if (el('neighbor-options').hidden || !selection.value) throw new Error('Choose a published relationship from the serving ontology.');
+  let graph;
+  try {
+    graph = await getQuery(submissionPath() + '/graph/neighbors', {...coords, start_iri:subject,
+      predicate:selection.value, max_depth:1, max_nodes:51, max_edges:50});
+  } catch (error) {
+    if (error.status === 404) throw new Error('No active graph projection exists for this submission.');
+    if (error.status === 409) throw new Error('The graph projection is stale. An authorized rebuild is required.');
+    throw error;
+  }
+  const out = document.createDocumentFragment();
+  out.append(item('h3', graph.edges.length ? 'Outgoing relationships (' + graph.edges.length + ')' : 'No outgoing matches at these times'),
+    item('p', 'From ' + graph.start_iri), item('small', 'Valid ' + graph.valid_at + ' · Known ' + graph.known_at));
+  out.append(details('Projection generation', item('code', graph.generation_id)));
+  for (const edge of graph.edges) {
+    const row = details(labelFor(edge.predicate_iri) + ' → ' + edge.object_iri, item('code', edge.predicate_iri),
+      item('p', 'Canonical version ' + edge.version_id), item('p', 'Assertion ' + edge.assertion_id),
+      item('p', 'Recorded ' + edge.recorded_from));
+    for (const source of edge.evidence || []) row.append(cited(source));
+    row.append(action('Browse from this related entity', () => {
+      el('history-subject').value = edge.object_iri;
+      el('history-predicate').value = '';
+      const follow = el('history-form').querySelector('button[value="neighbors"]');
+      follow.focus(); el('history-form').requestSubmit(follow);
+    }));
+    out.append(row);
+  }
+  return out;
+}
+
+readForm('minimum-form', 'minimum-output', async () => {
+  const body = {...times(), minimum_usd:el('minimum').value.trim()};
+  const result = await postJSON(submissionPath() + '/assessments/gl-minimum-limit', body);
+  const out = document.createDocumentFragment();
+  out.append(item('h3', result.outcome.replaceAll('_', ' ')), item('p', result.reason.replaceAll('_', ' ')),
+    item('p', 'Hypothetical minimum USD ' + result.rule.minimum_usd));
+  if (result.observed_usd !== null) out.append(item('p', 'Approved each-occurrence limit USD ' + result.observed_usd));
+  out.append(item('small', 'Rule ' + result.rule.rule_id + ' · version ' + result.rule.version),
+    details('Assessment provenance', item('p', 'Rule SHA-256 ' + result.rule_sha256), item('p', 'Basis SHA-256 ' + result.basis_sha256)));
+  for (const fact of result.inputs) out.append(details(labelFor(fact.slot.predicate), factView(fact),
+    action('Inspect entity history', () => inspect(fact.slot))));
+  return out;
+});
+
+readForm('verify-form', 'review-output', async () => {
+  const run = el('review-run').value;
+  const path = submissionPath() + '/reviews/' + run;
+  const candidate = await api(path);
+  if (candidate.run_id !== run || !/^[a-f0-9]{64}$/.test(candidate.candidate_sha256)) throw new Error('Unexpected candidate version.');
+  if ('feedback_id' in candidate || 'fabric_snapshot_key' in candidate) throw new Error('Enter the run ID of an original document extraction.');
+  const choices = document.createElement('select'); choices.id = 'document-citation';
+  candidate.facts.forEach((fact, i) => fact.evidence.forEach((evidence, j) => {
+    if (evidence.source_kind === 'document') choices.add(new Option(
+      labelFor(fact.slot.predicate) + ' · ' + evidence.locator, i + '/' + j));
+  }));
+  const out = document.createDocumentFragment();
+  if (!choices.length) { out.append(item('p', 'This extraction has no document citations.')); return out; }
+  const pin = candidate.candidate_sha256;
+  const label = item('label', 'Document citation'); label.htmlFor = choices.id;
+  const excerpt = document.createElement('div'); excerpt.setAttribute('role', 'status');
+  choices.addEventListener('change', () => clearResult(excerpt));
+  out.append(item('p', 'Candidate SHA-256 ' + pin), label, choices, action('Verify selected quote', () => {
+    displayRead(excerpt, async () => {
+      const selection = choices.value;
+      const [fact, evidence] = selection.split('/').map(Number);
+      const expected = candidate.facts[fact].evidence[evidence];
+      const verified = await getQuery(path + '/evidence/' + selection, {candidate_sha256:pin, context_chars:80});
+      // API offsets count Unicode code points. JavaScript string indexing counts UTF-16 units.
+      const characters = Array.from(verified.excerpt);
+      const left = verified.start - verified.window_start, right = verified.end - verified.window_start;
+      if (verified.candidate_sha256 !== pin || verified.run_id !== run || verified.fact_index !== fact || verified.evidence_index !== evidence
+          || verified.document_id !== expected.source_id || verified.markdown_sha256 !== expected.sha256
+          || verified.locator !== expected.locator || verified.quote !== expected.quote || left < 0 || right > characters.length
+          || characters.slice(left, right).join('') !== verified.quote) throw new Error('The excerpt does not match the selected citation.');
+      const quote = document.createElement('blockquote');
+      quote.append(characters.slice(0, left).join(''), item('mark', verified.quote), characters.slice(right).join(''));
+      const result = document.createDocumentFragment();
+      result.append(item('h3', 'Verified source quote'), quote,
+        item('p', verified.document_id + ' · ' + verified.locator),
+        details('Source digests', item('p', 'Original upload SHA-256 ' + verified.source_sha256),
+          item('code', 'Markdown SHA-256 ' + verified.markdown_sha256)));
+      return result;
+    });
+  }), excerpt, action('Open this candidate in submission review', () => {
+    el('refresh-workflow').focus();
+    refreshWorkflow(0, '', {run, pin});
+  }));
+  return out;
+});
+
+function labeled(parent, id, title, tag, attributes = {}) {
+  const label = item('label', title); label.htmlFor = id;
+  const control = document.createElement(tag);
+  Object.assign(control, {id, ...attributes});
+  parent.append(label, control);
+  return control;
+}
+
+function stageForm(state, path, candidate) {
+  const form = document.createElement('form');
+  const fields = document.createElement('fieldset');
+  fields.append(item('legend', 'Change the review stage'));
+  const stage = labeled(fields, 'workflow-stage', 'Next stage', 'select');
+  for (const target of state.allowed_next_stages) stage.add(new Option(target.replaceAll('_', ' '), target));
+  const pin = {required:true, pattern:'[0-9a-f]{64}', minLength:64, maxLength:64, spellcheck:false};
+  const fixed = stage.value !== 'in_review';
+  const run = labeled(fields, 'workflow-run', 'Candidate run ID', 'input',
+    {...pin, value:(!fixed && candidate?.run) || state.run_id || ''});
+  const hash = labeled(fields, 'workflow-digest', 'Candidate SHA-256', 'input',
+    {...pin, value:(!fixed && candidate?.pin) || state.candidate_sha256 || ''});
+  run.readOnly = fixed; hash.readOnly = fixed;
+  const rationale = labeled(fields, 'workflow-rationale', 'Reason for the stage change', 'textarea', {required:true, maxLength:1024});
+  const submit = item('button', 'Review stage change'); submit.type = 'submit';
+  const status = item('p', ''); status.id = 'transition-status'; status.setAttribute('role','status');
+  fields.append(submit); form.append(fields, status);
+  let previous = null;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (fields.disabled || !rationale.value.trim()) { rationale.focus(); return; }
+    const change = {expected_version:state.version, stage:stage.value, run_id:run.value,
+      candidate_sha256:hash.value, rationale:rationale.value.trim()};
+    const message = 'Change the submission review stage from ' + state.stage + ' to ' + change.stage
+      + '?\n\nKnowledge base: ' + el('kb').value + '\nSubmission: ' + el('submission').value
+      + '\nExpected workflow version: ' + state.version + '\nRun: ' + run.value + '\nCandidate SHA-256: '
+      + hash.value + '\nReason: ' + change.rationale;
+    if (!window.confirm(message)) { status.textContent = 'Stage change canceled.'; return; }
+    const key = JSON.stringify(change);
+    if (previous?.key !== key) previous = {key, command_id:crypto.randomUUID()};
+    const scope = scopeRevision;
+    fields.disabled = true;
+    status.textContent = 'Recording stage change…';
+    try {
+      const receipt = await postJSON(path + '/transitions', {...change, command_id:previous.command_id});
+      if (scope === scopeRevision && form.isConnected) refreshWorkflow(0, 'Recorded ' + receipt.stage + ' at version ' + receipt.version + '.');
+    } catch (error) {
+      if (scope !== scopeRevision || !form.isConnected) return;
+      // A stale version needs a newly read state and a new operator confirmation.
+      fields.disabled = error.status === 409;
+      status.textContent = error.message + (fields.disabled ? ' Refresh the review stage before proceeding.'
+        : ' An unchanged retry uses the same command ID.');
+    }
+  });
+  return form;
+}
+
+function refreshWorkflow(after = 0, notice = '', candidate = null) {
+  displayRead(el('workflow-output'), async () => {
+    const path = submissionPath() + '/workflow';
+    const state = await getQuery(path, {after_version:after, limit:25});
+    const out = document.createDocumentFragment();
+    if (notice) out.append(item('p', notice));
+    out.append(item('h3', state.stage.replaceAll('_', ' ') + ' · version ' + state.version));
+    if (state.run_id) out.append(details('Current candidate', item('p', 'Run ' + state.run_id),
+      item('code', 'Candidate SHA-256 ' + state.candidate_sha256)));
+    for (const event of state.history) {
+      out.append(details('Version ' + event.version + ' · ' + event.stage.replaceAll('_', ' '), item('p', event.rationale),
+        item('p', event.recorded_at + ' · ' + event.actor), item('code', 'Event SHA-256 ' + event.event_sha256)));
+    }
+    if (state.next_after_version !== null) out.append(action('Read later events', () => refreshWorkflow(state.next_after_version)));
+    if (candidate && state.run_id && (candidate.run !== state.run_id || candidate.pin !== state.candidate_sha256)) {
+      out.append(item('p','The current workflow candidate differs from the selected document extraction.'));
+    }
+    if (state.allowed_next_stages.length) out.append(stageForm(state, path, candidate));
+    const reconciliation = item('div', ''); reconciliation.setAttribute('role','status');
+    out.append(action('Check review history integrity', () => displayRead(reconciliation, async () => {
+      const check = {expected_version:state.version};
+      const tip = state.history.find(event => event.version === state.version);
+      if (tip) check.expected_event_sha256 = tip.event_sha256;
+      const report = await getQuery(path + '/reconciliation', check);
+      const result = document.createDocumentFragment();
+      result.append(item('p', report.status + ' · ' + report.checked_events + ' events checked at version ' + report.version));
+      result.append(item('small', report.boundary.replaceAll('_', ' ')));
+      for (const issue of report.issues) result.append(item('p', 'Version ' + issue.version + ' · ' + issue.code));
+      return result;
+    })), reconciliation);
+    return out;
+  });
+}
+el('refresh-workflow').addEventListener('click', () => refreshWorkflow());
+
+context();
 </script></body></html>

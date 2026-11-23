@@ -15,11 +15,13 @@ Generate an ontology from source documents, review it against your existing voca
 2. **Generate and review a change.** Send Markdown or CSV to the discovery API, generate a draft against the active release, validate the extraction contract, and inspect the change report and witness. The steward publishes the exact verified candidate. Promote a Container Apps revision to serve it. [Follow the API workflow](docs/API_WORKFLOW.md)
 3. **Use the approved vocabulary.** Ingest documents, review candidate facts, read approved facts at both requested dates, traverse the graph, and chat with source citations through the same gateway. The API authorizes the caller against the requested knowledge base and role. [OpenAPI contract](deploy/apim/openapi.json) · [Tenant acceptance](docs/LIVE_ACCEPTANCE.md)
 
+4. **Review the submission and its decision.** Check the document package, compare competing claims, track the review, assess a steward-approved threshold and replay the original decision after a correction or withdrawal. [Step-by-step review workflow](docs/API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision) · [Document visibility](docs/DOCUMENT_VISIBILITY.md)
+
 The CLI also supports first-release bootstrap, build-time checks and trusted operator jobs. [CLI release procedure](docs/ONTOLOGY_CHANGE_REVIEW.md)
 
 ## How agents use the release
 
-The Azure runtime loads `ontology.ttl` and `profile.json` from `FUSION_ONTOLOGY_DIR` and verifies the approved manifest and generated contracts at startup. Extraction uses the field descriptions and JSON Schema. Chat combines the profile with evidence from scoped reads. An authorized agent can inspect the active version, SHA-256 digest, fields and relationships through the MCP tool `get_ontology` or HTTP `GET /ontology/{knowledge_base}`. Both return the application profile summary. The complete RDF vocabulary is in the release’s Turtle file.
+The Azure runtime loads `ontology.ttl` and `profile.json` from `FUSION_ONTOLOGY_DIR` and verifies the approved manifest and generated contracts at startup. Extraction uses the field descriptions and JSON Schema. Chat combines the profile with evidence from scoped reads. An authorized agent can inspect the active version, SHA-256 digest, fields and relationships through the MCP tool `get_ontology` or HTTP `GET /ontology/{knowledge_base}`. Both return the application profile summary. The complete RDF vocabulary is in the release’s Turtle file. Agents can also search approved evidence and evaluate a pinned guideline through the read-only MCP profile. [Agent tools and scopes](docs/APIM_MCP.md)
 
 ## Application and operations
 

@@ -1,0 +1,317 @@
+{
+  "experiment": "authorized-fixture-heat-v1",
+  "source_sha256": "a3dc7c3df59d1678a64fb61ffb493fe88a5b974c6be08e47500274569a0f1173",
+  "ontology_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+  "k": 3,
+  "diffusion_time": 1.0,
+  "tolerance": 1e-12,
+  "max_steps": 32,
+  "node_cap": 64,
+  "undirected_edge_cap": 128,
+  "denied_reader_result": "denied_before_fact_lookup",
+  "relevance_cases": 7,
+  "unrelated_controls": 1,
+  "summary": {
+    "lexical": {
+      "recall_at_3": 0.8571428571428571,
+      "reciprocal_rank_at_3": 0.8571428571428571
+    },
+    "heat": {
+      "recall_at_3": 0.8571428571428571,
+      "reciprocal_rank_at_3": 0.8571428571428571
+    }
+  },
+  "cases": [
+    {
+      "case": "insured",
+      "query": "named insured Cedar Bridge",
+      "expected_field": "legalName",
+      "expected_value": "Cedar Bridge Manufacturing LLC",
+      "valid_at": "2026-08-01T00:00:00.000000Z",
+      "known_at": "2026-11-10T00:00:00.000000Z",
+      "partition_sha256": "1136ac6a39c2ef287e511fc8946f3665bc91712e81415853ddb50c991b94027b",
+      "candidates": 8,
+      "nodes": 11,
+      "approved_relationships": 2,
+      "adjacency_entries": 20,
+      "term_scored_facts": 8,
+      "lexical": {
+        "top_fields": [
+          "legalName"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "heat": {
+        "top_fields": [
+          "legalName",
+          "expiryDate",
+          "policyNumber"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "numerical": {
+        "steps": 14,
+        "tail_bound": 3.0007832748889545e-13,
+        "mass_error": 2.999822612537173e-13,
+        "edge_updates": 280
+      }
+    },
+    {
+      "case": "expiration",
+      "query": "policy expiry date",
+      "expected_field": "expiryDate",
+      "expected_value": "2027-01-01",
+      "valid_at": "2026-08-01T00:00:00.000000Z",
+      "known_at": "2026-11-10T00:00:00.000000Z",
+      "partition_sha256": "1136ac6a39c2ef287e511fc8946f3665bc91712e81415853ddb50c991b94027b",
+      "candidates": 8,
+      "nodes": 11,
+      "approved_relationships": 2,
+      "adjacency_entries": 20,
+      "term_scored_facts": 8,
+      "lexical": {
+        "top_fields": [
+          "expiryDate",
+          "effectiveDate",
+          "policyNumber"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "heat": {
+        "top_fields": [
+          "expiryDate",
+          "effectiveDate",
+          "policyNumber"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "numerical": {
+        "steps": 14,
+        "tail_bound": 3.0007832748889545e-13,
+        "mass_error": 2.999822612537173e-13,
+        "edge_updates": 280
+      }
+    },
+    {
+      "case": "aggregate",
+      "query": "total general aggregate limit",
+      "expected_field": "generalAggregateLimit",
+      "expected_value": "4000000",
+      "valid_at": "2026-08-01T00:00:00.000000Z",
+      "known_at": "2026-11-20T00:00:00.000000Z",
+      "partition_sha256": "46b84e9df015189b78183c7318da16821ea3faff0c9ff8bbd16f7cacad19509c",
+      "candidates": 8,
+      "nodes": 11,
+      "approved_relationships": 2,
+      "adjacency_entries": 20,
+      "term_scored_facts": 8,
+      "lexical": {
+        "top_fields": [
+          "generalAggregateLimit",
+          "eachOccurrenceLimit",
+          "coverageType"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "heat": {
+        "top_fields": [
+          "generalAggregateLimit",
+          "eachOccurrenceLimit",
+          "coverageType"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "numerical": {
+        "steps": 14,
+        "tail_bound": 3.0007832748889545e-13,
+        "mass_error": 2.999822612537173e-13,
+        "edge_updates": 280
+      }
+    },
+    {
+      "case": "occurrence-before",
+      "query": "each occurrence limit",
+      "expected_field": "eachOccurrenceLimit",
+      "expected_value": "2000000",
+      "valid_at": "2026-08-01T00:00:00.000000Z",
+      "known_at": "2026-11-10T00:00:00.000000Z",
+      "partition_sha256": "1136ac6a39c2ef287e511fc8946f3665bc91712e81415853ddb50c991b94027b",
+      "candidates": 8,
+      "nodes": 11,
+      "approved_relationships": 2,
+      "adjacency_entries": 20,
+      "term_scored_facts": 8,
+      "lexical": {
+        "top_fields": [
+          "eachOccurrenceLimit",
+          "generalAggregateLimit"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "heat": {
+        "top_fields": [
+          "eachOccurrenceLimit",
+          "generalAggregateLimit",
+          "currency"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "numerical": {
+        "steps": 14,
+        "tail_bound": 3.0007832748889545e-13,
+        "mass_error": 2.999822612537173e-13,
+        "edge_updates": 280
+      }
+    },
+    {
+      "case": "occurrence-after",
+      "query": "each occurrence limit",
+      "expected_field": "eachOccurrenceLimit",
+      "expected_value": "3000000",
+      "valid_at": "2026-08-01T00:00:00.000000Z",
+      "known_at": "2026-11-20T00:00:00.000000Z",
+      "partition_sha256": "46b84e9df015189b78183c7318da16821ea3faff0c9ff8bbd16f7cacad19509c",
+      "candidates": 8,
+      "nodes": 11,
+      "approved_relationships": 2,
+      "adjacency_entries": 20,
+      "term_scored_facts": 8,
+      "lexical": {
+        "top_fields": [
+          "eachOccurrenceLimit",
+          "generalAggregateLimit"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "heat": {
+        "top_fields": [
+          "eachOccurrenceLimit",
+          "generalAggregateLimit",
+          "currency"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "numerical": {
+        "steps": 14,
+        "tail_bound": 3.0007832748889545e-13,
+        "mass_error": 2.999822612537173e-13,
+        "edge_updates": 280
+      }
+    },
+    {
+      "case": "pre-effective",
+      "query": "each occurrence limit",
+      "expected_field": "eachOccurrenceLimit",
+      "expected_value": "2000000",
+      "valid_at": "2026-03-01T00:00:00.000000Z",
+      "known_at": "2026-11-20T00:00:00.000000Z",
+      "partition_sha256": "84e165c963b4932787366456b98becfcfbd7cc8155615c8e618fea544faf44bc",
+      "candidates": 8,
+      "nodes": 11,
+      "approved_relationships": 2,
+      "adjacency_entries": 20,
+      "term_scored_facts": 8,
+      "lexical": {
+        "top_fields": [
+          "eachOccurrenceLimit",
+          "generalAggregateLimit"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "heat": {
+        "top_fields": [
+          "eachOccurrenceLimit",
+          "generalAggregateLimit",
+          "currency"
+        ],
+        "recall_at_3": 1.0,
+        "reciprocal_rank_at_3": 1.0
+      },
+      "numerical": {
+        "steps": 14,
+        "tail_bound": 3.0007832748889545e-13,
+        "mass_error": 2.999822612537173e-13,
+        "edge_updates": 280
+      }
+    },
+    {
+      "case": "indirect",
+      "query": "What kind of protection does the Cedar Bridge policy provide?",
+      "expected_field": "coverageType",
+      "expected_value": "General Liability",
+      "valid_at": "2026-08-01T00:00:00.000000Z",
+      "known_at": "2026-11-20T00:00:00.000000Z",
+      "partition_sha256": "46b84e9df015189b78183c7318da16821ea3faff0c9ff8bbd16f7cacad19509c",
+      "candidates": 8,
+      "nodes": 11,
+      "approved_relationships": 2,
+      "adjacency_entries": 20,
+      "term_scored_facts": 8,
+      "lexical": {
+        "top_fields": [
+          "legalName",
+          "policyNumber",
+          "expiryDate"
+        ],
+        "recall_at_3": 0.0,
+        "reciprocal_rank_at_3": 0.0
+      },
+      "heat": {
+        "top_fields": [
+          "legalName",
+          "policyNumber",
+          "expiryDate"
+        ],
+        "recall_at_3": 0.0,
+        "reciprocal_rank_at_3": 0.0
+      },
+      "numerical": {
+        "steps": 14,
+        "tail_bound": 3.0007832748889545e-13,
+        "mass_error": 2.999822612537173e-13,
+        "edge_updates": 280
+      }
+    },
+    {
+      "case": "unrelated",
+      "query": "earthquake deductible",
+      "expected_field": null,
+      "expected_value": null,
+      "valid_at": "2026-08-01T00:00:00.000000Z",
+      "known_at": "2026-11-20T00:00:00.000000Z",
+      "partition_sha256": "46b84e9df015189b78183c7318da16821ea3faff0c9ff8bbd16f7cacad19509c",
+      "candidates": 8,
+      "nodes": 11,
+      "approved_relationships": 2,
+      "adjacency_entries": 20,
+      "term_scored_facts": 8,
+      "lexical": {
+        "top_fields": [],
+        "recall_at_3": null,
+        "reciprocal_rank_at_3": null
+      },
+      "heat": {
+        "top_fields": [],
+        "recall_at_3": null,
+        "reciprocal_rank_at_3": null
+      },
+      "numerical": {
+        "steps": 0,
+        "tail_bound": 0.0,
+        "mass_error": 0.0,
+        "edge_updates": 0
+      }
+    }
+  ]
+}

@@ -73,9 +73,11 @@ def main(argv=None):
         from ontology_fusion.api_assurance import run_assurance
         from ontology_fusion.api_evals import run_chat_evals
         from ontology_fusion.policy_evals import run_policy_evals
+        from ontology_fusion.review_evals import run_review_evals
         suites = [run_suite("chat_quality", lambda: run_chat_evals(ROOT)),
                   run_suite("defensive_assurance", lambda: run_assurance(ROOT)),
-                  run_suite("policy_evidence", lambda: run_policy_evals(ROOT))]
+                  run_suite("policy_evidence", lambda: run_policy_evals(ROOT)),
+                  run_suite("governed_review", lambda: run_review_evals(ROOT))]
     else:
         def run_live():
             try:

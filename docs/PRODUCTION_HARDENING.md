@@ -37,3 +37,5 @@ python -m pytest -q tests/test_governance_evaluation.py
 python scripts/evaluate_api.py --output .local/evals/report.json
 python scripts/verify.py --output .local/verification-production-hardening
 ```
+
+The REST process emits `api_request` records with the registered operation name, HTTP status and elapsed milliseconds to the `ontology_fusion` logger. These records omit request bodies, URL parameters, tokens, source quotes and reviewer rationales. When Azure Monitor export is configured, verify delivery in Application Insights and the connected workspace. Use the restricted Blob decision and workflow receipts and the HorizonDB retraction command for the corresponding business audit. Apply the tenant’s retention, diagnostic settings and access policies to those stores. [Review operations](API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision)
