@@ -247,7 +247,7 @@
     },
     {
       "case": "indirect",
-      "query": "Cedar Bridge policy",
+      "query": "What kind of protection does the Cedar Bridge policy provide?",
       "expected_field": "coverageType",
       "expected_value": "General Liability",
       "valid_at": "2026-08-01T00:00:00.000000Z",

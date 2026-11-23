@@ -20,14 +20,17 @@ from .ontology_release_api import register_release
 from .operational_api import register_operations
 from .guideline_decisions import register_guideline_decisions
 from .package_completeness import register_package_completeness
+from .workflow_plan import register_workflow_plan
 from .submission_workflow import register_submission_workflow
 from .guideline_catalog import register_guideline_catalog
+from .reasoning_patterns import register_reasoning_patterns
 from .retraction_api import register_retractions
 from .claim_comparison import register_claim_comparison
 from .evidence_search import register_evidence_search
 from .entity_history import register_entity_history
 from .evidence_api import register_evidence
 from .guideline_assessment import register_guideline_assessment
+from .conversation_hypotheses import register_conversation_hypotheses
 from .policy_scenario import register_policy_scenario
 from .policy_questions import register_policy_questions
 from .api_responses import CandidateResponse, ContextResponse, FeedbackReceipt, HealthResponse, OntologyDescription, ReviewReceipt
@@ -296,14 +299,17 @@ def create_app(runtime, verifier=None) -> FastAPI:
     register_operations(app, runtime, principal)
     register_guideline_decisions(app, runtime, principal)
     register_package_completeness(app, runtime, principal)
+    register_workflow_plan(app, runtime, principal)
     register_submission_workflow(app, runtime, principal)
     register_guideline_catalog(app, runtime, principal)
+    register_reasoning_patterns(app, runtime, principal)
     register_retractions(app, runtime, principal)
     register_claim_comparison(app, runtime, principal)
     register_evidence_search(app, runtime, principal)
     register_entity_history(app, runtime, principal)
     register_evidence(app, runtime, principal)
     register_guideline_assessment(app, runtime, principal)
+    register_conversation_hypotheses(app, runtime, principal)
     register_policy_scenario(app, runtime, principal)
     register_policy_questions(app, runtime, principal)
     return app

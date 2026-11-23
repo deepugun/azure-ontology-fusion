@@ -6,7 +6,7 @@ from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass
 import json
-from math import exp, fsum
+from math import exp, fsum, isfinite
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -42,7 +42,7 @@ CASES = (
     ("occurrence-before", "each occurrence limit", AUGUST, EARLY, "eachOccurrenceLimit", "2000000"),
     ("occurrence-after", "each occurrence limit", AUGUST, LATE, "eachOccurrenceLimit", "3000000"),
     ("pre-effective", "each occurrence limit", MARCH, LATE, "eachOccurrenceLimit", "2000000"),
-    ("indirect", "Cedar Bridge policy", AUGUST, LATE, "coverageType", "General Liability"),
+    ("indirect", "What kind of protection does the Cedar Bridge policy provide?", AUGUST, LATE, "coverageType", "General Liability"),
     ("unrelated", "earthquake deductible", AUGUST, LATE, None, None),
 )
 
@@ -128,6 +128,12 @@ def partition(runtime, user, valid, known):
 
 def heat(neighbors, seeds):
     """Poisson expansion of exp(t(P-I)) on a sparse, column-stochastic random walk."""
+    if len(neighbors) > MAX_NODES or sum(map(len, neighbors.values())) > MAX_EDGES * 2:
+        raise ValueError("Diffusion graph exceeds its work budget")
+    if (not seeds.keys() <= neighbors.keys() or any(not isfinite(v) or v < 0 for v in seeds.values())
+            or any(target not in neighbors for targets in neighbors.values() for target in targets)):
+        raise ValueError("Invalid diffusion seeds or adjacency")
+    neighbors = {key: sorted(neighbors[key]) for key in sorted(neighbors)}
     total = fsum(seeds.values())
     if total == 0:
         return {}, {"steps": 0, "tail_bound": 0.0, "mass_error": 0.0, "edge_updates": 0}

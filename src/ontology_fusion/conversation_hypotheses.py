@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import json
-from typing import Annotated, Literal
+import re
+from typing import Annotated, Literal, get_args
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import Field
@@ -89,10 +90,12 @@ def _archive_record(archive, scope, owner, answer_id):
             raise HTTPException(409, "This answer predates verified citation metadata. Request a new answer.")
         if (checksum != digest(record) or not isinstance(record.get("cited_sources"), dict)
                 or not isinstance(record.get("citation_ids"), list)
+                or not set(record["cited_sources"].values()) <= set(get_args(Source))
                 or not record["cited_sources"].keys() <= set(record["citation_ids"])
+                or not all(re.fullmatch(r"[0-9a-f]{64}", record[key]) for key in ("ontology_sha256", "answer_sha256"))
                 or iso(record["valid_at"]) != record["valid_at"] or iso(record["known_at"]) != record["known_at"]):
             raise ValueError
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, RecursionError, TypeError, ValueError):
         raise HTTPException(409, "Archived answer metadata failed its integrity check.") from None
     return record
 

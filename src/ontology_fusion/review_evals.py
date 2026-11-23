@@ -57,6 +57,29 @@ def run_review_evals(project: Path) -> list[EvaluationResult]:
                   "Identify the two cited limits as competing claims for the same effective slot.")
 
             rt.pipeline.clock = lambda: BEFORE
+            plan_request = {"expected_version": 0, "expected_event_sha256": None, "steps": [
+                {**original, "stage": stage, "rationale": "Check the original public review fixture."}
+                for stage in ("in_review", "review_complete")]}
+            plan = _post(client, BASE + "/workflow/plans/compile", plan_request)
+            first, last = plan["commands"]
+            score("plan", plan["initial_stage"] == "not_started" and first["body"]["expected_version"] == 0
+                  and last["body"]["expected_version"] == 1
+                  and first["body"]["command_id"] == last["body"]["expected_previous_command_id"]
+                  and client.get(BASE + "/workflow").json()["version"] == 0,
+                  "Compilation pins the next stages to each other without advancing the workflow.")
+            _post(client, BASE + "/workflow/transitions", first["body"])
+            tip = _post(client, BASE + "/workflow/transitions", last["body"])
+            checked = client.get(BASE + "/workflow/reconciliation", params={
+                "expected_version": 2, "expected_event_sha256": tip["event_sha256"]})
+            checked.raise_for_status()
+            score("review-chain", checked.json()["status"] == "consistent" and checked.json()["checked_events"] == 2
+                  and tip["stage"] == "review_complete" and bool(tip["commit_receipt_sha256"]),
+                  "The retained workflow tip verifies both transitions and the separate fact approval.")
+            timing = client.get(BASE + "/workflow/review-timing", params={"review_hours": "1.5", "known_at": AFTER})
+            timing.raise_for_status()
+            score("elapsed-window", timing.json()["outcome"] == "closed_on_time"
+                  and timing.json()["basis"] == "caller_supplied_elapsed_hours",
+                  "The review closed within the caller-selected 1.5-hour window.")
             definition = {"minimum_usd": "2500000", "policy_version": "1", "policy_reference": "evaluation-only",
                           "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2027-01-01T00:00:00Z"}
             draft = _post(client, CATALOG + "/preview", definition)
@@ -71,6 +94,13 @@ def run_review_evals(project: Path) -> list[EvaluationResult]:
             score("approved-rule", assessment["outcome"] == "meets_minimum" and assessment["observed_usd"] == "3000000.00"
                   and assessment["rule"]["guideline_sha256"] == release,
                   "The pinned steward-approved USD 2.5M rule passes on the endorsed USD 3M limit.")
+            scenario = _post(client, BASE + "/scenarios/gl-guidelines/" + release,
+                             {**TIMES, "assumed_each_occurrence_usd": "2000000"})
+            score("hypothetical", scenario["kind"] == "hypothetical"
+                  and scenario["baseline"]["observed_usd"] == "3000000.00"
+                  and scenario["hypothetical"]["outcome"] == "below_minimum"
+                  and scenario["hypothetical"]["change_from_baseline_usd"] == "-1000000.00",
+                  "A hypothetical $1M decrease leaves the approved $3M baseline intact.")
             root = next(f["slot"]["subject"] for f in assessment["inputs"] if f["slot"]["predicate"].endswith("/PolicyNumber"))
             fact = next(f for f in assessment["inputs"] if f["slot"]["predicate"] == PREDICATE)
             search = {"query": "each occurrence limit", "limit": 1, "root_subject": root, **TIMES}

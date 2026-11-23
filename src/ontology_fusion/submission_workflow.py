@@ -26,6 +26,8 @@ Stage = Literal["not_started", "in_review", "changes_requested", "review_complet
 TargetStage = Literal["in_review", "changes_requested", "review_complete"]
 Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Version = Annotated[int, Field(ge=0, le=2**53 - 1)]
+CommandId = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")]
+Rationale = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1024)]
 TRANSITIONS = {
     "in_review": ({"not_started", "changes_requested"}, "Knowledge.Ingest"),
     "changes_requested": ({"in_review"}, "Fact.Approver"),
@@ -34,12 +36,15 @@ TRANSITIONS = {
 
 
 class WorkflowTransition(Contract):
-    command_id: Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")]
+    command_id: CommandId
     expected_version: Annotated[int, Field(strict=True, ge=0, lt=2**53 - 1)]
     stage: TargetStage
     run_id: Sha256
     candidate_sha256: Sha256
-    rationale: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1024)]
+    rationale: Rationale
+    # Omitted pins retain the stored bytes and command digests of existing clients.
+    expected_previous_command_id: CommandId | None = Field(default=None, exclude_if=lambda value: value is None)
+    expected_previous_event_sha256: Sha256 | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class WorkflowEvent(WorkflowTransition):
@@ -158,7 +163,12 @@ def _publish(archive, key, record):
 
 
 def _same_request(event, request, actor):
-    return event.actor == actor and all(getattr(event, field) == value for field, value in request.model_dump().items())
+    return event.actor == actor and all(getattr(event, field) == getattr(request, field) for field in WorkflowTransition.model_fields)
+
+
+def _matches_predecessor(body, previous):
+    return ((body.expected_previous_command_id is None or (previous and body.expected_previous_command_id == previous.command_id))
+            and (body.expected_previous_event_sha256 is None or (previous and body.expected_previous_event_sha256 == previous.event_sha256)))
 
 
 def _transition(pipe, scope, actor, body):
@@ -173,6 +183,8 @@ def _transition(pipe, scope, actor, body):
     previous = _read_event(archive, prefix, body.expected_version) if body.expected_version else None
     if body.expected_version and previous is None:
         raise HTTPException(409, "The expected workflow version does not exist.")
+    if not _matches_predecessor(body, previous):
+        raise HTTPException(409, "The previous transition differs from the command's pinned predecessor.")
     previous_stage = previous.stage if previous else "not_started"
     allowed, role = TRANSITIONS[body.stage]
     if previous_stage not in allowed:
@@ -284,8 +296,8 @@ def _reconcile(pipe, scope, expected_version, expected_event_sha256):
             issue("scope")
         if event.version != number or event.expected_version != number - 1:
             issue("version")
-        if (number > 1 and previous is None) or event.previous_event_sha256 != (
-                previous.event_sha256 if previous else None):
+        if ((number > 1 and previous is None) or not _matches_predecessor(event, previous)
+                or event.previous_event_sha256 != (previous.event_sha256 if previous else None)):
             issue("previous_event")
         prior = previous.stage if previous else "not_started"
         permitted, role = TRANSITIONS[event.stage]
@@ -358,6 +370,7 @@ def _assess_timing(archive, scope, review_hours, known_at):
                 or event.expected_version != number - 1 or event.previous_stage != prior_stage
                 or event.required_role != role or prior_stage not in allowed
                 or event.previous_event_sha256 != (previous.event_sha256 if previous else None)
+                or not _matches_predecessor(event, previous)
                 or (previous and instant < utc(previous.recorded_at))):
             raise HTTPException(409, "The workflow history needs reconciliation.")
         if event.stage == "in_review":

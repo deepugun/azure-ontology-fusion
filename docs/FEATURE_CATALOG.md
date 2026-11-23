@@ -40,6 +40,9 @@ Start with the [API workflow](API_WORKFLOW.md) for the gateway URL, role-specifi
 | [Submission workflow and policy workbench](features/f009-chatbot-and-source-aware-retrieval.md) | Inspect or advance an authorized submission stage, reconcile retained history, browse a timeline and inspect a source. | `test_submission_workflow.py`, `test_policy_workbench.py` |
 | [GL guideline releases and decisions](API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision) | Publish a scoped threshold, attest a dated assessment and reproduce it from the retained rule and fact versions. | `test_evidence_review.py`, `test_guideline_decisions.py` |
 | [Document visibility](DOCUMENT_VISIBILITY.md) | Verified single-source reads honor per-document Entra grants. Aggregate products require complete submission access. | `test_document_visibility.py` |
+| [Review plans and elapsed time](API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision) | Compile a bounded stage sequence into individually guarded commands. Check a completed or open cycle against an explicit duration. | `test_submission_workflow.py` |
+| [Scenarios and pattern review](API_WORKFLOW.md#5-review-a-submission-assess-it-and-reproduce-the-decision) | Inspect the hypothetical result separately from the approved baseline. A steward can accept or reject the pinned pattern supported by independent decisions. | `test_policy_scenario.py`, `test_reasoning_patterns.py` |
+| [Conversation hypotheses](features/f009-chatbot-and-source-aware-retrieval.md) | Verify owner-bound citation links before connecting them with temporary, explicitly proposed relationships. | `test_conversation_hypotheses.py` |
 
 ## What to improve next
 

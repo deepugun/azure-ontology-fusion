@@ -24,6 +24,29 @@
         "title": "ActiveBundle",
         "type": "object"
       },
+      "AnswerCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "citation_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Citation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "citation_id"
+        ],
+        "title": "AnswerCitation",
+        "type": "object"
+      },
       "ApproveGuidelineAssessment": {
         "additionalProperties": false,
         "properties": {
@@ -247,6 +270,29 @@
           "files"
         ],
         "title": "ArchivedChange",
+        "type": "object"
+      },
+      "ArchivedCitationLink": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "citation_node_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Citation Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "citation_node_id"
+        ],
+        "title": "ArchivedCitationLink",
         "type": "object"
       },
       "CandidateClaim": {
@@ -1096,6 +1142,104 @@
         "title": "ColumnReport",
         "type": "object"
       },
+      "CompiledReviewCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "$ref": "#/components/schemas/WorkflowTransition"
+          },
+          "pending_guards": {
+            "items": {
+              "enum": [
+                "apply_previous_transition",
+                "approve_candidate",
+                "commit_fact_review"
+              ],
+              "type": "string"
+            },
+            "title": "Pending Guards",
+            "type": "array"
+          },
+          "required_role": {
+            "enum": [
+              "Knowledge.Ingest",
+              "Fact.Approver"
+            ],
+            "title": "Required Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "required_role",
+          "pending_guards",
+          "body"
+        ],
+        "title": "CompiledReviewCommand",
+        "type": "object"
+      },
+      "CompiledReviewPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "commands": {
+            "items": {
+              "$ref": "#/components/schemas/CompiledReviewCommand"
+            },
+            "title": "Commands",
+            "type": "array"
+          },
+          "expected_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Event Sha256"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "initial_stage": {
+            "enum": [
+              "not_started",
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Initial Stage",
+            "type": "string"
+          },
+          "method": {
+            "const": "POST",
+            "default": "POST",
+            "title": "Method",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "transition_path": {
+            "title": "Transition Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_sha256",
+          "expected_version",
+          "expected_event_sha256",
+          "initial_stage",
+          "transition_path",
+          "commands"
+        ],
+        "title": "CompiledReviewPlan",
+        "type": "object"
+      },
       "ConceptProposal": {
         "additionalProperties": false,
         "properties": {
@@ -1197,6 +1341,187 @@
           "ontology"
         ],
         "title": "ContextResponse",
+        "type": "object"
+      },
+      "ConversationAnswerNode": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "answer_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Answer Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "answer_sha256"
+        ],
+        "title": "ConversationAnswerNode",
+        "type": "object"
+      },
+      "ConversationCitationNode": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Citation Id",
+            "type": "string"
+          },
+          "external_live": {
+            "title": "External Live",
+            "type": "boolean"
+          },
+          "node_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "document",
+              "fabric",
+              "fabric_iq",
+              "foundry_iq",
+              "work_iq",
+              "web_iq",
+              "ontology",
+              "postgres_graph"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "citation_id",
+          "source",
+          "external_live"
+        ],
+        "title": "ConversationCitationNode",
+        "type": "object"
+      },
+      "ConversationGraphRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/ProposedCitationRelation"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Hypotheses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hypotheses"
+        ],
+        "title": "ConversationGraphRequest",
+        "type": "object"
+      },
+      "ConversationHypothesis": {
+        "additionalProperties": false,
+        "properties": {
+          "relationship": {
+            "enum": [
+              "may_support",
+              "may_conflict",
+              "may_relate"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "source_node_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Node Id",
+            "type": "string"
+          },
+          "target_node_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Target Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_node_id",
+          "relationship",
+          "target_node_id"
+        ],
+        "title": "ConversationHypothesis",
+        "type": "object"
+      },
+      "ConversationHypothesisGraph": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationAnswerNode"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationCitationNode"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationHypothesis"
+            },
+            "title": "Hypotheses",
+            "type": "array"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "ontology_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          },
+          "verified_citation_links": {
+            "items": {
+              "$ref": "#/components/schemas/ArchivedCitationLink"
+            },
+            "title": "Verified Citation Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ontology_sha256",
+          "valid_at",
+          "known_at",
+          "answers",
+          "citations",
+          "verified_citation_links",
+          "hypotheses"
+        ],
+        "title": "ConversationHypothesisGraph",
         "type": "object"
       },
       "CorpusReport": {
@@ -3085,6 +3410,214 @@
         "title": "PackageChecklistResult",
         "type": "object"
       },
+      "PatternCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PatternSummary"
+          }
+        },
+        "required": [
+          "candidate_sha256",
+          "summary"
+        ],
+        "title": "PatternCandidate",
+        "type": "object"
+      },
+      "PatternReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "review": {
+            "$ref": "#/components/schemas/ReviewedPattern"
+          },
+          "review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_sha256",
+          "review"
+        ],
+        "title": "PatternReceipt",
+        "type": "object"
+      },
+      "PatternReview": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_sha256s": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Decision Sha256S",
+            "type": "array"
+          },
+          "disposition": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_sha256s",
+          "disposition",
+          "rationale"
+        ],
+        "title": "PatternReview",
+        "type": "object"
+      },
+      "PatternSources": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_sha256s": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Decision Sha256S",
+            "type": "array"
+          }
+        },
+        "required": [
+          "decision_sha256s"
+        ],
+        "title": "PatternSources",
+        "type": "object"
+      },
+      "PatternSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "enum": [
+              "caller_what_if",
+              "steward_catalog"
+            ],
+            "title": "Authority",
+            "type": "string"
+          },
+          "below_minimum_count": {
+            "title": "Below Minimum Count",
+            "type": "integer"
+          },
+          "format": {
+            "const": "gl-assessment-pattern-candidate/v1",
+            "default": "gl-assessment-pattern-candidate/v1",
+            "title": "Format",
+            "type": "string"
+          },
+          "meets_minimum_count": {
+            "title": "Meets Minimum Count",
+            "type": "integer"
+          },
+          "rule_family": {
+            "const": "gl-each-occurrence-minimum/v2",
+            "default": "gl-each-occurrence-minimum/v2",
+            "title": "Rule Family",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FactScope"
+          },
+          "supporting_decisions": {
+            "items": {
+              "$ref": "#/components/schemas/PatternSupport"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Supporting Decisions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scope",
+          "authority",
+          "meets_minimum_count",
+          "below_minimum_count",
+          "supporting_decisions"
+        ],
+        "title": "PatternSummary",
+        "type": "object"
+      },
+      "PatternSupport": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_at": {
+            "title": "Approved At",
+            "type": "string"
+          },
+          "assessment_basis_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Assessment Basis Sha256",
+            "type": "string"
+          },
+          "decision_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Decision Sha256",
+            "type": "string"
+          },
+          "guideline_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guideline Sha256"
+          },
+          "limit_evidence_basis_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Limit Evidence Basis Sha256",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "meets_minimum",
+              "below_minimum"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "rule_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Rule Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_sha256",
+          "approved_at",
+          "rule_sha256",
+          "guideline_sha256",
+          "assessment_basis_sha256",
+          "limit_evidence_basis_sha256",
+          "outcome"
+        ],
+        "title": "PatternSupport",
+        "type": "object"
+      },
       "PolicyAnswer": {
         "additionalProperties": false,
         "properties": {
@@ -3313,6 +3846,33 @@
           "datatype"
         ],
         "title": "PolicyValue",
+        "type": "object"
+      },
+      "ProposedCitationRelation": {
+        "additionalProperties": false,
+        "properties": {
+          "relationship": {
+            "enum": [
+              "may_support",
+              "may_conflict",
+              "may_relate"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AnswerCitation"
+          },
+          "target": {
+            "$ref": "#/components/schemas/AnswerCitation"
+          }
+        },
+        "required": [
+          "source",
+          "relationship",
+          "target"
+        ],
+        "title": "ProposedCitationRelation",
         "type": "object"
       },
       "PublishGuideline": {
@@ -3831,6 +4391,83 @@
         "title": "RetractionTarget",
         "type": "object"
       },
+      "ReviewPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Event Sha256"
+          },
+          "expected_version": {
+            "exclusiveMaximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPlanStep"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "expected_version",
+          "expected_event_sha256",
+          "steps"
+        ],
+        "title": "ReviewPlanRequest",
+        "type": "object"
+      },
+      "ReviewPlanStep": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "run_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "in_review",
+              "changes_requested",
+              "review_complete"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "run_id",
+          "candidate_sha256",
+          "rationale"
+        ],
+        "title": "ReviewPlanStep",
+        "type": "object"
+      },
       "ReviewReceipt": {
         "additionalProperties": true,
         "properties": {
@@ -4030,6 +4667,45 @@
           "version_as_of"
         ],
         "title": "ReviewTiming",
+        "type": "object"
+      },
+      "ReviewedPattern": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/PatternCandidate"
+          },
+          "disposition": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate",
+          "disposition",
+          "rationale",
+          "reviewer",
+          "reviewed_at"
+        ],
+        "title": "ReviewedPattern",
         "type": "object"
       },
       "SlotRecord": {
@@ -4612,6 +5288,30 @@
             "title": "Event Sha256",
             "type": "string"
           },
+          "expected_previous_command_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Previous Command Id"
+          },
+          "expected_previous_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Previous Event Sha256"
+          },
           "expected_version": {
             "exclusiveMaximum": 9007199254740991.0,
             "minimum": 0.0,
@@ -4916,6 +5616,30 @@
             "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
             "title": "Command Id",
             "type": "string"
+          },
+          "expected_previous_command_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Previous Command Id"
+          },
+          "expected_previous_event_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Previous Event Sha256"
           },
           "expected_version": {
             "exclusiveMaximum": 9007199254740991.0,
@@ -5609,6 +6333,70 @@
           }
         ],
         "summary": "Compare Candidate Claims"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/conversation/hypotheses": {
+      "post": {
+        "description": "Return temporary hypotheses and verified answer-to-citation links under the caller's current access.",
+        "operationId": "materialize_conversation_hypotheses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationGraphRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationHypothesisGraph"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Materialize"
       }
     },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/corrections": {
@@ -7017,6 +7805,206 @@
         "summary": "Verify an explicit document checklist against archived source files"
       }
     },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/patterns/gl-minimum-limit/preview": {
+      "post": {
+        "description": "Replay pinned decisions and summarize the repeated GL comparison without writing a candidate.",
+        "operationId": "preview_gl_reasoning_pattern",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatternSources"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternCandidate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Preview"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/patterns/gl-minimum-limit/{candidate_sha256}/review": {
+      "get": {
+        "description": "Retrieve a scoped, reviewed pattern and confirm its referenced decisions still reproduce it.",
+        "operationId": "get_gl_reasoning_pattern_review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "candidate_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Candidate Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Get Review"
+      },
+      "post": {
+        "description": "Record the steward's first disposition and rationale for the exact reproducible candidate.",
+        "operationId": "review_gl_reasoning_pattern",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "candidate_sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Candidate Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatternReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Review"
+      }
+    },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/policy-questions": {
       "post": {
         "description": "Answer one supported insurance field from approved facts at both supplied times.",
@@ -7691,6 +8679,70 @@
           }
         ],
         "summary": "History"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/workflow/plans/compile": {
+      "post": {
+        "description": "Compile 1–16 review steps into individual transition requests with explicit pending guards.",
+        "operationId": "compile_submission_review_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompiledReviewPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Compile Plan"
       }
     },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/workflow/reconciliation": {

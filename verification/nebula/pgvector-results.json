@@ -1,0 +1,67 @@
+{
+  "postgresql": "17.12 (Debian 17.12-1.pgdg13+1)",
+  "pgvector": "0.8.7",
+  "extension_schema": "public",
+  "model": "fixed-qualification-vectors",
+  "model_revision": "1",
+  "vocabulary_sha256": "50f7dfcb09fb02d6699af031f9b670066a55a3272fec7b4f92361e7ee9fbedaa",
+  "ontology_sha256": "37bdc67b66883a0d33d0324ce7bbb0a4629e963b59198add1e8400ee8531000d",
+  "fixture_versions_with_vectors": 8,
+  "decoys": 7,
+  "scope_key": "d23689b4955de296860a75ecf88ecaf798a60d0907ec80ec26e73dd1fc399708",
+  "dimension_error_sqlstate": "22000",
+  "snapshots": [
+    {
+      "case": "before_review",
+      "valid_at": "2026-08-01T00:00:00Z",
+      "known_at": "2026-11-10T00:00:00Z",
+      "limit_usd": "2000000",
+      "ranked_version_ids": [
+        "24babae3-2458-533d-b1d5-6b2865044fd9",
+        "4f3e7fab-611b-521b-b18f-c139f6e22cf5",
+        "ab4d91a8-c011-5c7d-8c22-a16333530799"
+      ]
+    },
+    {
+      "case": "after_review",
+      "valid_at": "2026-08-01T00:00:00Z",
+      "known_at": "2026-11-20T00:00:00Z",
+      "limit_usd": "3000000",
+      "ranked_version_ids": [
+        "116f761d-bed5-55a4-81ed-dfee0222269a",
+        "4f3e7fab-611b-521b-b18f-c139f6e22cf5",
+        "ab4d91a8-c011-5c7d-8c22-a16333530799"
+      ]
+    },
+    {
+      "case": "before_effective",
+      "valid_at": "2026-03-01T00:00:00Z",
+      "known_at": "2026-11-20T00:00:00Z",
+      "limit_usd": "2000000",
+      "ranked_version_ids": [
+        "ac517594-2080-5d70-82b2-13b1043932b0",
+        "4f3e7fab-611b-521b-b18f-c139f6e22cf5",
+        "ab4d91a8-c011-5c7d-8c22-a16333530799"
+      ]
+    }
+  ],
+  "checks_passed": 16,
+  "checks": [
+    "before_review",
+    "before_review_tie_order",
+    "after_review",
+    "after_review_tie_order",
+    "before_effective",
+    "before_effective_tie_order",
+    "wrong_pins_excluded_before_distance",
+    "before_first_approval_empty",
+    "foreign_tenant_empty",
+    "missing_reader_denied",
+    "ungranted_kb_denied",
+    "reverse_insertion_same_ranks",
+    "wrong_query_dimension",
+    "non_numeric_component",
+    "non_finite_component",
+    "database_rejects_wrong_dimension"
+  ]
+}

@@ -345,3 +345,112 @@ def test_review_timing_scope_input_walk_bounds_and_clock_order(fixture, monkeypa
     assert client.get(route, params=params, headers=headers("reader")).status_code == 413
     earlier = client.get(route, params={**params, "known_at":"2026-11-20T10:00:00Z"}, headers=headers("reader"))
     assert earlier.status_code == 200 and earlier.json()["ended_at"] is None
+
+
+@pytest.fixture
+def plan_api(fixture, monkeypatch):
+    old = _FixtureVerifier.verify
+    def verify(self, token):
+        if token == "planner":
+            return old(self, "reader").model_copy(update={"subject_id": "planner",
+                "roles": frozenset({"Knowledge.Read", "Knowledge.Ingest", "Fact.Approver"})})
+        return old(self, token)
+    monkeypatch.setattr(_FixtureVerifier, "verify", verify)
+    return fixture
+
+
+def plan_body(candidate, stages, tip=None):
+    return {"expected_version": tip["version"] if tip else 0,
+            "expected_event_sha256": tip["event_sha256"] if tip else None,
+            "steps": [{"stage": stage, **candidate, "rationale": "Check this synthetic review candidate."}
+                      for stage in stages]}
+
+
+def compile_plan(client, instruction, actor="planner"):
+    return client.post(ROUTE + "/plans/compile", json=instruction, headers=headers(actor))
+
+
+def test_compiled_plan_is_read_only_and_commands_keep_normal_guard_and_replay_behavior(plan_api, monkeypatch):
+    client, pipe, candidate = plan_api
+    instruction = plan_body(candidate, ["in_review", "review_complete"])
+    with monkeypatch.context() as patch:
+        writes = Mock(side_effect=AssertionError("Compilation must not publish"))
+        patch.setattr(pipe.archive, "put_immutable", writes)
+        response = compile_plan(client, instruction)
+        assert response.status_code == 200, response.text
+        plan = response.json()
+        assert compile_plan(client, instruction).json() == plan
+        writes.assert_not_called()
+    assert pipe.store.history(SCOPE) == [] and client.get(ROUTE, headers=headers("reader")).json()["version"] == 0
+    assert plan["method"] == "POST" and plan["transition_path"] == ROUTE + "/transitions"
+    first, second = plan["commands"]
+    assert [first["body"]["expected_version"], second["body"]["expected_version"]] == [0, 1]
+    assert first["pending_guards"] == [] and first["required_role"] == "Knowledge.Ingest"
+    assert second["required_role"] == "Fact.Approver" and second["pending_guards"] == [
+        "apply_previous_transition", "approve_candidate", "commit_fact_review"]
+    assert second["body"]["expected_previous_command_id"] == first["body"]["command_id"]
+    assert send(client, second["body"], "planner").status_code == 409
+    entered = send(client, first["body"], "planner").json()
+    assert send(client, first["body"], "planner").json() == entered
+    assert compile_plan(client, instruction).status_code == 409
+    assert send(client, second["body"], "planner").status_code == 409
+    review = {"candidate_sha256": candidate["candidate_sha256"], "decision": "approve",
+              "rationale": "Reviewed these synthetic source spans."}
+    review_path = BASE + "/reviews/" + candidate["run_id"]
+    remaining = plan_body(candidate, ["review_complete"], entered)
+    with monkeypatch.context() as patch:
+        patch.setattr(pipe.store, "commit_many", Mock(side_effect=OSError("temporary database failure")))
+        assert client.post(review_path, headers=headers("reviewer"), json=review).status_code == 500
+    assert compile_plan(client, remaining).json()["commands"][0]["pending_guards"] == ["commit_fact_review"]
+    assert client.post(review_path, headers=headers("reviewer"), json=review).status_code == 200
+    assert compile_plan(client, remaining).json()["commands"][0]["pending_guards"] == []
+    finished = send(client, second["body"], "planner")
+    assert finished.status_code == 200 and finished.json()["stage"] == "review_complete"
+    assert send(client, second["body"], "planner").json() == finished.json()
+    assert client.get(ROUTE + "/reconciliation", headers=headers("reader")).json()["status"] == "consistent"
+
+
+def test_compiled_next_command_is_bound_to_the_actual_preceding_command(plan_api):
+    client, _, candidate = plan_api
+    instruction = plan_body(candidate, ["in_review", "changes_requested"])
+    commands = compile_plan(client, instruction).json()["commands"]
+    competing = send(client, command(candidate, command_id="manual-first"), "ingester").json()
+    assert send(client, commands[1]["body"], "planner").status_code == 409
+    assert client.get(ROUTE, headers=headers("reader")).json()["version"] == 1
+    follow = plan_body(candidate, ["changes_requested"], competing)
+    assert compile_plan(client, {**follow, "expected_event_sha256": "0"*64}).status_code == 409
+    body = compile_plan(client, follow).json()["commands"][0]["body"]
+    assert body["expected_previous_event_sha256"] == competing["event_sha256"]
+    assert body["expected_previous_command_id"] == "manual-first"
+    assert send(client, {**body, "expected_previous_event_sha256": "0"*64}, "planner").status_code == 409
+    assert send(client, body, "planner").status_code == 200
+    unpinned = {k: v for k, v in body.items() if not k.startswith("expected_previous_")}
+    assert send(client, unpinned, "planner").status_code == 409
+
+
+def test_plan_rejects_unsupported_inputs_and_requires_all_roles_and_real_candidates(plan_api, monkeypatch):
+    client, pipe, candidate = plan_api
+    instruction = plan_body(candidate, ["in_review", "review_complete"])
+    read = Mock(wraps=pipe.archive.read)
+    monkeypatch.setattr(pipe.archive, "read", read)
+    for actor in ("reader", "reviewer", "ingester"):
+        assert compile_plan(client, instruction, actor).status_code == 403
+    assert client.post(ROUTE.replace("/insurance/", "/another/") + "/plans/compile",
+                       json=instruction, headers=headers("planner")).status_code == 403
+    read.assert_not_called()
+    first = instruction["steps"][0]
+    for invalid in [{**instruction, "expected_version": True}, {**instruction, "expected_event_sha256": "0"*64},
+                    {**instruction, "steps":[]}, {**instruction, "steps":[first]*17},
+                    {**instruction, "steps":[{**first, "stage":"issue_policy"}]},
+                    {**instruction, "steps":[{**first, "when":"True"}]}, {**instruction, "auto_execute":True}]:
+        assert compile_plan(client, invalid).status_code == 422
+    assert compile_plan(client, plan_body(candidate, ["review_complete"])).status_code == 409
+    assert compile_plan(client, plan_body({**candidate, "run_id":"a"*64}, ["in_review"])).status_code == 404
+    assert compile_plan(client, plan_body({**candidate, "candidate_sha256":"0"*64}, ["in_review"])).status_code == 409
+    assert client.post(ROUTE.replace("submission-001","unrelated") + "/plans/compile",
+                       json=instruction, headers=headers("planner")).status_code == 404
+    client.post(BASE + "/reviews/" + candidate["run_id"], headers=headers("reviewer"),
+                json={"candidate_sha256": candidate["candidate_sha256"], "decision":"reject",
+                      "rationale":"Changes are needed before approval."}).raise_for_status()
+    assert compile_plan(client, instruction).status_code == 409
+    assert client.get(ROUTE, headers=headers("reader")).json()["version"] == 0
