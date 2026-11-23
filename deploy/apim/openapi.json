@@ -1009,6 +1009,206 @@
         "title": "DraftReference",
         "type": "object"
       },
+      "EntityChange": {
+        "additionalProperties": true,
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovedFact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovedFact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changed_fields": {
+            "items": {
+              "enum": [
+                "value",
+                "evidence",
+                "ontology_version"
+              ],
+              "type": "string"
+            },
+            "title": "Changed Fields",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "added",
+              "removed",
+              "value_changed",
+              "evidence_changed",
+              "ontology_changed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotRecord"
+          }
+        },
+        "required": [
+          "slot",
+          "kind",
+          "changed_fields",
+          "before",
+          "after"
+        ],
+        "title": "EntityChange",
+        "type": "object"
+      },
+      "EntityChanges": {
+        "additionalProperties": true,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/EntityCoordinate"
+          },
+          "after_count": {
+            "title": "After Count",
+            "type": "integer"
+          },
+          "before": {
+            "$ref": "#/components/schemas/EntityCoordinate"
+          },
+          "before_count": {
+            "title": "Before Count",
+            "type": "integer"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/EntityChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "predicate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicate"
+          },
+          "state": {
+            "enum": [
+              "present",
+              "no_data"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "predicate",
+          "state",
+          "before",
+          "after",
+          "before_count",
+          "after_count",
+          "changes"
+        ],
+        "title": "EntityChanges",
+        "type": "object"
+      },
+      "EntityCoordinate": {
+        "additionalProperties": true,
+        "properties": {
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at"
+        ],
+        "title": "EntityCoordinate",
+        "type": "object"
+      },
+      "EntityTimeline": {
+        "additionalProperties": true,
+        "properties": {
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "predicate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicate"
+          },
+          "state": {
+            "enum": [
+              "present",
+              "no_data"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "valid_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid At"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovedFact"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "subject",
+          "predicate",
+          "state",
+          "known_at",
+          "valid_at",
+          "versions"
+        ],
+        "title": "EntityTimeline",
+        "type": "object"
+      },
       "EvidenceRecord": {
         "additionalProperties": true,
         "properties": {
@@ -1575,6 +1775,192 @@
         "title": "MarkdownSource",
         "type": "object"
       },
+      "MinimumLimitAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_sha256": {
+            "title": "Basis Sha256",
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovedFact"
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "observed_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Usd"
+          },
+          "outcome": {
+            "enum": [
+              "meets_minimum",
+              "below_minimum",
+              "abstained"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/MinimumLimitRule"
+          },
+          "rule_sha256": {
+            "title": "Rule Sha256",
+            "type": "string"
+          },
+          "serving_ontology_sha256": {
+            "title": "Serving Ontology Sha256",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "reason",
+          "valid_at",
+          "known_at",
+          "rule",
+          "rule_sha256",
+          "basis_sha256",
+          "serving_ontology_sha256",
+          "observed_usd",
+          "inputs"
+        ],
+        "title": "MinimumLimitAssessment",
+        "type": "object"
+      },
+      "MinimumLimitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "minimum_usd": {
+            "description": "Caller-supplied hypothetical USD minimum in plain decimal notation.",
+            "maxLength": 18,
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,2})?$",
+            "title": "Minimum Usd",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at",
+          "minimum_usd"
+        ],
+        "title": "MinimumLimitRequest",
+        "type": "object"
+      },
+      "MinimumLimitRule": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "const": "caller_what_if",
+            "default": "caller_what_if",
+            "title": "Authority",
+            "type": "string"
+          },
+          "basis": {
+            "const": "each-occurrence",
+            "default": "each-occurrence",
+            "title": "Basis",
+            "type": "string"
+          },
+          "coverage_predicate": {
+            "const": "https://example.org/insurance/CoverageType",
+            "default": "https://example.org/insurance/CoverageType",
+            "title": "Coverage Predicate",
+            "type": "string"
+          },
+          "coverage_type": {
+            "const": "General Liability",
+            "default": "General Liability",
+            "title": "Coverage Type",
+            "type": "string"
+          },
+          "currency": {
+            "const": "USD",
+            "default": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "currency_predicate": {
+            "const": "https://example.org/insurance/Currency",
+            "default": "https://example.org/insurance/Currency",
+            "title": "Currency Predicate",
+            "type": "string"
+          },
+          "limit_predicate": {
+            "const": "https://example.org/insurance/EachOccurrenceLimit",
+            "default": "https://example.org/insurance/EachOccurrenceLimit",
+            "title": "Limit Predicate",
+            "type": "string"
+          },
+          "minimum_usd": {
+            "title": "Minimum Usd",
+            "type": "string"
+          },
+          "operator": {
+            "const": "greater_than_or_equal",
+            "default": "greater_than_or_equal",
+            "title": "Operator",
+            "type": "string"
+          },
+          "policy_predicate": {
+            "const": "https://example.org/insurance/PolicyNumber",
+            "default": "https://example.org/insurance/PolicyNumber",
+            "title": "Policy Predicate",
+            "type": "string"
+          },
+          "relationship_predicate": {
+            "const": "https://example.org/insurance/HasCoverage",
+            "default": "https://example.org/insurance/HasCoverage",
+            "title": "Relationship Predicate",
+            "type": "string"
+          },
+          "rule_id": {
+            "const": "gl-each-occurrence-minimum",
+            "default": "gl-each-occurrence-minimum",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "version": {
+            "const": 2,
+            "default": 2,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minimum_usd"
+        ],
+        "title": "MinimumLimitRule",
+        "type": "object"
+      },
       "OntologyDescription": {
         "additionalProperties": true,
         "properties": {
@@ -1608,6 +1994,236 @@
           "relationships"
         ],
         "title": "OntologyDescription",
+        "type": "object"
+      },
+      "PolicyAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "ontology_sha256": {
+            "description": "SHA-256 of the serving ontology bundle. Fact versions record a version label.",
+            "title": "Ontology Sha256",
+            "type": "string"
+          },
+          "ontology_version": {
+            "description": "Version of the serving application profile used to interpret the question.",
+            "title": "Ontology Version",
+            "type": "string"
+          },
+          "policy_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Number"
+          },
+          "qualifiers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Qualifiers",
+            "type": "object"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FactScope"
+          },
+          "state": {
+            "enum": [
+              "answered",
+              "missing_evidence",
+              "ambiguous",
+              "unsupported"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicyValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "answer",
+          "scope",
+          "valid_at",
+          "known_at",
+          "ontology_version",
+          "ontology_sha256"
+        ],
+        "title": "PolicyAnswer",
+        "type": "object"
+      },
+      "PolicyCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "ontology_version": {
+            "description": "Ontology version recorded on this canonical fact.",
+            "title": "Ontology Version",
+            "type": "string"
+          },
+          "recorded_from": {
+            "title": "Recorded From",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "identity",
+              "relationship",
+              "answer"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/SlotRecord"
+          },
+          "source": {
+            "$ref": "#/components/schemas/EvidenceRecord"
+          },
+          "valid_from": {
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "version_id",
+          "revision",
+          "ontology_version",
+          "slot",
+          "valid_from",
+          "valid_to",
+          "recorded_from",
+          "source"
+        ],
+        "title": "PolicyCitation",
+        "type": "object"
+      },
+      "PolicyQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "known_at": {
+            "title": "Known At",
+            "type": "string"
+          },
+          "policy_number": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Number"
+          },
+          "question": {
+            "examples": [
+              "What is the each occurrence limit?"
+            ],
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "valid_at": {
+            "title": "Valid At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_at",
+          "known_at",
+          "question"
+        ],
+        "title": "PolicyQuestion",
+        "type": "object"
+      },
+      "PolicyValue": {
+        "additionalProperties": false,
+        "properties": {
+          "datatype": {
+            "title": "Datatype",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "datatype"
+        ],
+        "title": "PolicyValue",
         "type": "object"
       },
       "PublishedOntology": {
@@ -2091,6 +2707,97 @@
         "title": "VerifiedChange",
         "type": "object"
       },
+      "VerifiedEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Sha256",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "evidence_index": {
+            "title": "Evidence Index",
+            "type": "integer"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "fact_index": {
+            "title": "Fact Index",
+            "type": "integer"
+          },
+          "locator": {
+            "title": "Locator",
+            "type": "string"
+          },
+          "markdown_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Markdown Sha256",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "source_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          },
+          "window_end": {
+            "title": "Window End",
+            "type": "integer"
+          },
+          "window_start": {
+            "title": "Window Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "candidate_sha256",
+          "document_id",
+          "source_sha256",
+          "markdown_sha256",
+          "fact_index",
+          "evidence_index",
+          "locator",
+          "quote",
+          "start",
+          "end",
+          "window_start",
+          "window_end",
+          "excerpt"
+        ],
+        "title": "VerifiedEvidence",
+        "type": "object"
+      },
       "VerifyRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2273,6 +2980,70 @@
         "summary": "Health"
       }
     },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/assessments/gl-minimum-limit": {
+      "post": {
+        "description": "Compare the approved GL occurrence limit with a hypothetical minimum at both requested times.",
+        "operationId": "assess_gl_minimum_limit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinimumLimitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinimumLimitAssessment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Assess"
+      }
+    },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/corrections": {
       "post": {
         "operationId": "correction",
@@ -2419,6 +3190,271 @@
           }
         ],
         "summary": "Ingest"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/entities/changes": {
+      "get": {
+        "description": "Compare approved values, cited evidence and ontology releases at two explicit pairs of times.",
+        "operationId": "compare_entity_facts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Absolute IRI of the canonical fact subject.",
+            "in": "query",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "description": "Absolute IRI of the canonical fact subject.",
+              "maxLength": 2048,
+              "minLength": 1,
+              "title": "Subject",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "predicate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Predicate"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_valid_at",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "title": "Before Valid At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_known_at",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "title": "Before Known At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_valid_at",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "title": "After Valid At",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_known_at",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "title": "After Known At",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityChanges"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Compare Entity Facts"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/entities/timeline": {
+      "get": {
+        "description": "Return recorded versions and their evidence in recording order, up to the historical cutoff.",
+        "operationId": "entity_timeline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Absolute IRI of the canonical fact subject.",
+            "in": "query",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "description": "Absolute IRI of the canonical fact subject.",
+              "maxLength": 2048,
+              "minLength": 1,
+              "title": "Subject",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "predicate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Predicate"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include versions recorded through this timezone-aware instant.",
+            "in": "query",
+            "name": "known_at",
+            "required": true,
+            "schema": {
+              "description": "Include versions recorded through this timezone-aware instant.",
+              "maxLength": 64,
+              "title": "Known At",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional business-time slice.",
+            "in": "query",
+            "name": "valid_at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional business-time slice.",
+              "title": "Valid At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityTimeline"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Entity Timeline"
       }
     },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/fabric": {
@@ -3094,6 +4130,70 @@
         "summary": "Graph Snapshot"
       }
     },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/policy-questions": {
+      "post": {
+        "description": "Answer one supported insurance field from approved facts at both supplied times.",
+        "operationId": "ask_policy_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Ask Policy Question"
+      }
+    },
     "/knowledge/{knowledge_base}/submissions/{submission_id}/reviews/{run_id}": {
       "get": {
         "operationId": "candidate",
@@ -3224,6 +4324,126 @@
           }
         ],
         "summary": "Review"
+      }
+    },
+    "/knowledge/{knowledge_base}/submissions/{submission_id}/reviews/{run_id}/evidence/{fact_index}/{evidence_index}": {
+      "get": {
+        "operationId": "get_document_evidence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "knowledge_base",
+            "required": true,
+            "schema": {
+              "title": "Knowledge Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "title": "Submission Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "fact_index",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Fact Index",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_index",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Evidence Index",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "candidate_sha256",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Candidate Sha256",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "context_chars",
+            "required": false,
+            "schema": {
+              "default": 80,
+              "maximum": 200,
+              "minimum": 0,
+              "title": "Context Chars",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifiedEvidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "The caller does not have read access to this knowledge base."
+          },
+          "404": {
+            "description": "The scoped run or selected evidence entry does not exist."
+          },
+          "409": {
+            "description": "The supplied digest, archived Markdown or evidence span does not match."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "EntraBearer": []
+          }
+        ],
+        "summary": "Verify a document citation in its archived Markdown"
       }
     },
     "/ontology/{knowledge_base}": {

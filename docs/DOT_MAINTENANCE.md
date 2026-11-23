@@ -51,3 +51,10 @@ Live integrations actually exercised:
 Migration/rollback steps:
 Known limitations:
 ```
+
+
+## Refresh the Nebula feature comparison
+
+1. Review a local checkout of the public upstream commit. Run `python scripts/check_nebula_comparison.py --upstream /path/to/nebula-insurance-brain`. The command reads registry metadata and reports the changed commit, added or removed features, changed statuses and moved specifications.
+2. Inspect affected specifications, acceptance evidence and runtime entry points. Update the pinned links and Fusion evidence for each affected feature in the [comparison](NEBULA_COMPARISON.md). Re-run the shared fixtures before changing a measured result.
+3. Run the checker again with the same upstream checkout. The normal PR gate also checks that the published matrix and local evidence links agree without contacting Nebula.

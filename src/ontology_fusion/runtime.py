@@ -9,6 +9,7 @@ from typing import Any, Callable
 
 from .archive import LocalArchive
 from .chat import ChatService
+from .contracts import digest
 from .fixtures import FixtureModel, LocalMarkdownParser
 from .ontology import OntologyBundle
 from .pipeline import Pipeline
@@ -104,7 +105,7 @@ def create_runtime(project: Path, data: Path, *, live: bool = False) -> Runtime:
         model = FixtureModel(json.loads((project / "examples/submission/expected-fields.json").read_text()))
         pipeline = Pipeline(bundle, archive, store, LocalMarkdownParser(), model, recovery_passes=recovery_passes)
         return Runtime(pipeline, ChatService(bundle, store, archive), True, data, project)
-    from .integrations.content_understanding import ContentUnderstandingClient
+    from .integrations.content_understanding import API_VERSION, ContentUnderstandingClient
     from .integrations.foundry import FoundryClient
     from .integrations.http import azure_token_provider
     from .integrations.storage import AzureBlobStore, OneLakeFiles
@@ -130,7 +131,10 @@ def create_runtime(project: Path, data: Path, *, live: bool = False) -> Runtime:
         from azure.storage.filedatalake import DataLakeServiceClient
         service = DataLakeServiceClient("https://onelake.dfs.fabric.microsoft.com", credential=credential)
         replica = OneLakeFiles(service.get_file_system_client(os.environ["ONELAKE_WORKSPACE_ID"]), os.environ["ONELAKE_LAKEHOUSE_ID"])
-    pipeline = Pipeline(bundle, archive, store, parser, model,
+    # Scope reusable conversions to the actual service, API version and the deployed analyzer configuration.
+    revision = os.getenv("CONTENT_UNDERSTANDING_ANALYZER_REVISION")
+    parser_revision = digest([os.environ["CONTENT_UNDERSTANDING_ENDPOINT"], API_VERSION, revision]) if revision else None
+    pipeline = Pipeline(bundle, archive, store, parser, model, parser_revision=parser_revision,
         recovery_passes=recovery_passes, analyzer_id=os.getenv("CONTENT_UNDERSTANDING_ANALYZER_ID", "ontology-fusion-layout-v1"), replica=replica)
     return Runtime(pipeline, ChatService(bundle, store, archive, model), False, data, project, postgres_connection,
                    release_knowledge_base=approved_kb)

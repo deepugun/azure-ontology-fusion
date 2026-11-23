@@ -1,0 +1,538 @@
+{
+  "contract": "matched-temporal-comparison/v1",
+  "unit": "USD",
+  "source_revisions": {
+    "fusion": "4a5a40e7227a70ba14fa1f987e2555f233f2cd80",
+    "nebula": "eac6b5a72d028da09d79f0e2cde0262a4b4e5f5a"
+  },
+  "postgresql": {
+    "version": "17.12",
+    "image": "postgres:17@sha256:223efeb196329b55b3b9a13db144956411dbc18e727e59f681c3e0aede6475cf",
+    "digest": "postgres@sha256:223efeb196329b55b3b9a13db144956411dbc18e727e59f681c3e0aede6475cf"
+  },
+  "writes": [
+    {
+      "usd": "2000000",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": null,
+      "recorded_at": "2026-01-10T16:00:00Z"
+    },
+    {
+      "usd": "5000000",
+      "valid_from": "2026-06-01T00:00:00Z",
+      "valid_to": null,
+      "recorded_at": "2026-06-14T15:00:00Z"
+    },
+    {
+      "usd": "3000000",
+      "valid_from": "2026-06-10T00:00:00Z",
+      "valid_to": "2026-07-01T00:00:00Z",
+      "recorded_at": "2026-07-10T15:00:00Z"
+    }
+  ],
+  "rows": [
+    {
+      "valid_at": "2025-12-31T23:59:59.999999+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-01-01T00:00:00+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-05-31T23:59:59.999999+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-06-01T00:00:00+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-06-09T23:59:59.999999+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-06-10T00:00:00+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-06-30T23:59:59.999999+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-07-01T00:00:00+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2027-01-01T00:00:00+00:00",
+      "known_at": "2026-01-10T15:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2025-12-31T23:59:59.999999+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-01-01T00:00:00+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-05-31T23:59:59.999999+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-01T00:00:00+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-09T23:59:59.999999+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-10T00:00:00+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-30T23:59:59.999999+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-07-01T00:00:00+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2027-01-01T00:00:00+00:00",
+      "known_at": "2026-01-10T16:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2025-12-31T23:59:59.999999+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-01-01T00:00:00+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-05-31T23:59:59.999999+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-01T00:00:00+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-09T23:59:59.999999+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-10T00:00:00+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-30T23:59:59.999999+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-07-01T00:00:00+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2027-01-01T00:00:00+00:00",
+      "known_at": "2026-06-14T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2025-12-31T23:59:59.999999+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-01-01T00:00:00+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-05-31T23:59:59.999999+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-01T00:00:00+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-09T23:59:59.999999+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-10T00:00:00+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-30T23:59:59.999999+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-07-01T00:00:00+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2027-01-01T00:00:00+00:00",
+      "known_at": "2026-06-14T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2025-12-31T23:59:59.999999+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-01-01T00:00:00+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-05-31T23:59:59.999999+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-01T00:00:00+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-09T23:59:59.999999+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-10T00:00:00+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-30T23:59:59.999999+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-07-01T00:00:00+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2027-01-01T00:00:00+00:00",
+      "known_at": "2026-07-10T14:59:59.999999+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2025-12-31T23:59:59.999999+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-01-01T00:00:00+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-05-31T23:59:59.999999+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-01T00:00:00+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-09T23:59:59.999999+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-10T00:00:00+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": "3000000",
+      "fusion_usd": "3000000",
+      "nebula_usd": "3000000"
+    },
+    {
+      "valid_at": "2026-06-30T23:59:59.999999+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": "3000000",
+      "fusion_usd": "3000000",
+      "nebula_usd": "3000000"
+    },
+    {
+      "valid_at": "2026-07-01T00:00:00+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2027-01-01T00:00:00+00:00",
+      "known_at": "2026-07-10T15:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2025-12-31T23:59:59.999999+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": null,
+      "fusion_usd": null,
+      "nebula_usd": null
+    },
+    {
+      "valid_at": "2026-01-01T00:00:00+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-05-31T23:59:59.999999+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": "2000000",
+      "fusion_usd": "2000000",
+      "nebula_usd": "2000000"
+    },
+    {
+      "valid_at": "2026-06-01T00:00:00+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-09T23:59:59.999999+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2026-06-10T00:00:00+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": "3000000",
+      "fusion_usd": "3000000",
+      "nebula_usd": "3000000"
+    },
+    {
+      "valid_at": "2026-06-30T23:59:59.999999+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": "3000000",
+      "fusion_usd": "3000000",
+      "nebula_usd": "3000000"
+    },
+    {
+      "valid_at": "2026-07-01T00:00:00+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    },
+    {
+      "valid_at": "2027-01-01T00:00:00+00:00",
+      "known_at": "2030-01-01T00:00:00+00:00",
+      "expected_usd": "5000000",
+      "fusion_usd": "5000000",
+      "nebula_usd": "5000000"
+    }
+  ],
+  "fusion": {
+    "responses": {
+      "HTTP 200 empty collection": 15,
+      "HTTP 200 value": 48
+    },
+    "stale": "rejected",
+    "http_replay": {
+      "http": [
+        200,
+        200
+      ],
+      "same_receipt": true,
+      "same_version_ids": true,
+      "first_versions_and_outbox": [
+        13,
+        13
+      ],
+      "new_versions": 0,
+      "new_outbox_events": 0
+    },
+    "empty_range": "rejected",
+    "unchanged_after_refusals": true,
+    "replay": {
+      "same_commit": true,
+      "new_versions": 0,
+      "new_outbox_events": 0
+    },
+    "python": "3.12.14",
+    "matching_cells": 63,
+    "history": {
+      "total_versions": 6,
+      "currently_known_versions": 4,
+      "split_remainders": 3,
+      "outbox_events": 3
+    }
+  },
+  "nebula": {
+    "responses": {
+      "HTTP 404": 15,
+      "HTTP 200 value": 48
+    },
+    "stale": "409 stale_version",
+    "empty_range": "422 end_state_invalid",
+    "unchanged_after_refusals": true,
+    "replay": {
+      "http": [
+        201,
+        201
+      ],
+      "same_commit": false,
+      "new_versions": 1,
+      "new_outbox_events": 1
+    },
+    "python": "3.13.5",
+    "matching_cells": 63,
+    "history": {
+      "total_versions": 6,
+      "currently_known_versions": 4,
+      "split_remainders": 3,
+      "outbox_events": 3
+    }
+  }
+}

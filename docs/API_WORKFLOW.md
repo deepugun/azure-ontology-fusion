@@ -92,3 +92,22 @@ Some discovery, ingestion and verification calls complete model or storage work 
 The optional Fabric SQL read requires the configured source view, a reviewed mapping available at `FUSION_FABRIC_BINDINGS_FILE`, and Microsoft ODBC Driver 18 in the runtime image. The base image includes the ODBC driver manager. The first policy identity must already be approved in the requested submission at the supplied business time. Use the captured snapshot staging operation for the initial review. [PostgreSQL and Fabric configuration](../.env.example)
 
 Analyzer provisioning, database migrations, queue consumption, revision promotion and rollback remain operator tasks. The first serving release must already exist before starting the live backend. [Bootstrap and release tooling](ONTOLOGY_CHANGE_REVIEW.md)
+
+## 4. Verify evidence and compare a policy over time
+
+Use an Entra caller with `Knowledge.Read` in the target knowledge base. The paths below are relative to the submission's APIM path, `/ontology-fusion/v1/knowledge/{knowledge_base}/submissions/{submission_id}`. Use the UTC business time (`valid_at`) and the UTC time at which information was known (`known_at`). The sample amounts below apply to the reviewed synthetic submission.
+
+1. **Inspect the source.** Read the original extraction candidate at `GET /reviews/{run_id}`. Choose a fact and one document evidence entry from its zero-based arrays. Send `GET /reviews/{run_id}/evidence/{fact_index}/{evidence_index}?candidate_sha256={digest}&context_chars=80`. A successful response identifies the archived Markdown hash, half-open Unicode offsets, exact quote and bounded surrounding text. A changed digest or mismatched artifact fails verification. Fabric and correction runs have their own evidence formats.
+2. **Ask about the approved policy.** Send `POST /policy-questions` with the JSON below. Read `state` before using `value`. Supported questions cover policy number, named insured, coverage type, start and expiry dates, currency, each-occurrence limit and aggregate limit. For a connected field the citations identify the policy, the approved relationship and the supporting fact. A request outside that vocabulary returns `unsupported`. Missing evidence or an ambiguous choice produces its own state.
+3. **Follow the change.** Take the subject IRI from the answer citation's slot. Send it as an encoded `subject` query parameter to `GET /entities/timeline` with `known_at`. To compare two snapshots, use `GET /entities/changes` with `subject`, `before_valid_at`, `before_known_at`, `after_valid_at` and `after_known_at`. An optional predicate IRI narrows the selection. A change identifies the before/after versions, evidence and changed fields. Over-budget queries return 422 so that an incomplete result cannot look like a deletion.
+4. **Check a hypothetical minimum.** Send `POST /assessments/gl-minimum-limit` with the same two times and `"minimum_usd": "2500000.00"`. Rule version 2 binds the policy identity and its coverage relationship to the GL type, currency and each-occurrence limit. It compares that approved USD amount with the supplied minimum using an inclusive decimal comparison. Inspect the outcome, evidence, rule digest and basis digest. After the fixture endorsement is approved, the historical $2 million fails this threshold and the revised $3 million meets it. The response describes a caller's what-if comparison. An underwriting decision still needs its own rule authority and review.
+
+```json
+{
+  "question": "What is the each occurrence limit?",
+  "valid_at": "2026-08-01T00:00:00Z",
+  "known_at": "2026-11-20T00:00:00Z"
+}
+```
+
+Authorization for these operations follows the existing tenant, knowledge-base and submission boundaries. The policy answer identifies the **serving** release by digest. Its historical fact citations carry the version label stored with each fact. Independent document-level entitlements and a durable decision ledger are tracked in the [feature comparison](NEBULA_COMPARISON.md).

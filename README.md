@@ -28,3 +28,5 @@ The Azure runtime loads `ontology.ttl` and `profile.json` from `FUSION_ONTOLOGY_
 - [Graph operations](docs/graph/OPERATIONS.md) covers PostgreSQL generations, snapshots and bounded traversal.
 - [Configuration](.env.example) lists the environment variables read by the application. [Fabric handoff](docs/FABRIC_HANDOFF.md) covers staging and table promotion.
 - [Contributor walkthrough](docs/WALKTHROUGH.md) and [verification](verification/FOLLOW_ALONG_RESULTS.md) cover the regression workflow.
+
+[Compare all 69 Nebula Insurance Brain features](docs/NEBULA_COMPARISON.md), inspect the [verification results](verification/NEBULA_RESULTS.md), or [follow the policy evidence workflow through APIM](docs/API_WORKFLOW.md#4-verify-evidence-and-compare-a-policy-over-time).

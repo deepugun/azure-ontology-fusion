@@ -17,6 +17,14 @@ import httpx
 from .http import IntegrationError, SafeHTTP, TokenProvider
 
 API_VERSION = "2025-11-01"
+MAX_DOCUMENT_BYTES = 50 * 1024 * 1024
+_BINARY_SIGNATURES = (
+    (b"%PDF-", "application/pdf"),
+    (b"\x89PNG\r\n\x1a\n", "image/png"),
+    (b"\xff\xd8\xff", "image/jpeg"),
+    (b"II\x2a\x00", "image/tiff"),
+    (b"MM\x00\x2a", "image/tiff"),
+)
 DEFAULT_ANALYZER = {
     "description": "Preserve document Markdown and layout for ontology-grounded extraction",
     "baseAnalyzerId": "prebuilt-document",
@@ -28,6 +36,11 @@ DEFAULT_ANALYZER = {
 class ParsedDocument:
     markdown: str
     raw_response: dict[str, Any]
+
+
+def _check_document_size(content: bytes) -> None:
+    if not content or len(content) > MAX_DOCUMENT_BYTES:
+        raise ValueError("Document must contain between 1 byte and 50 MiB")
 
 
 def markdown_from_result(result: dict[str, Any]) -> str:
@@ -113,8 +126,7 @@ class ContentUnderstandingClient:
 
     def analyze(self, analyzer_id: str, content: bytes, content_type: str = "application/pdf") -> dict[str, Any]:
         analyzer_id = self._analyzer_id(analyzer_id)
-        if not content or len(content) > 50 * 1024 * 1024:
-            raise ValueError("Document must contain between 1 byte and 50 MiB")
+        _check_document_size(content)
         if content_type not in ("application/pdf", "image/png", "image/jpeg", "image/tiff", "text/plain"):
             raise ValueError("Unsupported document content type")
         response = self.http.request(
@@ -129,6 +141,23 @@ class ContentUnderstandingClient:
         return result
 
     def analyze_bytes(self, analyzer_id: str, content: bytes, content_type: str = "application/pdf") -> ParsedDocument:
+        _check_document_size(content)
+        content_type = content_type.partition(";")[0].strip().lower()
+        if content_type == "text/markdown":
+            try:
+                markdown = content.decode("utf-8")
+            except UnicodeDecodeError:
+                raise ValueError("Markdown must use UTF-8 encoding") from None
+            if not markdown.strip():
+                raise ValueError("Document contains empty Markdown")
+            return ParsedDocument(markdown, {"mode": "native_text", "content_type": content_type, "encoding": "utf-8"})
+        if content_type == "application/octet-stream":
+            for signature, media_type in _BINARY_SIGNATURES:
+                if content.startswith(signature) and len(content) > len(signature):
+                    content_type = media_type
+                    break
+            else:
+                raise ValueError("Unrecognized binary document type. Supply PDF, PNG, JPEG or TIFF, or use text/markdown for UTF-8 Markdown.")
         result = self.analyze(analyzer_id, content, content_type)
         return ParsedDocument(markdown=markdown_from_result(result), raw_response=result)
 

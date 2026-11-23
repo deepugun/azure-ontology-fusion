@@ -72,8 +72,10 @@ def main(argv=None):
                                     for p in filenames if p.is_file()}
         from ontology_fusion.api_assurance import run_assurance
         from ontology_fusion.api_evals import run_chat_evals
+        from ontology_fusion.policy_evals import run_policy_evals
         suites = [run_suite("chat_quality", lambda: run_chat_evals(ROOT)),
-                  run_suite("defensive_assurance", lambda: run_assurance(ROOT))]
+                  run_suite("defensive_assurance", lambda: run_assurance(ROOT)),
+                  run_suite("policy_evidence", lambda: run_policy_evals(ROOT))]
     else:
         def run_live():
             try:
