@@ -1,0 +1,16 @@
+Subject: Azure Ontology Fusion sandbox — network setup and connectivity
+
+Hi all,
+
+I’ll provision the Azure resources for the Ontology Fusion sandbox manually. I need your help establishing connectivity so corporate users and agent clients can reach API Management, and the private application can reach its database, storage and AI services.
+
+Before I create the resources, please confirm the sandbox region and VNet, the subnet IDs and CIDRs for APIM, Container Apps and private endpoints, and the approved source ranges for users and the deployment runner. Please also confirm whether we can reuse the existing registry, DNS and monitoring services, and whether an authenticated public ACR endpoint is permitted. That decision affects which registry tier I order.
+
+Once I share the resource IDs and hostnames, please configure the routes, DNS, firewall rules and private endpoint approvals in the attached handoff. The first acceptance test will be a PDF upload and a reviewed fact lookup through APIM. We’ll also verify that a client cannot reach the application origins directly.
+
+Please reply with the network owner, the assigned values from section 7, and any exceptions we should resolve before provisioning. I’ll coordinate the application permissions with our identity administrators.
+
+Thanks,
+Deepak
+
+Attachment: Azure Ontology Fusion - Sandbox Infrastructure Handoff.docx
