@@ -19,6 +19,10 @@ For changing Microsoft services, verify official Learn/SDK contracts, record sou
 
 Future scheduled research belongs in reviewable pull requests, as described in docs/DOT_MAINTENANCE.md. No scheduled process is enabled by the presence of this file.
 
+## Code clarity
+
+Keep straightforward logic in the existing module. Comment on permission boundaries, data destinations and reasons for non-obvious behavior. Update those comments when the behavior changes.
+
 ## Engineering delivery contract
 
 Before substantial changes, inspect relevant code and tests, write a short plan, and favor the smallest cohesive implementation. Record architectural decisions when changing a trust boundary, data authority, or operational topology. Do not introduce a new dependency without a compatibility, security, and maintenance rationale. Every final delivery report must distinguish implemented behavior, key files, design choices, end-to-end flow, build/run/debug commands, checks actually executed, and known limitations. Never claim local mocks establish live cloud readiness. See `docs/ENGINEERING_REVIEW.md` for the latest focused audit.

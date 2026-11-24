@@ -102,6 +102,7 @@ Set the following revision environment variables in your existing Container App 
 | `FUSION_ONTOLOGY_DIR`, `FUSION_CANONICAL_BACKEND` | `/app/ontology/release`, `postgres` |
 | `FUSION_DATABASE_TARGET` | `horizondb` for Azure HorizonDB. Existing standard PostgreSQL revisions retain `postgres`. |
 | `FUSION_POSTGRES_DSN` | For HorizonDB, use `host=<writer FQDN> port=5432 dbname=<database> user=<mapped role> sslmode=verify-full sslrootcert=/etc/ssl/certs/ca-certificates.crt`. Copy the **read/write** FQDN from cluster Overview and install the trusted roots in the image. Existing password-based PostgreSQL deployments use their versioned secret reference. |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | To enable telemetry, set the Application Insights destination on the API and MCP revisions and on each enabled dispatcher or projection worker job. Start a new revision or job execution after changing it. [Verify telemetry delivery](OPERATIONS.md#trace-a-submission-across-azure-services) |
 | `AZURE_STORAGE_ACCOUNT_URL`, `AZURE_STORAGE_CONTAINER` | Blob account endpoint and existing archive container |
 | `CONTENT_UNDERSTANDING_ENDPOINT`, `CONTENT_UNDERSTANDING_ANALYZER_ID` | Resource endpoint and ID of the already configured analyzer |
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT` | Resource endpoint and existing structured-output deployment |

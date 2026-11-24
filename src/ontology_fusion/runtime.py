@@ -61,6 +61,7 @@ class Runtime:
             if not isinstance(bindings, dict) or not all(isinstance(kb, str) for kb in bindings.values()):
                 raise ValueError("FOUNDRY_IQ_KNOWLEDGE_BASES_JSON must map application KB names to Search KB names")
             foundry_kb = bindings.get(request.knowledge_base)
+        # Bind delegated clients to this caller. Foundry uses that identity to trim results and the app identity to query Search.
         wants_delegated = request.include_work_iq or request.include_fabric_iq or foundry_kb
         if wants_delegated and api_token and os.getenv("ENTRA_OBO_CLIENT_SECRET"):
             from .auth import obo_provider
