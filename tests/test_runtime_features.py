@@ -1,7 +1,8 @@
-"""Exercise runtime wiring for reviewed Search KB bindings and extraction recovery."""
+"""Exercise runtime wiring for optional IQ sources and extraction recovery."""
+import json
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import httpx
 import pytest
@@ -33,7 +34,27 @@ def configured_runtime(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(("version", "status_code"), [(GA_API, 200), (PREVIEW_API, 200), (GA_API, 403)])
-def test_foundry_chat_uses_reviewed_kb_and_scoped_credentials(configured_runtime, monkeypatch, version, status_code):
+def test_chat_combines_four_iq_sources_and_isolates_foundry_denial(configured_runtime, monkeypatch, version, status_code):
+    fabric_endpoint = "https://api.fabric.microsoft.com/v1/mcp/dataPlane/workspaces/w/items/o/ontologyEndpoint"
+    monkeypatch.setenv("FABRIC_ONTOLOGY_MCP_ENDPOINT", fabric_endpoint)
+    monkeypatch.setenv("FABRIC_ONTOLOGY_READ_TOOL", "query_ontology")
+    monkeypatch.setenv("FABRIC_ONTOLOGY_QUERY_ARGUMENT", "query")
+    monkeypatch.setenv("FABRIC_ONTOLOGY_FIXED_ARGUMENTS", "{}")
+    monkeypatch.setenv("WEB_IQ_APP_ID", "fixture-web-app")
+    public_query = "General liability coverage definition"
+    question = QUESTION.model_copy(update={"include_work_iq": True, "include_fabric_iq": True,
+                                           "public_web_query": public_query,
+                                           "question": "What is covered by our internal policy GL-2026-001?"})
+
+    async def mcp_result(remote, tool, arguments):
+        assert arguments["query"] == question.question
+        if tool == "retrieve":
+            return {"structuredContent": {"application/vnd.ms-workiq.retrieval": {
+                "results": [{"id": "work-note", "markdown": "Work hit"}]}}}
+        assert tool == "query_ontology"
+        return {"content": [{"type": "text", "text": "Fabric hit"}]}
+
+    monkeypatch.setattr("ontology_fusion.integrations.iq.RemoteMCPClient.call_tool", mcp_result)
     if version == GA_API:
         monkeypatch.delenv("FOUNDRY_IQ_API_VERSION", raising=False)
     else:
@@ -49,6 +70,11 @@ def test_foundry_chat_uses_reviewed_kb_and_scoped_credentials(configured_runtime
 
     def handle_request(transport, request):
         sent.append(request)
+        if request.url.host == "api.microsoft.ai":
+            return httpx.Response(200, json={"webResults": [{"url": "https://example.org/coverage", "content": "Web hit"}]})
+        assert request.url.host == "fixture.search.windows.net"
+        if status_code == 403:
+            return httpx.Response(403, json={"error": {"message": "private upstream denial"}})
         return httpx.Response(status_code, json={
             "references": [{"id": "1", "docKey": "reviewed-row", "citationUrl": "urn:source:reviewed-row"}],
             "response": [{"content": [{"type": "text", "text": '[{"ref_id":"1","content":"Cited text"}]'}]}],
@@ -57,24 +83,31 @@ def test_foundry_chat_uses_reviewed_kb_and_scoped_credentials(configured_runtime
     app = create_app(configured_runtime, verifier=SimpleNamespace(verify=lambda token: demo_principal()))
     with TestClient(app) as client:
         response = client.post("/chat", headers={"Authorization": "Bearer incoming-api-token"},
-                               json=QUESTION.model_dump())
+                               json=question.model_dump())
     assert response.status_code == 200
-    foundry_status, = [s["status"] for s in response.json()["sources"] if s["source"] == "foundry_iq"]
-    if status_code == 403:
-        assert foundry_status == "forbidden"
-        assert response.json()["citations"] == []
-    else:
-        assert foundry_status == "available"
-        citation, = response.json()["citations"]
-        assert citation["text"] == "Cited text" and citation["external_live"]
-        assert citation["locator"] == "urn:source:reviewed-row"
-    call, = sent
-    assert call.url.path == "/knowledgebases/policy-kb/retrieve"
-    assert call.url.params["api-version"] == version
-    assert call.headers["Authorization"] == "Bearer service-search-token"
-    assert call.headers["x-ms-query-source-authorization"] == "user-search-token"
+    answer = response.json()
+    assert {s["source"]: s["status"] for s in answer["sources"] if s["source"].endswith("_iq")} == {
+        "work_iq": "available", "fabric_iq": "available", "web_iq": "available",
+        "foundry_iq": "forbidden" if status_code == 403 else "available"}
+    expected = {"work_iq": ("Work hit", "work-note"), "fabric_iq": ("Fabric hit", fabric_endpoint),
+                "web_iq": ("Web hit", "https://example.org/coverage")}
+    if status_code == 200:
+        expected["foundry_iq"] = ("Cited text", "urn:source:reviewed-row")
+    assert {c["source"]: (c["text"], c["locator"]) for c in answer["citations"]} == expected
+    assert all(c["external_live"] for c in answer["citations"])
+    assert "private upstream denial" not in response.text
+    search_request, = [r for r in sent if r.url.host == "fixture.search.windows.net"]
+    assert search_request.url.path == "/knowledgebases/policy-kb/retrieve"
+    assert search_request.url.params["api-version"] == version
+    assert json.loads(search_request.content)["intents"][0]["search"] == question.question
+    assert search_request.headers["Authorization"] == "Bearer service-search-token"
+    assert search_request.headers["x-ms-query-source-authorization"] == "user-search-token"
+    web_request, = [r for r in sent if r.url.host == "api.microsoft.ai"]
+    assert json.loads(web_request.content)["query"] == public_query
+    assert question.question.encode() not in web_request.content
+    assert "x-ms-query-source-authorization" not in web_request.headers
     assert exchange.call_args.kwargs["user_assertion"] == "incoming-api-token"
-    service_credential.get_token.assert_called_once_with(SEARCH_SCOPE)
+    service_credential.get_token.assert_has_calls([call(SEARCH_SCOPE), call("https://api.microsoft.ai/.default")], any_order=True)
     user_credential.get_token.assert_called_once_with(SEARCH_SCOPE)
 
 

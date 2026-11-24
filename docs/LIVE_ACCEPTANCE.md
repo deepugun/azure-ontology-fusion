@@ -56,12 +56,15 @@ Compare the sample's structured value with its extracted value. If they disagree
 | --- | --- |
 | Local canonical facts | Correct selected business/knowledge time, release digest, traceable evidence |
 | Fabric snapshot or live query | Correct mapping, source identity, explicit observation time/current status |
+| Fabric IQ (if enabled) | The configured Fabric ontology MCP read tool returns evidence from the authorized item for the signed-in user. Check the `fabric_iq` source label. |
 | Foundry IQ (if enabled) | Correct application-to-Search KB mapping, delegated source permissions and source-labeled results |
 | Work IQ | Delegated user access; genuine structured results or visible unavailable status |
 | Web IQ | Explicit sanitized public query; real citations; no permanent content dataset |
 | LLM endpoint | Configured live deployment; evidence-only answer and valid citation IDs |
 
-Ask about the one sample's limit and policy identity. Separately ask a general terminology question for the public-web lane. A historical local query does not make a live Work IQ or Web IQ result historical; the answer must preserve that distinction.
+1. Use a `Knowledge.Read` caller with access to the sample submission and a known permitted source item. Through APIM, send one `POST /chat` about the sample's limit. Set `include_work_iq`, `include_fabric_iq` and `include_foundry_iq` for the integrations under test. To exercise Web IQ in the same request, supply a separate `public_web_query` such as “What is an each-occurrence limit?” [Chat request example](API_WORKFLOW.md#3-use-the-serving-release)
+2. Inspect `sources` and `citations` for each selected integration. A successful result must carry the correct source label and `external_live=true` on each external citation. Check that historical filters select the expected local fact versions. Record the actual source status when the provider has no hits, lacks configuration or fails. Mark an integration as **NOT RUN** if it was outside the test.
+3. Repeat with a second reader who can open the same submission but lacks access to the known upstream item. The response must omit that item from both citations and answer text. Check that other permitted sources still return their expected evidence. Record the source statuses and permitted evidence references. Provider permission trimming can return an empty result.
 
 Work IQ `retrieve` and ontology MCP are preview paths. Discover current schemas rather than assuming a guessed tool name or input contract. Service unavailability must be reported, not hidden by synthetic results.
 
@@ -75,7 +78,9 @@ For hosted HTTP MCP, validate OAuth discovery, audience, issuer, expiry, permitt
 
 Dispatch a committed event to the existing Service Bus queue and process it with the projection worker. Repeat delivery and confirm no duplicate logical fact or destructive latest-pointer update. Check permanent-failure and retry behavior in the configured broker, including delivery count, lock renewal, and dead-letter handling.
 
-Find the run in Azure Monitor. Confirm that diagnostics contain identifiers and status rather than tokens, raw prompts, source documents, or unrestricted result passages. Observe outbox/projection progress independently from ingestion success.
+In the Application Insights workspace, find `chat.answer`, the invoked `mcp.<tool>`, `outbox.dispatch` and `worker.poll` within the recorded UTC window. For a delivered event, check the `worker.project` stage, successful settlement and resulting projection. An empty poll also completes successfully. Check sampled diagnostics for content and credential redaction. [Stage log query and console routing](OPERATIONS.md#trace-a-submission-across-azure-services)
+
+Reconcile the scoped answer receipt, reviewed run and commit artifacts in Blob with the approved fact versions and the associated outbox event in HorizonDB. Record their references alongside the serving revision and UTC window. The answer receipt carries identifiers and hashes. The separate governance ledger covers operations explicitly written to it.
 
 ## 10. Run the tenant gates and record a decision
 
@@ -100,12 +105,16 @@ HorizonDB cluster region / PostgreSQL major version / preflight result:
 HorizonDB temporal queries, concurrency and outbox: PASS / FAIL / NOT RUN
 HorizonDB failover / restore rehearsal and evidence: PASS / FAIL / NOT RUN
 Fabric table/binding/graph: PASS / FAIL / NOT RUN
+Fabric ontology IQ delegated retrieval: PASS / FAIL / NOT RUN
+Foundry IQ permission-trimmed retrieval: PASS / FAIL / NOT RUN
 Work IQ delegated retrieval: PASS / FAIL / NOT RUN
 Web IQ retrieval: PASS / FAIL / NOT RUN
 Chat citations/time/source status: PASS / FAIL / NOT RUN
 MCP auth/tools/feedback: PASS / FAIL / NOT RUN
 Service Bus replay/DLQ: PASS / FAIL / NOT RUN
 Telemetry/redaction: PASS / FAIL / NOT RUN
+Telemetry evidence (UTC window, revision, observed API/MCP/worker stages):
+Scoped archive receipts / approved fact versions / outbox event and projection:
 Document grant removal on each replica, including a previously returned receipt:
 Package and workflow reconciliation, including a retained event tip:
 Catalog assessment, historical decision replay and outbox processing after withdrawal:

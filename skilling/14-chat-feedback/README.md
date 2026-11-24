@@ -22,7 +22,7 @@ Accepted feedback should create a regression assertion using the same sample sce
 
 ## Read the code and exercise
 
-Read the chat/retrieval service, feedback persistence, API routes, MCP tools, and UI assets. Ask one question about the sample's limit. Submit a correction suggestion. Confirm the original fact remains unchanged until an authorized review/commit path runs. Ask a historical question before and after the correction.
+Use the [combined IQ retrieval check](../../docs/LIVE_ACCEPTANCE.md#7-verify-the-chatbots-source-lanes) to compare the same request for two readers with different upstream access. Inspect the source statuses and citation IDs. Read the chat/retrieval service, feedback persistence, API routes, MCP tools, and UI assets. Ask one question about the sample's limit. Submit a correction suggestion. Confirm the original fact remains unchanged until an authorized review/commit path runs. Ask a historical question before and after the correction.
 
 ## References
 
